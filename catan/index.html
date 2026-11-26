@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#000000" />
+  <title>Catan · a home-made edition</title>
+  <meta name="description" content="How to play my home-made Catan: the board, a turn, building, the robber and the cards, with the printed art." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+  <div class="studio" aria-hidden="true"></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+  <div id="fallback" hidden><img src="assets/tile-0.webp" alt="" /></div>
+
+  <main>
+    <!-- the island, flown over as you scroll -->
+    <section id="hero" class="scene" data-scene="hero">
+      <div class="sticky hero">
+        <p class="kicker">A home-made edition</p>
+        <h1>Catan.</h1>
+        <p class="lede">Drawn in code. Printed on cardboard.<br />Played at my table.</p>
+        <p class="cue"><span>Scroll to see how to play</span></p>
+      </div>
+    </section>
+
+    <!-- setting up, step by step as you scroll -->
+    <section id="setup" class="scene" data-scene="setup">
+      <div class="sticky">
+        <div class="panel steps">
+          <p class="kicker">Setting up</p>
+          <ol>
+            <li data-from="0.08" data-to="0.30"><b>Join the frame.</b> Six sea pieces make the frame. Every joint has the same number on both sides: 1 goes next to 1, 2 next to 2, all the way round.</li>
+            <li data-from="0.30" data-to="0.43"><b>Shuffle the harbours.</b> Mix the nine harbour tokens face down and drop one into each ship.</li>
+            <li data-from="0.43" data-to="0.63"><b>Lay the island.</b> Shuffle the 19 land tiles and fill the frame.</li>
+            <li data-from="0.63" data-to="0.79"><b>Number the land.</b> Lay the number tokens letter side up, A first, in a spiral from a corner of the island, counter-clockwise, skipping the desert, then turn them over. Black letters for 3–4 players, brown for 5–6. Or place them freely, keeping the red 6s and 8s apart.</li>
+            <li data-from="0.79" data-to="0.85"><b>The robber</b> starts in the desert.</li>
+            <li data-from="0.85" data-to="1.01"><b>First settlements.</b> Going round the table, everyone places a settlement and a road; then the other way round, a second pair. Your second settlement takes one card from each tile it touches. No two settlements may sit on neighbouring corners.</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- a turn: roll, collect, trade, build -->
+    <section id="play" class="scene" data-scene="play">
+      <div class="sticky">
+        <div class="panel play">
+          <p class="kicker">Your turn</p>
+          <h2>Roll, collect, build</h2>
+          <p class="you"><i></i>You are orange: the orange settlements and roads are yours.</p>
+          <p>Roll both dice. Every tile showing that number pays out: each settlement on its corners takes 1 card, each city 2.</p>
+          <div class="dice-row">
+            <button id="roll" class="btn">Roll the dice</button>
+            <div class="dice" aria-live="polite"><span class="die" id="d1"></span><span class="die" id="d2"></span></div>
+          </div>
+          <p id="say" class="say">Roll, and watch your hand of cards fill up.</p>
+          <h3>Build</h3>
+          <ul class="costs" id="costs"></ul>
+          <button id="trade" class="btn ghost">Trade 4 : 1 with the bank</button>
+          <p class="small">Trade with the other players any time on your turn, or with the bank at 4 of a kind for 1. A settlement on a harbour gets 3 : 1, or 2 : 1 for its resource.</p>
+        </div>
+        <div class="hand" id="hand" aria-label="Your cards"></div>
+        <div class="score" id="score" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- the robber -->
+    <section id="robber" class="scene short" data-scene="robber">
+      <div class="sticky">
+        <div class="panel">
+          <p class="kicker">Rolling a 7</p>
+          <h2>The robber</h2>
+          <p>A 7 pays nobody. Anyone holding more than 7 cards gives half of them back to the bank. Then you move the robber to another tile and take a card from a player with a settlement or city on it.</p>
+          <p>The tile under the robber pays nothing until he moves on.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- development cards -->
+    <section id="cards" class="scene short" data-scene="cards">
+      <div class="sticky">
+        <div class="panel wide">
+          <p class="kicker">Development cards</p>
+          <h2>One sheep, one grain, one ore</h2>
+          <p>Buy them from the deck and keep them hidden. Play one per turn, but not on the turn you bought it.</p>
+          <div class="fan" id="fan"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- winning -->
+    <section id="win" class="scene short" data-scene="win">
+      <div class="sticky">
+        <div class="panel">
+          <p class="kicker">Winning</p>
+          <h2>First to 10 points, on their turn</h2>
+          <ul class="points">
+            <li><span>1</span> each settlement</li>
+            <li><span>2</span> each city</li>
+            <li><span>2</span> Longest Road: the first unbroken road of 5 or more, until someone builds a longer one</li>
+            <li><span>2</span> Largest Army: the first to play 3 knights, until someone plays more</li>
+            <li><span>1</span> each Victory Point card</li>
+          </ul>
+          <div class="awards"><img src="assets/award-road.webp" alt="Longest Road tile" onerror="this.remove()" /><img src="assets/award-army.webp" alt="Largest Army tile" onerror="this.remove()" /></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- five and six players -->
+    <section id="more" class="scene short" data-scene="more">
+      <div class="sticky">
+        <div class="panel">
+          <p class="kicker">Five or six players</p>
+          <h2>The island grows</h2>
+          <p>Pull the frame apart and slot in the four extra pieces; the joints carry their numbers too. Add the 11 extra tiles, the 10 extra numbers and the 2 extra harbours.</p>
+          <p>With more players, after each turn everyone else may build (but not trade) before the next player rolls.</p>
+          <div class="toggle" role="group" aria-label="Number of players">
+            <button class="btn on" data-players="4">3–4 players</button>
+            <button class="btn ghost" data-players="6">5–6 players</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer id="end" class="scene" data-scene="end">
+      <div class="sticky end">
+        <div class="end-card">
+          <p class="kicker">Drawn, coded and cut in 2026</p>
+          <div class="sig" id="sig"><img src="assets/signature.svg" alt="Signature" /></div>
+          <p class="small">Every tile, piece and card on this page is the printed art, from the same files.</p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
