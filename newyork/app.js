@@ -98,7 +98,7 @@
       for (const a of s.alternatives || []) if (a.photo && !used.has(a.photo)) used.set(a.photo, a.name);
     }
     $('#credits-list').innerHTML = [...used].map(([k, where]) => { const p = T.photos[k]; return p ? `
-      <li><span class="cr-where">${esc(where)}</span> <a href="${esc(p.source)}" rel="noopener" target="_blank">${esc(p.author)}</a>, <a href="${esc(p.licenseUrl)}" rel="noopener license" target="_blank">${esc(p.license)}</a>, Wikimedia Commons</li>` : ''; }).join('');
+      <li><span class="cr-where">${esc(where)}</span> <a href="${esc(p.source)}" rel="noopener" target="_blank">${esc(p.author)}</a>, <a href="${esc(p.licenseUrl)}" rel="noopener license" target="_blank">${esc(p.license)}</a>, ${esc(p.site || 'Wikimedia Commons')}</li>` : ''; }).join('');
   }
 
   /* ── tabs ── */
@@ -506,6 +506,19 @@
   tick();
   setInterval(tick, 1000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) tick(); });
+
+  /* ── home-screen app: no reload button there, so say when the plan (data.js) changed on the site ── */
+  const sig = async () => { const t = await (await fetch('data.js', { cache: 'no-store' })).text(); let h = 0; for (let i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0; return `${t.length}:${h}`; };
+  let dataSig = null, lastCheck = 0;
+  addEventListener('load', () => sig().then((s) => { dataSig = s; }).catch(() => {}));
+  const checkUpdate = () => {
+    if (!dataSig || !navigator.onLine || Date.now() - lastCheck < 60000) return;
+    lastCheck = Date.now();
+    sig().then((s) => { if (s !== dataSig) $('#update-toast').hidden = false; }).catch(() => {});
+  };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkUpdate(); });
+  addEventListener('online', checkUpdate);
+  $('#update-toast').addEventListener('click', () => location.reload());
 
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));

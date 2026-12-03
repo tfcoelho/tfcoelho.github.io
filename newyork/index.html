@@ -10,8 +10,15 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#0b0c0e" />
   <title>New York · 3–5 Dec 2026</title>
-  <link rel="icon" type="image/png" href="../background/logo.png" />
-  <link rel="apple-touch-icon" href="../background/app.png" />
+  <!-- installable: Add to Home Screen opens it as its own app -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="New York" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="application-name" content="New York" />
   <link rel="preload" as="image" type="image/avif" href="img/hero-800.avif" imagesrcset="img/hero-800.avif 800w, img/hero-1600.avif 1600w" imagesizes="100vw" fetchpriority="high" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -80,6 +87,8 @@
     <img src="../signature.svg" alt="Tiago Coelho signature" width="140" height="64" />
     <p class="small">Made for one trip. Times are New York time (EST).</p>
   </footer>
+
+  <button type="button" class="update-toast" id="update-toast" hidden>The plan was updated · <b>Tap to reload</b></button>
 
   <div class="nextbar" id="nextbar" hidden>
     <button type="button" id="nextbar-btn"><span class="nb-label" id="nb-label">Next</span><span class="nb-text" id="nb-text"></span><span class="nb-leave" id="nb-leave"></span></button>

@@ -1,6 +1,6 @@
 /* Offline support for the subway. Page code and data: network first (edits show up as soon as there's signal),
    cached copy when there's none. Photos and Leaflet: cache first. OSM map tiles: the ones you've seen, kept. */
-const SHELL = 'nyc26-shell-v1';
+const SHELL = 'nyc26-shell-v2';
 const MEDIA = 'nyc26-media-v1';
 const TILES = 'nyc26-tiles-v1';
 const KEEP = [SHELL, MEDIA, TILES];
@@ -8,7 +8,7 @@ const MAX_TILES = 500;
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(SHELL).then((c) => c.addAll([
-    './', 'style.css', 'app.js', 'data.js', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
+    './', 'style.css', 'app.js', 'data.js', 'manifest.webmanifest', 'icons/apple-touch-icon.png', 'icons/favicon-32.png', 'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
     '../signature.svg', 'img/hero-800.avif', 'img/hero-800.webp'
   ])).then(() => self.skipWaiting()));
 });
