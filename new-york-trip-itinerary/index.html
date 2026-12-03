@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <script>if (!location.pathname.endsWith('/') && !location.pathname.endsWith('.html')) location.replace(location.pathname + '/' + location.search + location.hash);</script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <!-- unlisted: not linked from the site, not in a sitemap, not to be indexed -->
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#0b0c0e" />
+  <title>New York · 3–5 Dec 2026</title>
+  <link rel="icon" type="image/png" href="../background/logo.png" />
+  <link rel="apple-touch-icon" href="../background/app.png" />
+  <link rel="preload" as="image" type="image/avif" href="img/hero-800.avif" imagesrcset="img/hero-800.avif 800w, img/hero-1600.avif 1600w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <script>try { if (localStorage.getItem('theme') === 'light') document.body.classList.add('light'); } catch (e) {}</script>
+  <a class="skip" href="#day-panel">Skip to the timeline</a>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="hero" id="top">
+    <picture class="hero-img" id="hero-img"></picture>
+    <div class="hero-shade" aria-hidden="true"></div>
+    <a class="sig" href="/" aria-label="tfcoelho.com home"><img src="../signature.svg" alt="" width="120" height="55" /></a>
+    <div class="hero-text">
+      <p class="kicker" id="kicker"></p>
+      <h1 id="title"></h1>
+      <p class="lede" id="lede"></p>
+    </div>
+    <p class="hero-credit" id="hero-credit"></p>
+  </header>
+
+  <section class="glance wrap" aria-label="At a glance">
+    <div class="clock panel">
+      <p class="label">New York now</p>
+      <p class="time" id="nyc-clock" aria-live="off">--:--</p>
+      <p class="sub" id="nyc-date"></p>
+      <p class="sun-next" id="sun-next"></p>
+    </div>
+    <ul class="days-strip" id="days-strip"></ul>
+    <p class="forecast-note">Forecast as of 3 Dec. Check before heading out.</p>
+  </section>
+
+  <nav class="tabs" aria-label="Trip days">
+    <div class="wrap tabs-inner">
+      <div role="tablist" id="tablist" aria-label="Days"></div>
+    <button id="theme-toggle" type="button" aria-label="Switch light or dark mode">
+        <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M10 0.5 C10 0.5 11 6 12.5 7.5 C14 9 19.5 10 19.5 10 C19.5 10 14 11 12.5 12.5 C11 14 10 19.5 10 19.5 C10 19.5 9 14 7.5 12.5 C6 11 0.5 10 0.5 10 C0.5 10 6 9 7.5 7.5 C9 6 10 0.5 10 0.5 Z"/></svg>
+      </button>
+    </div>
+  </nav>
+
+  <main id="day-panel" class="wrap" role="tabpanel" tabindex="-1">
+    <header class="day-head" id="day-head"></header>
+    <div class="daygrid">
+      <ol class="timeline" id="timeline"></ol>
+      <aside class="mapcol" id="mapcol" aria-label="Map of the day">
+        <div id="map" class="map"></div>
+        <p class="map-fallback" id="map-fallback" hidden>The map needs a connection. The Google Maps links on each stop still work.</p>
+      </aside>
+    </div>
+  </main>
+
+  <section class="wrap practical" aria-labelledby="practical-h">
+    <h2 id="practical-h">Practical</h2>
+    <div id="practical"></div>
+  </section>
+
+  <section class="wrap credits" aria-labelledby="credits-h">
+    <details>
+      <summary><h2 id="credits-h">Photo credits</h2></summary>
+      <p class="small">All photos are from Wikimedia Commons, used under the licence shown. Placeholders mark stops without a licensed photo yet.</p>
+      <ol id="credits-list"></ol>
+    </details>
+  </section>
+
+  <footer class="wrap foot">
+    <img src="../signature.svg" alt="Tiago Coelho signature" width="140" height="64" />
+    <p class="small">Made for one trip. Times are New York time (EST).</p>
+  </footer>
+
+  <div class="nextbar" id="nextbar" hidden>
+    <button type="button" id="nextbar-btn"><span class="nb-label" id="nb-label">Next</span><span class="nb-text" id="nb-text"></span><span class="nb-leave" id="nb-leave"></span></button>
+  </div>
+
+
+  <script src="data.js"></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
