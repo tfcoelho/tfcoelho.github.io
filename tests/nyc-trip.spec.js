@@ -12,11 +12,11 @@ test.describe('New York trip page', () => {
   });
 
   test('opens on the NYC day and shows what is next', async ({ page }) => {
-    await page.goto(`${PAGE}?now=2026-12-04T09:40`);
+    await page.goto(`${PAGE}?now=2026-12-04T10:00`);
     await expect(page.locator('[role=tab][aria-selected=true]')).toHaveText(/Fri 4/);
     await expect(page.locator('#nextbar')).toBeVisible();
     await expect(page.locator('#nb-text')).toContainText('Supreme, 190 Bowery');
-    await expect(page.locator('#nb-leave')).toContainText('leave in 57 min');
+    await expect(page.locator('#nb-leave')).toContainText('leave in 37 min');
     await expect(page.locator('#stop-fri-breakfast')).toHaveClass(/is-now/);
   });
 

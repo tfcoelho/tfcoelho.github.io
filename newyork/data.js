@@ -93,7 +93,7 @@ window.TRIP = {
         {
           id: "thu-back", time: "21:00", approx: true, kind: "logistics",
           name: "Back at the hotel", area: "Downtown Brooklyn",
-          desc: "Sleep early: the alarm is set for 5:15 AM.",
+          desc: "Sleep early: the alarm is set for 5:40 AM, for the bridge at sunrise.",
           lat: 40.6950, lng: -73.9830, photo: null, base: true
         }
       ]
@@ -102,36 +102,40 @@ window.TRIP = {
     // ───────────────────────────── FRIDAY ─────────────────────────────
     {
       id: "fri", date: "2026-12-04", tab: "Fri 4",
-      title: "Empty Midtown at dawn, Central Park, Supreme, Vessel sunset",
+      title: "Brooklyn Bridge at sunrise, Central Park, Supreme, Vessel sunset",
       sun: { sunrise: "07:02", sunset: "16:30", blueHour: "06:32" },
       weather: { summary: "Cloudy, rain likely at night", low: 8, high: 14 },
       stops: [
         {
-          id: "fri-leave", time: "05:45", kind: "logistics",
-          name: "Leave the hotel", area: "Downtown Brooklyn",
-          desc: "Out the door with the ultra-wide on.",
+          id: "fri-leave", time: "06:10", kind: "logistics",
+          name: "Leave the hotel on foot", area: "Downtown Brooklyn",
+          desc: "Out the door with the ultra-wide on. The bridge entrance is 10 minutes away.",
           lat: 40.6950, lng: -73.9830, photo: null, base: true,
-          leg: { mode: "subway", text: "Q or N from DeKalb Av → Times Sq–42 St", minutes: 25, km: 9 }
+          leg: { mode: "walk", text: "West on Tillary St to the bridge walkway at Adams St", minutes: 10, km: 0.6 }
         },
         {
-          id: "fri-times-sq", time: "06:15",
-          name: "Times Square, empty", area: "Midtown",
-          desc: "Screens on, almost nobody around, blue light before dawn.",
-          tip: "Wide (16–24 mm), centred in the middle of Broadway / 7th Ave on the pedestrian plaza. If it rained, the screens light up the wet pavement.",
-          tags: ["free", "early"],
-          lat: 40.7580, lng: -73.9855, mapsQuery: "Times Square, New York",
-          photo: "times-square-dawn",
+          id: "fri-bridge", time: "06:20",
+          name: "Brooklyn Bridge at sunrise", area: "Tillary St → City Hall Park",
+          desc: "Walk across through blue hour (from ~6:32) and sunrise (7:02). The sun rises behind you, so the towers and the Lower Manhattan skyline catch the first light ahead. ~1.8 km, about an hour with photos. Friday looks cloudy, so it may be moody rather than golden; Saturday's DUMBO sunrise is the clear-sky backup.",
+          tip: "Blue hour: from the first tower, the lit cables lead straight into the skyline. 16–35 mm. At sunrise, turn round for the sun rising behind the Brooklyn tower, then swap to a 70–200 for the skyscraper tops catching the light. Stay out of the bike lane.",
+          tags: ["free", "sunrise", "early"],
+          lat: 40.6960, lng: -73.9881, mapsQuery: "Brooklyn Bridge pedestrian entrance, Tillary St & Adams St, Brooklyn",
+          also: [{ name: "Manhattan end, City Hall Park", lat: 40.7127, lng: -74.0040, mapsQuery: "City Hall Park, New York" }],
+          photo: "brooklyn-bridge",
           alternatives: [
-            { name: "Grand Central Terminal, main concourse", area: "Midtown East",
-              desc: "The empty concourse just after opening, light from the big windows. 15 min walk.",
+            { name: "Manhattan Bridge walkway at sunrise", area: "Jay St & Sands St entrance",
+              desc: "Quieter, behind a chain-link fence, with the Brooklyn Bridge in view (better for shots of it). Lands in Chinatown: take the N/Q from Canal St to 57 St–7 Av instead.",
+              tags: ["free", "sunrise"], lat: 40.7004, lng: -73.9866, mapsQuery: "Manhattan Bridge pedestrian path, Jay St, Brooklyn", photo: "manhattan-bridge-walk" },
+            { name: "Grand Central main concourse (if it's pouring)", area: "Midtown East",
+              desc: "Rain-proof: the concourse nearly empty early, light from the big windows. 4/5 from Borough Hall → Grand Central–42 St (~20 min). Tiffany is 15 min on foot afterwards.",
               tags: ["free", "indoor", "rain-proof"], lat: 40.7527, lng: -73.9772, mapsQuery: "Grand Central Terminal Main Concourse", photo: "grand-central" }
           ],
-          leg: { mode: "walk", text: "Up 7th Ave, then east on 57th St", minutes: 15, km: 1.2 }
+          leg: { mode: "subway", text: "R or W from City Hall → 5 Av/59 St, then 3 min walk", minutes: 25, km: 7 }
         },
         {
-          id: "fri-tiffany", time: "06:50",
+          id: "fri-tiffany", time: "08:00",
           name: "Tiffany & Co. “The Landmark”", area: "727 Fifth Ave at 57th St",
-          desc: "The Breakfast at Tiffany's shot at the window, coffee and pastry in hand, Fifth Avenue empty. The store opens at 10 if you want to go in.",
+          desc: "The Breakfast at Tiffany's shot at the window, coffee and pastry in hand. Fifth Avenue is busier by 8, but the windows are lit and the store doesn't open until 10.",
           tip: "Shoot from the kerb across the sidewalk, slightly to the side to avoid reflections. 35–50 mm. The window displays are lit early.",
           tags: ["free", "early"],
           lat: 40.7626, lng: -73.9738, mapsQuery: "Tiffany & Co., 727 Fifth Avenue, New York",
@@ -147,7 +151,7 @@ window.TRIP = {
           leg: { mode: "walk", text: "Across Grand Army Plaza, into the park at 60th & 5th", minutes: 5, km: 0.4 }
         },
         {
-          id: "fri-gapstow", time: "07:20",
+          id: "fri-gapstow", time: "08:25",
           name: "Gapstow Bridge & The Pond", area: "Central Park",
           desc: "The stone bridge over the pond with the Midtown skyline behind.",
           tip: "Stand on the path on the north-west side of the pond, looking south-east. 24–35 mm.",
@@ -162,7 +166,7 @@ window.TRIP = {
           leg: { mode: "walk", text: "North through the park to The Mall", minutes: 10, km: 0.8 }
         },
         {
-          id: "fri-mall", time: "07:45",
+          id: "fri-mall", time: "08:50",
           name: "The Mall → Bethesda Terrace → Bow Bridge", area: "Central Park",
           desc: "A tunnel of elms on Literary Walk, the arcade under Bethesda Terrace with its Minton tile ceiling (rain-proof), and Bow Bridge with the Upper West Side towers behind.",
           tip: "Literary Walk with a long lens to compress the trees. Bow Bridge from the east bank of the lake, for the San Remo towers behind it.",
@@ -181,7 +185,7 @@ window.TRIP = {
           leg: { mode: "walk", text: "Out at 72nd St / 5th Ave or back to Central Park South", minutes: 10, km: 0.9 }
         },
         {
-          id: "fri-breakfast", time: "09:30", kind: "logistics",
+          id: "fri-breakfast", time: "09:45", kind: "logistics",
           name: "Breakfast", area: "Near Central Park South (flexible)",
           desc: "Warm up, charge the batteries.",
           lat: 40.7655, lng: -73.9760, mapsQuery: "breakfast near Central Park South, New York", photo: null,
@@ -277,7 +281,7 @@ window.TRIP = {
     // ───────────────────────────── SATURDAY ─────────────────────────────
     {
       id: "sat", date: "2026-12-05", tab: "Sat 5",
-      title: "Brooklyn sunrise, the bridge, WTC, the Statue, fly home",
+      title: "DUMBO sunrise, WTC, the Staten Island Ferry, fly home",
       sun: { sunrise: "07:03", sunset: "16:30", blueHour: "06:33" },
       weather: { summary: "Partly cloudy after the rain", low: 6, high: 19, note: "Best sunrise chance of the trip" },
       stops: [
@@ -320,26 +324,11 @@ window.TRIP = {
               desc: "DUMBO works in flat light. Go moody, and black and white.",
               tags: ["free"], lat: 40.7020, lng: -73.9967, mapsQuery: "Brooklyn Bridge Park Pier 1", photo: "pier1-overcast" }
           ],
-          leg: { mode: "walk", text: "To the bridge stairs on Washington St, under the bridge near Prospect St", minutes: 10, km: 0.8 }
+          leg: { mode: "subway", text: "Walk up to High St station, A/C one stop → Fulton St, then 5 min walk", minutes: 25, km: 2.5,
+                 alt: "Or walk the Brooklyn Bridge again (~40 min, stairs on Washington St near Prospect St) if today's light beats Friday's. The ferry then slides to ~10:00, still fine." }
         },
         {
-          id: "sat-bridge", time: "07:40",
-          name: "Brooklyn Bridge, Brooklyn → Manhattan", area: "Ends at City Hall Park",
-          desc: "~1.8 km, 30–40 min with photos. The towers and skyline are lit from the front, and the bridge is still quiet.",
-          tip: "Stop at the first tower and use the cables as leading lines. 16–35 mm. Stay out of the bike lane.",
-          tags: ["free"],
-          lat: 40.7000, lng: -73.9900, mapsQuery: "Brooklyn Bridge pedestrian entrance, Washington St, Brooklyn",
-          also: [{ name: "Manhattan end, City Hall Park", lat: 40.7127, lng: -74.0040, mapsQuery: "City Hall Park, New York" }],
-          photo: "brooklyn-bridge",
-          alternatives: [
-            { name: "Manhattan Bridge walkway", area: "Jay St & Sands St entrance",
-              desc: "Quieter, behind a chain-link fence, with views of the Brooklyn Bridge (better for shots of it).",
-              tags: ["free"], lat: 40.7004, lng: -73.9866, mapsQuery: "Manhattan Bridge pedestrian path, Jay St, Brooklyn", photo: "manhattan-bridge-walk" }
-          ],
-          leg: { mode: "walk", text: "Via Broadway and Fulton St", minutes: 10, km: 0.8 }
-        },
-        {
-          id: "sat-oculus", time: "08:20",
+          id: "sat-oculus", time: "07:50",
           name: "The Oculus + WTC station", area: "185 Greenwich St",
           desc: "No commuters on Saturday morning, so the white ribbed hall and the corridors (West Concourse, PATH hall) are nearly empty.",
           tip: "Lay the camera on the floor in the centre of the hall, pointing up, for perfect symmetry. Ultra-wide. Shoot the white corridors with a single person for scale.",
@@ -357,7 +346,7 @@ window.TRIP = {
           leg: { mode: "walk", text: "Across the plaza", minutes: 2, km: 0.2 }
         },
         {
-          id: "sat-pools", time: "08:50",
+          id: "sat-pools", time: "08:20",
           name: "9/11 Memorial pools", area: "World Trade Center",
           desc: "Open from 8 AM and quiet at this hour. Please be respectful: don't put anything on the names.",
           tip: "Low angle along the parapet, names in the foreground, the waterfall behind. One WTC reflected if it's wet.",
@@ -367,16 +356,16 @@ window.TRIP = {
           leg: { mode: "walk", text: "Nearby", minutes: 5, km: 0.3 }
         },
         {
-          id: "sat-breakfast", time: "09:15", kind: "logistics",
+          id: "sat-breakfast", time: "08:40", kind: "logistics",
           name: "Quick breakfast", area: "Near WTC / Brookfield Place",
-          desc: "If the morning runs late, skip this rather than cut into the Newark buffer.",
+          desc: "Coffee and something quick. If you're running late, eat on the ferry instead.",
           lat: 40.7127, lng: -74.0150, mapsQuery: "breakfast near Brookfield Place, New York", photo: null,
           leg: { mode: "walk", text: "Down Greenwich St / Broadway to Whitehall Terminal", minutes: 15, km: 1.2 }
         },
         {
-          id: "sat-ferry", time: "10:00", approx: true,
+          id: "sat-ferry", time: "09:30", approx: true,
           name: "Staten Island Ferry (free)", area: "Whitehall Terminal, 4 South St",
-          desc: "25 min each way. Get off at St George and take the next boat back; round trip about 1 hour. Sit on the right (starboard) side going out to pass the Statue of Liberty, front-lit in the morning.",
+          desc: "Free, no ticket. Boats leave about every 30 min on Saturday mornings; take whichever is next. 25 min each way: get off at St George and take the next boat back, about 1 hour round trip. Sit on the right (starboard) side going out to pass the Statue of Liberty, front-lit in the morning.",
           tip: "70–200 mm for the Statue. On the way back, shoot the Lower Manhattan skyline from the back deck.",
           tags: ["free"],
           lat: 40.7012, lng: -74.0129, mapsQuery: "Whitehall Terminal, 4 South St, New York",
@@ -389,9 +378,9 @@ window.TRIP = {
           leg: { mode: "subway", text: "4/5 from Bowling Green → Borough Hall, then 8 min walk", minutes: 18, km: 3 }
         },
         {
-          id: "sat-bags", time: "11:45", approx: true, kind: "logistics",
-          name: "Hotel: collect bags", area: "Downtown Brooklyn",
-          desc: "The front desk holds your bags after checkout.",
+          id: "sat-bags", time: "11:00", approx: true, kind: "logistics",
+          name: "Lunch + collect bags", area: "Downtown Brooklyn",
+          desc: "About 2 hours spare before Newark: lunch near the hotel, or the Brooklyn Heights Promenade (10 min walk) for the skyline in daylight. The front desk holds your bags after checkout.",
           lat: 40.6950, lng: -73.9830, photo: null, base: true
         },
         {
@@ -428,8 +417,8 @@ window.TRIP = {
       "To EWR: A/C to 34 St–Penn Station, NJ Transit to Newark Liberty Int'l Airport station (AirTrain included), AirTrain to Terminal C. ~1.5 h."
     ]},
     { title: "If the weather flips", items: [
-      "Saturday pouring: swap it. Do the Oculus, WTC station and 9/11 pools (all rain-proof) and skip the bridge. Shoot DUMBO in the wet on Friday night instead.",
-      "Saturday is tight: if the ferry runs late, skip breakfast rather than cut into the time to get to Newark."
+      "Friday grey at dawn: walk the bridge anyway for a moody blue hour; Saturday's DUMBO sunrise is the backup, and you can walk the bridge again from Pier 1.", "Saturday pouring: skip DUMBO, sleep in, and do the Oculus, WTC station and pools (all rain-proof), then the ferry (it has an indoor cabin).",
+      "Saturday has a buffer now: back from the ferry by ~10:45, out to Newark by 1:15 PM."
     ]},
     { title: "Camera kit", items: [
       "Ultra-wide: Oculus, Vessel, Times Square.",
@@ -447,7 +436,6 @@ window.TRIP = {
     "rockefeller-tree": {"alt": "Looking west through the Channel Gardens at night: lit angels along the path, the Christmas tree and 30 Rock behind", "w": 1200, "h": 1600, "author": "Daniel Dimitrov", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Rockefeller_Center_2011_Christmas_decoration_Manhattan_NYC.jpg"},
     "bryant-park": {"alt": "Bryant Park Winter Village at dusk: the rink full of skaters, market stalls and Midtown towers behind", "w": 1600, "h": 900, "author": "Kiran891", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Winter_Village_at_Bryant_Park_(December_2023)_04.jpg"},
     "top-of-the-rock": {"alt": "The Empire State Building lit up at blue hour above Midtown, seen from Top of the Rock", "w": 1600, "h": 1065, "author": "Eric Kilby from Somerville, MA, USA", "license": "CC BY-SA 2.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0", "source": "https://commons.wikimedia.org/wiki/File:Empire_State_Building_Glow_(20301736746).jpg"},
-    "times-square-dawn": {"alt": "Times Square in soft early light, a few people about and the screens glowing", "w": 1200, "h": 1600, "author": "Ypsilon from Finland", "license": "CC0", "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en", "source": "https://commons.wikimedia.org/wiki/File:Times_Square_in_April_2009_1.jpg"},
     "grand-central": {"alt": "Grand Central's main concourse, light pouring through the tall arched windows onto a sparse crowd", "w": 1600, "h": 1200, "author": "PCN02WPS", "license": "CC BY-SA 4.0", "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0", "source": "https://commons.wikimedia.org/wiki/File:Grand_Central_Terminal_Main_Concourse,_New_York,_August_2021.jpg"},
     "tiffany": {"alt": "The Tiffany & Co. flagship at Fifth Avenue and 57th Street, yellow cabs passing in front", "w": 1200, "h": 1600, "author": "David Shankbone", "license": "CC BY 2.5", "licenseUrl": "https://creativecommons.org/licenses/by/2.5", "source": "https://commons.wikimedia.org/wiki/File:TiffanyandCompanyFifthAvenue.JPG"},
     "plaza-hotel": {"alt": "The Pulitzer Fountain in winter, the Plaza Hotel's facade behind bare trees", "w": 1600, "h": 1064, "author": "Jazz Guy from New Jersey, United States", "license": "CC BY 2.0", "licenseUrl": "https://creativecommons.org/licenses/by/2.0", "source": "https://commons.wikimedia.org/wiki/File:New_York_City_Snow_Day,_Christmas_Day_2008_(3137402444).jpg"},
