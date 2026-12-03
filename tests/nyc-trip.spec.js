@@ -1,8 +1,8 @@
 // @ts-check
-// The unlisted New York trip page (/new-york-trip-itinerary/). ?now= simulates a New York moment.
+// The unlisted New York trip page (/newyork/). ?now= simulates a New York moment.
 import { test, expect } from '@playwright/test';
 
-const PAGE = '/new-york-trip-itinerary/';
+const PAGE = '/newyork/';
 
 test.describe('New York trip page', () => {
   test('is unlisted', async ({ page }) => {
