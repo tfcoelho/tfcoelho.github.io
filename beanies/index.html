@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="theme-color" content="#15151a" />
+  <title>Beanies · prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+  <canvas id="stage" aria-label="The Beanies board"></canvas>
+
+  <header class="top">
+    <span class="title">Beanies <em>prototype</em></span>
+    <span id="round">Round 1 of 10</span>
+    <span id="deckinfo"></span>
+    <span class="spacer"></span>
+    <span class="speed" role="group" aria-label="Bot speed">
+      <button data-speed="0.5">½×</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+    </span>
+    <button id="rules-btn" class="ghost">Rules</button>
+    <button id="new-btn" class="ghost">New game</button>
+  </header>
+
+  <aside id="panel">
+    <section id="players"></section>
+    <section id="action">
+      <div id="die" aria-live="polite"></div>
+      <p id="prompt">Choose how to play.</p>
+      <div id="choices"></div>
+    </section>
+    <section id="hand-wrap">
+      <h3>Your hand <small>(max 3)</small></h3>
+      <div id="hand"></div>
+    </section>
+    <section id="stats-wrap">
+      <h3>Cards drawn this game</h3>
+      <div id="stats"></div>
+    </section>
+    <section id="log-wrap">
+      <h3>At the table</h3>
+      <ol id="log"></ol>
+    </section>
+  </aside>
+
+  <div id="bubble" hidden></div>
+
+  <div id="start" class="overlay">
+    <div class="card-box">
+      <p class="kicker">A board game in the making</p>
+      <h1>Beanies</h1>
+      <p class="lede">Collect knitted hats from five biomes on a pentagon board. One of each colour, or five of the same, and you win.</p>
+      <div class="modes">
+        <button id="play-btn" class="btn">Play against 4 bots</button>
+        <button id="watch-btn" class="btn ghost">Watch 5 bots</button>
+      </div>
+      <p class="note">The bots are simple scripts, not a clever AI. Each one says what it's thinking before it moves.</p>
+    </div>
+  </div>
+
+  <div id="rules" class="overlay" hidden>
+    <div class="card-box rules">
+      <button class="close" aria-label="Close">×</button>
+      <h2>The rules in this prototype</h2>
+      <ol>
+        <li><b>Setup.</b> Each figure starts in the middle of its home side, wearing that biome's hat. The bank holds 7 hats of each colour, starting hats included. The two walls start off the board.</li>
+        <li><b>Your turn.</b> Roll the die, play at most one card, move, draw.</li>
+        <li><b>Moving.</b> Move exactly your roll. No U-turns: never step back onto the space you just came from. At a crossroads you may turn. Figures never block each other and can share a space. Nobody can cross a wall. Choose a route that reaches your full roll.</li>
+        <li><b>Rolling a 1.</b> Move 1 space, then place or move one of the walls. A wall sits between two spaces. The two walls can never be on the same stretch between two crossroads.</li>
+        <li><b>Drawing.</b> On a coloured space, draw from the deck. On a crossroads you also draw, and a hat card there gives either of its two colours. Grey link spaces give nothing.</li>
+        <li><b>Hat cards</b> are played at once: take that hat from the bank. Other cards go into your hand. With more than 3, discard down to 3.</li>
+        <li><b>Cards.</b> Fair wind: add or take 1 from your roll (never below 1). Drop anchor: don't move, draw here. Cross a wall: cross one wall this move. Adamastor: take one hat of your choice from any player, never their last hat. Shield: when an Adamastor is played against you, cancel it.</li>
+        <li><b>One card per player per turn.</b> On someone else's turn, the only card you can play is the Shield.</li>
+        <li><b>Winning.</b> On your own turn, you win the moment you hold one hat of each colour, or five of the same. If a stolen hat completed your set, shout "Beanies!": you win at the start of your next turn if you still hold it.</li>
+        <li><b>After round 10,</b> a player holding a set wins. Otherwise the most hats wins; ties go to most colours, then to the player later in turn order.</li>
+      </ol>
+      <p class="note">The deck: 49 cards. 14 hat cards, 16 Fair wind, 12 Drop anchor, 3 Cross a wall, 2 Shield, 2 Adamastor.</p>
+    </div>
+  </div>
+
+  <div id="end" class="overlay" hidden>
+    <div class="card-box" id="end-box"></div>
+  </div>
+
+  <div id="nogl" class="overlay" hidden>
+    <div class="card-box"><h2>3D isn't available</h2><p>This page needs WebGL. Try another browser.</p></div>
+  </div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
