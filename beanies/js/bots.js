@@ -9,6 +9,15 @@ const ACTION_VALUE = 0.12;
 const CARD_KEEP = { adamastor: 5, shield: 4, fairWind: 3, crossWall: 2, dropAnchor: 2.2 };
 const cname = (c) => COLORS[c].name;
 const list = (xs) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} and ${xs[xs.length - 1]}`);
+// [cN] is drawn as a colour dot by the page
+const dot = (c) => `[c${c}]`;
+const dots = (cs) => cs.map(dot).join('');
+const short = (board, id) => {
+  const s = board.spaces[id];
+  if (s.kind === 'side') return `${dot(s.biome)} space`;
+  if (s.kind === 'node') return `${dot(s.biomes[0])}${dot(s.biomes[1])} crossroads`;
+  return 'grey link';
+};
 
 // What a player is going for, and how much each colour is worth to them right now.
 export function plan(p, game) {
@@ -80,7 +89,7 @@ export class BotAgent {
   async chooseCard({ me: p, face }) {
     const g = this.game, board = g.board;
     const pl = plan(p, g);
-    const notes = [`Rolled ${face}${face === 1 ? ' (the wall face)' : ''}. I'm ${planText(pl)}.`];
+    const notes = [];
 
     // movement options, with and without a card
     const options = [];
@@ -115,16 +124,16 @@ export class BotAgent {
     }
 
     this.plan = best;
-    const dest = describeSpace(board, best.end);
+    const dest = short(board, best.end);
     const cs = spaceColours(board.spaces[best.end]);
     const good = cs.filter((c) => pl.w[c] === 1);
     let why;
-    if (best.label === 'dropAnchor') why = `I'll drop anchor and draw here again: this spot is better than anywhere ${face} away.`;
-    else if (!cs.length) why = `Heading to ${dest}: no card there, but it puts me closer to what I need.`;
-    else if (good.length) why = `Heading to ${dest}: a hat card there would be ${good.length > 1 ? 'a colour' : cname(good[0])} I need.`;
-    else why = `Heading to ${dest}: nothing I need is in reach, but any hat is a point and I might draw a card.`;
-    if (best.label === 'fairWind') why = `Fair wind, ${best.delta > 0 ? '+1' : '-1'}: that makes it ${best.steps}. ` + why;
-    if (best.label === 'crossWall') why = `Crossing a wall this move. ` + why;
+    if (best.label === 'dropAnchor') why = 'Drop anchor: stay and draw here.';
+    else if (!cs.length) why = `→ ${dest}: no card, but closer.`;
+    else if (good.length) why = `→ ${dest}: could give ${dots(good)}.`;
+    else why = `→ ${dest}: nothing I need in reach, any hat is a point.`;
+    if (best.label === 'fairWind') why = `Fair wind ${best.delta > 0 ? '+1' : '−1'} (${best.steps}) ` + why;
+    if (best.label === 'crossWall') why = 'Cross a wall ' + why;
     notes.push(why);
     await this.think(p, notes.join(' '));
     return best.cardIdx == null ? null : { index: best.cardIdx, delta: best.delta };
@@ -142,13 +151,13 @@ export class BotAgent {
         let score = 0, why = '';
         if (hasSet(me)) {
           score = 10;
-          why = `Adamastor on ${t.name}: their ${cname(c)} hat completes my set. Beanies! If I still hold it at the start of my next turn, I win.`;
+          why = `Adamastor on ${t.name}: their ${dot(c)} completes my set. Beanies!`;
         } else if (remaining(t) <= 1 && remaining(them) > remaining(t)) {
           score = 6;
-          why = `Adamastor on ${t.name}: they are one hat from winning, so I take their ${cname(c)} hat.`;
+          why = `Adamastor on ${t.name} (one hat from winning): take ${dot(c)}.`;
         } else if (g.round >= RULES.rounds - 1) {
           score = 2 + pl.w[c] + (hatTotal(t) >= Math.max(...g.players.map(hatTotal)) ? 1 : 0);
-          why = `Adamastor on ${t.name}: the game is nearly over, and their ${cname(c)} hat is a point for me and one less for them.`;
+          why = `Adamastor on ${t.name}: late game, ${dot(c)} is a point for me.`;
         }
         if (score && (!best || score > best.score)) best = { score, target: t.id, colour: c, why };
       }
@@ -174,15 +183,13 @@ export class BotAgent {
         const walls = g.walls.slice(); walls[wi] = e;
         const harm = nearWanted(board, walls, lead.pos, lp.wanted) - before;
         const cost = nearWanted(board, walls, p.pos, mp.wanted) - mineBefore;
-        const score = harm - 0.8 * cost + Math.random() * 0.01;
+        const score = harm - 0.8 * cost + this.game.rng() * 0.01;
         if (!best || score > best.score) best = { wall: wi, edge: e, score, harm };
       }
     }
-    const ed = board.edges[best.edge];
-    const where = `between ${describeSpace(board, ed.a)} and ${describeSpace(board, ed.b)}`;
     const text = best.harm > 0
-      ? `The 1 moves a wall: I put it ${where} to slow ${lead.name}, who ${lp.mode === 'each' ? `needs ${list(lp.wanted.map(cname))}` : lp.mode === 'five' ? `is collecting ${cname(lp.five)}` : 'is ahead on points'}.`
-      : `The 1 moves a wall. I can't really hurt ${lead.name} with it, so I put it ${where}, out of my own way.`;
+      ? `Wall → slow ${lead.name} (needs ${dots(lp.wanted)}).`
+      : 'Wall → out of my own way.';
     await this.think(p, text);
     return { wall: best.wall, edge: best.edge };
   }
@@ -190,19 +197,19 @@ export class BotAgent {
   async chooseColour({ me: p, colours }) {
     const pl = plan(p, this.game);
     const c = colours.slice().sort((a, b) => pl.w[b] - pl.w[a] || this.game.bank[b] - this.game.bank[a])[0];
-    await this.think(p, `A hat card on a crossroads: I take ${cname(c)}${pl.w[c] === 1 ? ', which I need' : ''}.`);
+    await this.think(p, `Crossroads hat: I take ${dot(c)}.`);
     return c;
   }
 
   async chooseDiscard({ me: p }) {
     let worst = 0;
     p.hand.forEach((c, i) => { if (CARD_KEEP[c] < CARD_KEEP[p.hand[worst]]) worst = i; });
-    await this.think(p, `Four cards, the limit is 3: I throw away ${CARD_INFO[p.hand[worst]].name}.`);
+    await this.think(p, `Too many cards: drop ${CARD_INFO[p.hand[worst]].name}.`);
     return worst;
   }
 
   async useShield({ me: p, attacker }) {
-    await this.think(p, `Shield! ${attacker.name} doesn't get my hat.`);
+    await this.think(p, 'Shield!');
     return true;
   }
 }

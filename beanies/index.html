@@ -15,6 +15,7 @@
 </head>
 <body>
   <canvas id="stage" aria-label="The Beanies board"></canvas>
+  <svg id="flat" aria-label="The Beanies board, flat" hidden></svg>
 
   <header class="top">
     <span class="title">Beanies <em>prototype</em></span>
@@ -24,6 +25,8 @@
     <span class="speed" role="group" aria-label="Bot speed">
       <button data-speed="0.5">½×</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
     </span>
+    <label class="ghost auto"><input type="checkbox" id="auto" /> Auto</label>
+    <button id="view-btn" class="ghost" title="Switch between a 3D and a flat view">Flat 2D</button>
     <button id="rules-btn" class="ghost">Rules</button>
     <button id="new-btn" class="ghost">New game</button>
   </header>
@@ -58,7 +61,15 @@
       <p class="lede">Collect knitted hats from five biomes on a pentagon board. One of each colour, or five of the same, and you win.</p>
       <div class="modes">
         <button id="play-btn" class="btn">Play against 4 bots</button>
+        <button id="friend-btn" class="btn ghost">Play with a friend</button>
         <button id="watch-btn" class="btn ghost">Watch 5 bots</button>
+      </div>
+      <div id="net-box" hidden>
+        <label class="note">Your name <input id="my-name" maxlength="16" placeholder="Your name" /></label>
+        <button id="host-btn" class="btn">Create a game and get a link</button>
+        <button id="join-btn" class="btn" hidden>Join the game</button>
+        <p id="net-status" class="note"></p>
+        <p class="note">You and your friend play with three bots. Each of you sees the board from your own side. The connection is direct between your two browsers.</p>
       </div>
       <p class="note">The bots are simple scripts, not a clever AI. Each one says what it's thinking before it moves.</p>
     </div>
@@ -70,7 +81,7 @@
       <h2>The rules in this prototype</h2>
       <ol>
         <li><b>Setup.</b> Each figure starts in the middle of its home side, wearing that biome's hat. The bank holds 7 hats of each colour, starting hats included. The two walls start off the board.</li>
-        <li><b>Your turn.</b> Roll the die, play at most one card, move, draw.</li>
+        <li><b>Your turn.</b> Roll the die (click it), play at most one card, move, draw. Bots wait until you click "Let … play", or tick Auto-play.</li>
         <li><b>Moving.</b> Move exactly your roll. No U-turns: never step back onto the space you just came from. At a crossroads you may turn. Figures never block each other and can share a space. Nobody can cross a wall. Choose a route that reaches your full roll.</li>
         <li><b>Rolling a 1.</b> Move 1 space, then place or move one of the walls. A wall sits between two spaces. The two walls can never be on the same stretch between two crossroads.</li>
         <li><b>Drawing.</b> On a coloured space, draw from the deck. On a crossroads you also draw, and a hat card there gives either of its two colours. Grey link spaces give nothing.</li>
@@ -92,6 +103,7 @@
     <div class="card-box"><h2>3D isn't available</h2><p>This page needs WebGL. Try another browser.</p></div>
   </div>
 
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>

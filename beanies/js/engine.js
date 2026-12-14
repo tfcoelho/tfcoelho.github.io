@@ -150,6 +150,18 @@ export function remaining(p) {
   return Math.min(each, five);
 }
 
+// Small seeded random generator, so two browsers can play the same game.
+export function seeded(seed) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
 export function shuffle(a, rng = Math.random) {
   for (let i = a.length - 1; i > 0; i--) {
     const j = Math.floor(rng() * (i + 1));
@@ -266,6 +278,7 @@ export class Game {
       }
     }
 
+    if (agent.beforeRoll) await agent.beforeRoll(this.ctx(p));
     const face = 1 + Math.floor(this.rng() * 6);
     await this.say('roll', { player: p, face });
     if (agent.startTurn) await agent.startTurn(this.ctx(p, { face }));

@@ -20,20 +20,23 @@ export class Table {
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color(0x15151a);
-    this.camera = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
-    this.camera.position.set(0, 25, 19);
+    this.persp = new THREE.PerspectiveCamera(40, 1, 0.1, 200);
+    this.ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 200);
+    this.mode = '3d';
+    this.home = 0;
+    this.camera = this.persp;
     this.controls = new OrbitControls(this.camera, canvas);
-    this.controls.target.set(0, 0, 0.6);
     this.controls.enableDamping = true;
-    this.controls.maxPolarAngle = Math.PI * 0.42;
-    this.controls.minDistance = 12;
-    this.controls.maxDistance = 48;
+    this.controls.enableRotate = false;
     this.controls.enablePan = false;
+    this.controls.minDistance = 14;
+    this.controls.maxDistance = 60;
 
     this.scene.add(new THREE.HemisphereLight(0xffffff, 0x3a3a44, 1.25));
     const sun = new THREE.DirectionalLight(0xffffff, 1.6);
     sun.position.set(-8, 22, 10);
     sun.castShadow = true;
+    this.sun = sun;
     sun.shadow.mapSize.set(2048, 2048);
     const sc = sun.shadow.camera; sc.left = -16; sc.right = 16; sc.top = 16; sc.bottom = -16;
     this.scene.add(sun);
@@ -62,9 +65,45 @@ export class Table {
   resize() {
     const r = this.canvas.getBoundingClientRect();
     this.renderer.setSize(r.width, r.height, false);
-    this.camera.aspect = r.width / Math.max(1, r.height);
-    this.camera.fov = this.camera.aspect < 0.8 ? 58 : 40;
+    this.aspect = r.width / Math.max(1, r.height);
+    this.placeCamera();
+  }
+
+  // Seen from above, with the player's home side closest (at the bottom of the screen).
+  // 3D: a slight tilt from that side. 2D: straight down, no perspective.
+  setView(mode, home = this.home) {
+    this.mode = mode;
+    this.home = home;
+    this.placeCamera();
+  }
+
+  placeCamera() {
+    const a = (-90 + 72 * this.home + 36) * Math.PI / 180;
+    const dir = new THREE.Vector3(Math.cos(a), 0, Math.sin(a));
+    const aspect = this.aspect || 1;
+    const fit = 14.2 / Math.min(1, aspect);
+    if (this.sun) this.sun.castShadow = this.mode !== '2d';
+    if (this.mode === '2d') {
+      this.camera = this.ortho;
+      const h = fit;
+      this.ortho.left = -h * aspect; this.ortho.right = h * aspect; this.ortho.top = h; this.ortho.bottom = -h;
+      this.ortho.position.set(dir.x * 0.01, 40, dir.z * 0.01);
+      this.ortho.up.set(-dir.x, 0, -dir.z);
+      this.ortho.zoom = 1;
+    } else {
+      this.camera = this.persp;
+      this.persp.aspect = aspect;
+      this.persp.fov = 40;
+      const tilt = 0.62;
+      const d = fit / Math.tan((20 * Math.PI) / 180) * 1.02;
+      this.persp.position.set(dir.x * d * Math.sin(tilt), d * Math.cos(tilt), dir.z * d * Math.sin(tilt));
+      this.persp.up.set(0, 1, 0);
+    }
+    this.camera.lookAt(0, 0, 0);
     this.camera.updateProjectionMatrix();
+    this.controls.object = this.camera;
+    this.controls.target.set(0, 0, 0);
+    this.controls.update();
   }
 
   frame(t) {
@@ -72,7 +111,8 @@ export class Table {
     const s = 1 + 0.12 * Math.sin(t / 180);
     for (const m of this.pulse) m.scale.set(s, 1, s);
     // pawns look towards the camera
-    const camAngle = Math.atan2(this.camera.position.x, this.camera.position.z);
+    const a = (-90 + 72 * this.home + 36) * Math.PI / 180;
+    const camAngle = Math.atan2(Math.cos(a), Math.sin(a));
     for (const p of this.pawns || []) {
       p.body.rotation.y = camAngle;
       if (p.marker) p.marker.position.y = (p.marker.userData.base || 2) + 0.12 * Math.sin(t / 300);
@@ -83,8 +123,9 @@ export class Table {
 
   // ------------------------------------------------------------ building
 
-  build(game) {
+  build(game, mySeat = null) {
     this.game = game;
+    this.mySeat = mySeat;
     this.board = game.board;
     if (this.root) this.scene.remove(this.root);
     this.root = new THREE.Group();
@@ -203,6 +244,24 @@ export class Table {
     return g;
   }
 
+  nameTag(text, colour) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 96;
+    const x = c.getContext('2d');
+    x.font = '700 52px Inter, system-ui, sans-serif';
+    const w = Math.min(244, x.measureText(text).width + 44);
+    x.fillStyle = colour;
+    x.beginPath(); x.roundRect((256 - w) / 2, 14, w, 68, 34); x.fill();
+    x.fillStyle = '#ffffff'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText(text, 128, 50);
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, depthTest: false }));
+    s.scale.set(1.7, 0.64, 1);
+    s.renderOrder = 10;
+    return s;
+  }
+
   makePawn(p) {
     const outer = new THREE.Group();
     const body = new THREE.Group();
@@ -225,15 +284,18 @@ export class Table {
     hats.position.y = 1.12;
     body.add(hats);
     this.root.add(outer);
+    // a name tag in the player's colour, always readable
+    const tag = this.nameTag(p.id === this.mySeat ? 'You' : p.name, COLORS[p.home].hex);
+    outer.add(tag);
     let marker = null;
-    if (!p.isBot) {
+    if (p.id === this.mySeat) {
       // a small arrow floating over your own figure
       marker = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.5, 4), new THREE.MeshStandardMaterial({ color: 0xffffff, emissive: 0x666666 }));
       marker.rotation.x = Math.PI;
       outer.add(marker);
       this.marker = marker;
     }
-    return { outer, body, hats, marker, shown: '' };
+    return { outer, body, hats, marker, tag, shown: '' };
   }
 
   // Place everything according to the game state (no animation).
@@ -278,17 +340,15 @@ export class Table {
         y += 0.2;
       }
     }
-    if (pawn.marker) pawn.marker.userData.base = 1.6 + y;
+    if (pawn.marker) pawn.marker.userData.base = 2.25 + y;
+    pawn.tag.position.y = 1.55 + y;
   }
 
   syncWalls(game) {
     game.walls.forEach((edge, i) => {
       const m = this.wallMeshes[i];
-      if (edge == null) {
-        m.position.set(13.5 + i * 1.8, -0.4, 9.5);
-        m.rotation.set(0, 0.3, 0);
-        return;
-      }
+      m.visible = edge != null;
+      if (edge == null) return;
       const e = this.board.edges[edge];
       const a = this.board.spaces[e.a].pos, b = this.board.spaces[e.b].pos;
       m.position.set((a.x + b.x) / 2, 0.42, (a.y + b.y) / 2);
@@ -341,6 +401,8 @@ export class Table {
   setPickable(kind, ids, onPick) {
     this.clearPick();
     this.onPick = onPick;
+    this.pickKind = kind;
+    this.pickIds = ids;
     if (kind === 'space') {
       for (const id of ids) {
         const s = this.spaceMeshes[id];
