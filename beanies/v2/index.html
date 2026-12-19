@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="theme-color" content="#15151a" />
+  <title>Beanies v2 · prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="v2.css" />
+  <script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js", "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/" } }</script>
+</head>
+<body>
+  <canvas id="stage" aria-label="The Beanies board"></canvas>
+  <svg id="flat" aria-label="The Beanies board, flat" hidden></svg>
+
+  <header class="top">
+    <span class="title">Beanies <em>v2 prototype</em></span>
+    <span id="round"></span>
+    <span class="spacer"></span>
+    <span class="speed" role="group" aria-label="Bot speed">
+      <button data-speed="0.5">½×</button><button data-speed="1" class="on">1×</button><button data-speed="2">2×</button><button data-speed="4">4×</button>
+    </span>
+    <label class="ghost auto"><input type="checkbox" id="auto" /> Auto</label>
+    <button id="view-btn" class="ghost" title="Switch between a 3D and a flat view">Flat 2D</button>
+    <button id="rules-btn" class="ghost">Rules</button>
+    <button id="new-btn" class="ghost">New game</button>
+  </header>
+
+  <aside id="panel">
+    <section id="players"></section>
+    <section id="action">
+      <div id="dice"></div>
+      <p id="prompt" aria-live="polite">Choose how to play.</p>
+      <div id="choices"></div>
+    </section>
+    <section id="log-wrap">
+      <h3>At the table</h3>
+      <ol id="log"></ol>
+    </section>
+  </aside>
+
+  <div id="bubble" hidden></div>
+
+  <div id="start" class="overlay">
+    <div class="card-box">
+      <p class="kicker">Version 2 · an idea to try out</p>
+      <h1>Beanies</h1>
+      <p class="lede">Knit your hats. Roll two dice: one moves you, the other one gives wool to the table. Four wool make a hat. One hat of each colour, or five of the same, and you win.</p>
+      <div class="modes">
+        <button id="play-btn" class="btn">Play against 4 bots</button>
+        <button id="friend-btn" class="btn ghost">Play with a friend</button>
+        <button id="watch-btn" class="btn ghost">Watch 5 bots</button>
+      </div>
+      <label class="note option"><input type="checkbox" id="walls" /> Play with walls: everyone owns one, and crossing it costs 1 wool</label>
+      <div id="net-box" hidden>
+        <label class="note">Your name <input id="my-name" maxlength="16" placeholder="Your name" /></label>
+        <button id="host-btn" class="btn">Create a game and get a link</button>
+        <button id="join-btn" class="btn" hidden>Join the game</button>
+        <p id="net-status" class="note"></p>
+        <p class="note">You and your friend play with three bots. Each of you sees the board from your own side. The connection is direct between your two browsers.</p>
+      </div>
+      <p class="note">There are no cards in this version. The bots are simple scripts. <a href="../">Play version 1</a></p>
+    </div>
+  </div>
+
+  <div id="rules" class="overlay" hidden>
+    <div class="card-box rules">
+      <button class="close" aria-label="Close">×</button>
+      <h2>How to play version 2</h2>
+      <ol>
+        <li><b>Roll two dice.</b> Choose one to move. The other one blooms.</li>
+        <li><b>Move exactly that number.</b> No U-turns: never step back onto the space you just came from. At a crossroads you may turn. Figures never block each other.</li>
+        <li><b>Where you land, take 1 wool</b> of that colour. On a crossroads, choose one of its two colours. A grey space gives nothing.</li>
+        <li><b>The other die blooms a biome:</b> <span id="die-key"></span>, and a 6 blooms nothing. Everyone standing in that biome takes 1 wool of its colour, and so does everyone who already owns a hat of that colour. Never more than 1 each.</li>
+        <li><b>You may make one trade:</b> 1 wool for 1 wool, with another player who agrees.</li>
+        <li><b>Knit.</b> At the end of your turn, every 4 wool of one colour become a hat of that colour.</li>
+        <li><b>Win</b> on your own turn, with one hat of each colour or five of the same.</li>
+      </ol>
+      <p class="note"><b>Setup.</b> You start in the middle of your home side with its hat. There are 7 hats of each colour, starting hats included. In turn order, players start with 0, 1, 1, 2 and 2 wool, because going first helps. After round 20 the most hats wins; games usually end around round 6.</p>
+      <p class="note"><b>With walls (optional).</b> Your wall has your colour and starts on your corner's shortcut. Anyone else who crosses it pays you 1 wool of their choice, and can't cross without wool. When the die you leave is a 6, you move your wall.</p>
+    </div>
+  </div>
+
+  <div id="end" class="overlay" hidden>
+    <div class="card-box" id="end-box"></div>
+  </div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
