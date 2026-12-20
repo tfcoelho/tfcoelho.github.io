@@ -6,8 +6,8 @@ const T = CARDS.length, HIDDEN = 6, SHIELD = 7, METOO = 8;
 
 // What a position is worth to a player, in points. Tuned by self-play (node lab.mjs tune)
 export const W0 = {
-  hatReady: 0.28, hatPart: 0.29, wool: 0.02, explorer: 5.95, local: 3.92, shepherd: 1.057, raider: 2.25, merchant: 1.77, sheep: 0.26, spread: 0.091, thick: 0.03,
-  guard: 0.07, raid: 0.04, fair: 0.142, opp: 0.158, lead: 0.7, myShear: 0.543, wolf: 0.25, spring: 0.05,
+  hatReady: 0.28, hatPart: 0.29, wool: 0.02, explorer: 5.95, local: 3.92, shepherd: 1.057, raider: 2.25, merchant: 1.77, sheep: 0.364, spread: 0.091, thick: 0.075,
+  guard: 0.07, raid: 0.04, fair: 0.142, opp: 0.237, lead: 0.7, myShear: 0.543, wolf: 0.25, spring: 0.05,
   dye: 0.15, lamb: 0.11, winter: 0.27, adamastor: 1.93, hidden: 4.88, shield: 0.06, metoo: 0.534,
 };
 const CW = CARDS;
@@ -131,7 +131,7 @@ export function casual(s, W, R, r) {
 // Obvious: always takes whatever gives the most right now, with no plan and no thought for the others
 export function obvious(s, W, R = RULES) {
   const p = s[I.who], kind = s[I.kind]; if (kind !== K.MAIN) return choose(s, W, R);
-  const have = (t) => 4 * points(t, p, R) + woolOf(t, p) + 0.6 * cardsOf(t, p) + 1.5 * flockOf(t, p), now = have(s);
+  const have = (t) => 10 * points(t, p, R) + woolOf(t, p) + 0.6 * cardsOf(t, p) + 1.5 * flockOf(t, p), now = have(s);
   let best = A.END, m = 0.01;
   for (const o of options(s, R)) {
     const k = Math.floor(o / 1000); if (k === A.OFFER || k === A.FAIR || k === A.END) continue;
