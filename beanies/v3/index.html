@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="googlebot" content="noindex, nofollow" />
+  <meta name="theme-color" content="#27463f" />
+  <title>Beanies v3 · prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="v3.css" />
+</head>
+<body>
+  <header>
+    <b class="logo">Beanies <small>v3</small></b>
+    <span id="round"></span>
+    <span class="grow"></span>
+    <span class="speed" role="group" aria-label="Speed"><button data-speed="0.6">½×</button><button data-speed="1" class="on">1×</button><button data-speed="2.5">2×</button><button data-speed="10">4×</button></span>
+    <label class="pill"><input type="checkbox" id="auto" /> Auto</label>
+    <button id="rules-btn" class="pill">Rules</button>
+    <button id="new-btn" class="pill">New game</button>
+  </header>
+
+  <main>
+    <section id="left" aria-label="Players">
+      <div id="golds"></div>
+      <div id="players"></div>
+    </section>
+    <section id="middle">
+      <div id="say"><div id="dice" hidden></div><div id="banner" aria-live="polite"></div></div>
+      <svg id="board" aria-label="The Beanies board: five lands around the fair"></svg>
+    </section>
+    <section id="right" aria-label="Your turn">
+      <div id="action"><p id="prompt">Choose how to play.</p><div id="choices"></div></div>
+      <div id="hand-wrap"><h2>Your cards</h2><div id="hand"></div></div>
+      <div id="log-wrap"><h2>At the table</h2><ol id="log"></ol></div>
+    </section>
+  </main>
+
+  <div id="start" class="overlay"><div class="box">
+    <svg class="hats" viewBox="-5.4 -1.3 10.8 2.1" aria-hidden="true" id="start-hats"></svg>
+    <h1>Beanies</h1>
+    <p class="lede">Version 3: nobody walks around the board. Keep sheep in five lands, choose when to shear them, guard yours, raid the others, and be the first to 9 points.</p>
+    <div class="row"><button id="play-btn" class="big">Play against bots</button><button id="friend-btn" class="big soft">Play with a friend</button><button id="watch-btn" class="big soft">Watch the bots</button></div>
+    <label class="opt">Players at the table <select id="count"><option value="5">5</option><option value="4">4</option></select></label>
+    <div id="net-box" hidden>
+      <label>Your name <input id="my-name" maxlength="14" placeholder="Your name" /></label>
+      <button id="host-btn" class="big">Create a game and get a link</button><button id="join-btn" class="big" hidden>Join the game</button>
+      <p id="net-status"></p>
+    </div>
+    <p class="small">New here? <button class="link" id="start-rules">Read the rules</button>, about 2 minutes. An idea to try out, not the agreed game. <a href="../">Version 1</a> · <a href="../v2/">Version 2</a></p>
+  </div></div>
+
+  <div id="rules" class="overlay" hidden><div class="box wide">
+    <button class="close" aria-label="Close">×</button>
+    <h1>How to play</h1>
+    <p class="lede">First to <b>9 points</b>, on your own turn, wins. A hat is 1 point. A golden beanie is 2 or 3.</p>
+    <h2>Your turn</h2>
+    <ol>
+      <li><b>Roll two dice: wool grows.</b> <span id="die-key"></span>: that land's wool goes up by 1, to 3 at most. Each 6 gives you a card instead.</li>
+      <li><b>Take two actions,</b> the same one twice if you like:
+        <ul>
+          <li><b>Shear a land.</b> <i>Everyone's</i> sheep there give their owners as much wool as the track shows (1 to 3 each). Then the track drops to 0.</li>
+          <li><b>Add a sheep</b> to any land: pay any 2 wool. A land holds 6 sheep, and you own 8 at most.</li>
+          <li><b>Knit a hat:</b> 4 wool of one colour.</li>
+          <li><b>Place your figure</b> on any free spot, or at the fair.</li>
+          <li><b>Draw 2 cards:</b> pay any 1 wool.</li>
+        </ul></li>
+      <li><b>Once each turn, for free:</b> play one card, and trade 1 wool for 1 wool with another player.</li>
+    </ol>
+    <p>At the end of your turn you keep at most 10 wool and 5 cards.</p>
+    <h2>Your figure has three jobs</h2>
+    <ul>
+      <li><b>Guard a land:</b> nobody can raid your sheep there, and you get 1 extra wool when it's shorn.</li>
+      <li><b>Raid a land:</b> when anyone shears it, you take 1 wool from each player who gets some there, except its guard.</li>
+      <li><b>At the fair:</b> your free trade can be with the bank, 1 for 1, any colour.</li>
+    </ul>
+    <h2>Five golden beanies, five plans</h2>
+    <div id="gold-help"></div>
+    <h2>The cards</h2>
+    <div id="card-help"></div>
+    <p class="small">Setup: everyone places two sheep in two different lands, in turn order and then back. At most 3 sheep in a land during setup. Later players start with 1 or 2 wool. All tracks start at 1. If nobody has won after round 15, most points wins.</p>
+  </div></div>
+
+  <div id="end" class="overlay" hidden><div class="box wide" id="end-box"></div></div>
+
+  <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
