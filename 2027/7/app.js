@@ -169,13 +169,13 @@ if (touch && !needAsk) askTilt(); if (touch && needAsk) addEventListener('click'
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, picking = null, busy = false;
-let caiu = false; const nightfall = () => { if (caiu) return; caiu = true; tw(7, setNight, t => t); }, item = () => ask(A, 'Eu levo…', 'Levar', 30, bring);
+let caiu = false; const nightfall = (d = 7) => { if (caiu) return Promise.resolve(); caiu = true; return tw(d, setNight, t => t); }, item = () => ask(A, 'Eu levo…', 'Levar', 30, bring);
 function chips() { $('#its').replaceChildren(...(me?.items || []).slice(-5).map(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-label', 'Tirar ' + t); b.onclick = () => { me.items.splice(me.items.indexOf(t), 1); setMe(me); chips(); }; return b; })); }
 const mineP = () => me?.face ? ppl.find(p => p.f === me.face) : ppl[ppl.length - 1];
 /* passeio: o scroll puxa a câmara e cada pessoa segue-a com a sua inércia */
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k * k * (3 - 2 * k);
 function walk(dt) {
-  if (free) { if (Math.abs(fling) > .001 && !drag) { ut = clamp(ut + fling * dt); fling *= Math.exp(-3.2 * dt); } u += (ut - u) * (1 - Math.exp(-(calm ? 30 : 4) * dt)); from = P.garden; to = P.house; ck = suave(u); if (dentro && u < .82) indoors(false); hint(); /* primeira visita: a partir de meio caminho vão sozinhos, e ao chegar entram */ if (!me && !busy) { if (!drag && ut > .5 && Math.abs(fling) < .3) ut = 1; if (u > .97) comecar(); } }
+  if (free) { if (me && Math.abs(fling) > .001 && !drag) { ut = clamp(ut + fling * dt); fling *= Math.exp(-3.2 * dt); } u += (ut - u) * (1 - Math.exp(-(calm ? 30 : 4) * dt)); from = P.garden; to = P.house; ck = suave(u); if (dentro && u < .82) indoors(false); hint(); if (!me && !busy && u > .97) comecar(); /* primeira visita: ao chegar entram */ }
   if (sala) return ppl.forEach((p, i) => { const l = lugar[i], q = p.sel || 0; p.g.position.x = RX + l.x + (p.off || 0); p.g.position.z = l.z + (4.5 - l.z) * q; p.by = l.y * (1 - q); p.sp = p.off || (q > 0 && q < 1) ? 9 : 0; p.g.rotation.set(0, 0, p.off ? -.12 * Math.sign(p.off) : 0); });
   ppl.forEach((p, i) => { const s = spots[i], h = home[i]; p.x ??= s.x; p.y ??= s.y; p.off ??= 0; p.u ??= u; p.v ??= 0; const f = 1 - Math.exp(-6 * dt); p.x += (s.x - p.x) * f; p.y += (s.y - p.y) * f;
     if (calm) { p.u = u; p.v = 0; } else { const K = 26 + (i * 7 % 5) * 7; p.v += ((u - p.u) * K - p.v * (5.2 + (i % 3) * .8)) * dt; p.u += p.v * dt; }
@@ -187,7 +187,9 @@ function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const
 /* entrar em casa: cada um aparece à sua janela */
 function indoors(on) { dentro = on; tw(.5, setDoor).then(() => wait(.8)).then(() => tw(.5, k => setDoor(1 - k))); ppl.forEach((p, i) => setTimeout(() => { if (dentro !== on) return; p.g.visible = !on; if (!on) p.jump = 1; const w = wins[i]; if (w?.p) { if (on) openWin(w); else closeWin(w); } }, on ? 250 + i * 80 : i * 30)); }
 const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
-let drag = null, moved = 0; const push = d => { if (!free || busy) return; ut = clamp(ut + d); };
+let drag = null, moved = 0; /* primeira visita: o primeiro gesto faz cair a noite, e só depois vão todos para casa */
+let partiu = false, puxa = 0; async function partir() { if (partiu || !free || busy) return; partiu = true; puxa = 0; A.replaceChildren(); await nightfall(3); await wait(.35); if (busy || !free) return; fling = 0; ut = 1; }
+const push = d => { if (!free || busy) return; if (!me) { puxa = Math.max(0, puxa + d); if (puxa > .05) partir(); return; } ut = clamp(ut + d); };
 addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; push(clamp(d * (e.deltaMode ? 24 : 1), -160, 160) * .0007); }, { passive: true });
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; moved = 0; fling = 0; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => { if (!drag) return; const dx = drag.x - e.clientX, dy = drag.y - e.clientY, d = (Math.abs(dx) > Math.abs(dy) ? dx : dy) / Math.min(cv.clientWidth, 700) * .85, dt = Math.max(8, e.timeStamp - drag.t) / 1000; moved += Math.hypot(dx, dy); if (moved > 8) { push(d); fling = fling * .6 + clamp(d / dt, -2.4, 2.4) * .4; } drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
@@ -202,7 +204,7 @@ function enter() { const p = nomes(); p.jump = 1; confetti(p.g.position.x, p.by 
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
 let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); };
 const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['tr', 'sa']) $('#' + k).hidden = !on.includes(k); };
-const inicio = () => { menu(); const b = botao(touch ? 'Arrasta para ir até à casa' : 'Faz scroll para ir até à casa', () => { if (free && !busy) { fling = 0; ut = 1; } }), s = document.createElement('span'); b.className = 'vai'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); }, porta = () => me ? indoors(!dentro) : comecar();
+const inicio = () => { menu(); const b = botao(touch ? 'Arrasta para ir até à casa' : 'Faz scroll para ir até à casa', partir), s = document.createElement('span'); b.className = 'vai'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); }, porta = () => me ? indoors(!dentro) : comecar();
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const vao = (a, b, d) => { const v = $('#v'); v.hidden = false; return tw(d, k => { const q = Math.round((a + (b - a) * k) * 12) / 12, w = q * 54, t = 58 - q * 62, e = 58 + q * 46; v.style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; }).then(() => { if (b) v.hidden = true; }); };
 async function comecar() {
@@ -237,7 +239,7 @@ async function midnight() {
   for (let i = 10; i; i--) { if (id !== run) return; $('#n').replaceChildren(ransom(String(i), i * 77)); if (i < 4) ppl.forEach(p => p.jump = .7); await new Promise(r => setTimeout(r, 1000)); }
   party = 1; $('#n').className = 'w'; $('#n').replaceChildren(ransom('Feliz 2027', 21)); setDoor(0); const tall = cam.aspect < 1, R = tall ? 5 : 12;
   for (let i = 0; i < (calm ? 10 : 32); i++) { burst(rnd(-R, R), rnd(tall ? 11 : 8.500, tall ? 19 : 14), rnd(-24, -17), rnd(2.8, 5.4)); if (i === 7) { $('#n').replaceChildren(); } if (i % 3 === 0) ppl.forEach(p => { if (Math.random() < .6) p.jump = 1; }); if (i % 6 === 0) confetti(rnd(-4, 4), 7, 3, 60); await new Promise(r => setTimeout(r, calm ? 1100 : 430)); }
-  party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#foot').inert = false; busy = false; $('#its').hidden = false;
+  party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#foot').inert = false; busy = false; if (!me) { partiu = false; inicio(); } $('#its').hidden = false;
 }
 $('#hint').onclick = () => { if (!free || busy) return; if (u > .85) porta(); else { fling = 0; ut = 1; } };
 /* contagem: cada algarismo é um recorte de revista, e só troca de papel e de letra quando muda */
