@@ -169,15 +169,13 @@ if (touch && !needAsk) askTilt(); if (touch && needAsk) addEventListener('click'
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, picking = null, busy = false;
-/* menu dos três pontos */
-const abre = on => { $('#d').hidden = !on; $('#mais').setAttribute('aria-expanded', on); }; $('#mais').onclick = () => abre($('#d').hidden); $('#d').addEventListener('click', () => abre(false)); addEventListener('pointerdown', e => { if (!e.target.closest('#d,#mais')) abre(false); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d').hidden) { abre(false); $('#mais').focus(); } });
 let caiu = false; const nightfall = () => { if (caiu) return; caiu = true; tw(7, setNight, t => t); }, item = () => ask(A, 'Eu levo…', 'Levar', 30, bring);
 function chips() { $('#its').replaceChildren(...(me?.items || []).slice(-5).map(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-label', 'Tirar ' + t); b.onclick = () => { me.items.splice(me.items.indexOf(t), 1); setMe(me); chips(); }; return b; })); }
 const mineP = () => me?.face ? ppl.find(p => p.f === me.face) : ppl[ppl.length - 1];
 /* passeio: o scroll puxa a câmara e cada pessoa segue-a com a sua inércia */
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k * k * (3 - 2 * k);
 function walk(dt) {
-  if (free) { if (Math.abs(fling) > .001 && !drag) { ut = clamp(ut + fling * dt); fling *= Math.exp(-3.2 * dt); } u += (ut - u) * (1 - Math.exp(-(calm ? 30 : 4) * dt)); from = P.garden; to = P.house; ck = suave(u); if (dentro && u < .82) indoors(false); hint(); }
+  if (free) { if (Math.abs(fling) > .001 && !drag) { ut = clamp(ut + fling * dt); fling *= Math.exp(-3.2 * dt); } u += (ut - u) * (1 - Math.exp(-(calm ? 30 : 4) * dt)); from = P.garden; to = P.house; ck = suave(u); if (dentro && u < .82) indoors(false); hint(); /* primeira visita: a partir de meio caminho vão sozinhos, e ao chegar entram */ if (!me && !busy) { if (!drag && ut > .5 && Math.abs(fling) < .3) ut = 1; if (u > .97) comecar(); } }
   if (sala) return ppl.forEach((p, i) => { const l = lugar[i], q = p.sel || 0; p.g.position.x = RX + l.x + (p.off || 0); p.g.position.z = l.z + (4.5 - l.z) * q; p.by = l.y * (1 - q); p.sp = p.off || (q > 0 && q < 1) ? 9 : 0; p.g.rotation.set(0, 0, p.off ? -.12 * Math.sign(p.off) : 0); });
   ppl.forEach((p, i) => { const s = spots[i], h = home[i]; p.x ??= s.x; p.y ??= s.y; p.off ??= 0; p.u ??= u; p.v ??= 0; const f = 1 - Math.exp(-6 * dt); p.x += (s.x - p.x) * f; p.y += (s.y - p.y) * f;
     if (calm) { p.u = u; p.v = 0; } else { const K = 26 + (i * 7 % 5) * 7; p.v += ((u - p.u) * K - p.v * (5.2 + (i % 3) * .8)) * dt; p.u += p.v * dt; }
@@ -185,7 +183,7 @@ function walk(dt) {
     p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); if (p.en) { p.g.position.x += (HX - p.g.position.x) * p.en; p.g.position.z += (.7 - p.g.position.z) * p.en; p.by *= 1 - Math.min(1, p.en * 2); p.sp = 9; p.g.scale.setScalar(1 - p.en * .35); } else p.g.scale.setScalar(1); });
 }
 let hs = '';
-function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : touch && needAsk && !tilt.asked && !calm ? 'Toca e inclina o telemóvel' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para irem até casa →' : 'Faz scroll para irem até casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; const b = ut > .5 ? 'Voltar ao jardim' : 'Ir até casa'; if ($('#ho').textContent !== b) $('#ho').textContent = b; }
+function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : !me ? '' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para ir até à casa →' : 'Faz scroll para ir até à casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; }
 /* entrar em casa: cada um aparece à sua janela */
 function indoors(on) { dentro = on; tw(.5, setDoor).then(() => wait(.8)).then(() => tw(.5, k => setDoor(1 - k))); ppl.forEach((p, i) => setTimeout(() => { if (dentro !== on) return; p.g.visible = !on; if (!on) p.jump = 1; const w = wins[i]; if (w?.p) { if (on) openWin(w); else closeWin(w); } }, on ? 250 + i * 80 : i * 30)); }
 const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
@@ -203,8 +201,8 @@ function nomes() { const p = mineP(), i = ppl.indexOf(p); namePerson(p, me.name)
 function enter() { const p = nomes(); p.jump = 1; confetti(p.g.position.x, p.by + 3, p.g.position.z + .6); item(); chips(); nightfall(); }
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
 let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); };
-const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['mn', 'ho', 'tr', 'sa']) $('#' + k).hidden = !on.includes(k); };
-const inicio = () => { menu('mn', 'ho'); linha(botao('Começar', comecar)); }, porta = () => me ? indoors(!dentro) : comecar();
+const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['tr', 'sa']) $('#' + k).hidden = !on.includes(k); };
+const inicio = () => { menu(); const b = botao(touch ? 'Arrasta para ir até à casa' : 'Faz scroll para ir até à casa', () => { if (free && !busy) { fling = 0; ut = 1; } }), s = document.createElement('span'); b.className = 'vai'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); }, porta = () => me ? indoors(!dentro) : comecar();
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const vao = (a, b, d) => { const v = $('#v'); v.hidden = false; return tw(d, k => { const q = Math.round((a + (b - a) * k) * 12) / 12, w = q * 54, t = 58 - q * 62, e = 58 + q * 46; v.style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; }).then(() => { if (b) v.hidden = true; }); };
 async function comecar() {
@@ -229,7 +227,7 @@ $('#tr').onclick = () => { if (!sel) return; vez++; const p = sel, i = ppl.index
 async function sair() {
   vez++; indo = busy = true; picking = null; A.replaceChildren(); menu(); await vao(1, 0, .8); sala = false; sel = null; setNight(night); ppl.forEach(p => { p.sel = p.off = p.en = 0; p.u = 1; p.v = 0; p.g.visible = false; }); size(); u = ut = 1; dentro = true; titulo(''); setDoor(1);
   from = to = P.porta; ck = 1; await wait(.12); $('#v').hidden = true; const fora = go('house', 2.4); await wait(1.1); tw(.6, k => setDoor(1 - k)); ppl.forEach((p, i) => setTimeout(() => { if (dentro && wins[i]?.p) openWin(wins[i]); }, i * 80)); await fora;
-  free = true; indo = busy = false; if (me) { nomes(); item(); chips(); menu('mn', 'ho'); } else inicio();
+  free = true; indo = busy = false; if (me) { nomes(); item(); chips(); menu(); } else inicio();
 }
 const ray = new T.Raycaster(); cv.onclick = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (moved > 8) return; { const hit = ppl.filter(p => p.g.visible && ray.intersectObject(p.g, true).length), far = p => { const v = V(p.g.position.x, p.g.position.y + p.h.position.y + .9, p.g.position.z).project(cam); return Math.hypot(((v.x + 1) / 2 * r.width) - (e.clientX - r.left), ((1 - v.y) / 2 * r.height) - (e.clientY - r.top)); }, p = hit.sort((a, b) => far(a) - far(b))[0]; if (p) return picking ? picking(p.f) : void (p.jump = 1); } const h = ray.intersectObjects(targets, false)[0]?.object.userData; if (!h) return; if (h.door && u > .85) return porta(); if (picking && h.k && h.p) return picking(h.p.f); if (h.k) { confetti(h.g.position.x, h.g.position.y, 1.4, 26); } };
 async function midnight() {
@@ -241,7 +239,7 @@ async function midnight() {
   for (let i = 0; i < (calm ? 10 : 32); i++) { burst(rnd(-R, R), rnd(tall ? 11 : 8.500, tall ? 19 : 14), rnd(-24, -17), rnd(2.8, 5.4)); if (i === 7) { $('#n').replaceChildren(); } if (i % 3 === 0) ppl.forEach(p => { if (Math.random() < .6) p.jump = 1; }); if (i % 6 === 0) confetti(rnd(-4, 4), 7, 3, 60); await new Promise(r => setTimeout(r, calm ? 1100 : 430)); }
   party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#foot').inert = false; busy = false; $('#its').hidden = false;
 }
-$('#mn').onclick = midnight; $('#hint').onclick = () => { if (!free || busy || (touch && needAsk && !tilt.asked && !calm)) return; if (u > .85) porta(); else { fling = 0; ut = 1; } }; $('#ho').onclick = () => { if (free && !busy) { fling = 0; ut = ut > .5 ? 0 : 1; } }; $('#re').onclick = () => { setMe(null); location.reload(); };
+$('#hint').onclick = () => { if (!free || busy) return; if (u > .85) porta(); else { fling = 0; ut = 1; } };
 /* contagem: cada algarismo é um recorte de revista, e só troca de papel e de letra quando muda */
 const PAPEL = [['#f7c600', '#14161a'], ['#14161a', '#fff'], ['#ffb9d6', '#a30d1f'], ['#a9dbe3', '#14161a'], ['#e4574a', '#fff']], LETRA = ['"Archivo Black"', '"Abril Fatface"', 'Anton', '"Courier Prime"'], conta = $('#t'), algs = []; let falta = '';
 const unid = ['dias', 'horas', 'min', 'seg'].map(n => { const u = document.createElement('span'), b = document.createElement('b'), l = document.createElement('small'); u.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 2; k++) { const i = document.createElement('i'); algs.push({ i, d: '', p: -1, f: -1 }); b.append(i); } l.textContent = n; u.append(b, l); conta.append(u); return l; });
@@ -254,7 +252,7 @@ function contagem(c) {
 }
 clock(contagem, async () => { while (indo) await wait(.1); midnight(); });
 setNight(0);
-if (me && !me.vem) setMe(null); /* respostas de uma versão antiga */ if (me && !me.face) { addPerson(0); size(); }
+const pede = new URLSearchParams(location.search); if (pede.has('novo')) { setMe(null); history.replaceState(null, '', location.pathname); } if (me && !me.vem) setMe(null); /* respostas de uma versão antiga */ if (me && !me.face) { addPerson(0); size(); }
 /* aquece tudo antes de começar: as imagens passam para a placa gráfica com a câmara já no jardim */
 showAll(); from = to = P.garden; ck = 1; busy = true; loop(); wins.forEach(w => { if (w.p) w.hd.scale.setScalar(1); }); gl.compile(scene, cam); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap']) if (m[k]) gl.initTexture(m[k]); }); wins.forEach(w => { if (w.p) w.hd.scale.setScalar(.001); });
 /* já estão na placa gráfica: as cópias em memória podem ir embora. Se o telemóvel perder a placa em segundo plano, recarrega */
@@ -265,4 +263,4 @@ if (!calm) { /* começa lá em cima, no céu, e desce até ao jardim enquanto ch
 }
 gl.setAnimationLoop(loop); await new Promise(r => setTimeout(r, 60)); document.body.classList.add('ok');
 if (!calm) { await wait(1); const down = go('garden', 4.6); await wait(2.5); arrive(); await down; }
-at = 'garden'; busy = false; free = true; if (me) enter(); else inicio();
+at = 'garden'; busy = false; free = true; if (me) enter(); else inicio(); if (pede.has('meia-noite')) midnight();
