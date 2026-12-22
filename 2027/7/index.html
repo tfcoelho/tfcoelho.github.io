@@ -18,6 +18,9 @@ html{background:var(--ceu,#92c7ea)}body{background:var(--ceu,#92c7ea);color:#141
 button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #14161a;outline-offset:3px}
 #top{position:absolute;left:0;right:0;top:calc(14px + env(safe-area-inset-top));text-align:center;pointer-events:none;font-size:clamp(34px,9vw,64px)}
 #t{display:table;margin:10px auto 0;background:#fff;padding:4px 11px;font-size:16px;rotate:-1.5deg;font-variant-numeric:tabular-nums}
+/* no telemóvel o céu continua a barra das horas: nada fica cortado em cima */
+#veu{display:none;position:absolute;left:0;right:0;top:0;height:calc(150px + env(safe-area-inset-top));background:var(--ceu,#92c7ea);pointer-events:none;--m:linear-gradient(#000 0,#000 10%,#000e 24%,#000b 42%,#0007 60%,#0003 80%,#0000);-webkit-mask-image:var(--m);mask-image:var(--m)}@media(pointer:coarse),(max-width:600px){#veu{display:block}}
+#q{display:table;margin:10px auto 0;background:#fff;padding:5px 14px;font:400 clamp(23px,6.4vw,34px)/1.15 "Archivo Black",sans-serif;rotate:-1.5deg}#q[hidden],#d>[hidden]{display:none!important}#v{position:absolute;inset:0 0 118px;background:#ffd886;pointer-events:none}#v[hidden]{display:none}
 #n{position:absolute;inset:0 0 118px;display:grid;place-items:center;font-size:min(52vw,44svh);pointer-events:none}#n.w{font-size:clamp(46px,11vw,84px);text-align:center;place-items:start center;padding-top:9svh}
 #foot{position:fixed;box-shadow:0 160px 0 160px #ff5fa2;clip-path:inset(-16px 0 -160px);left:0;right:0;bottom:0;height:118px;padding:14px 16px 0;display:grid;justify-items:center;align-content:start;background:#ff5fa2}
 #foot::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:#ff5fa2;clip-path:polygon(0 60%,4% 30%,9% 55%,15% 20%,22% 50%,28% 25%,35% 60%,41% 30%,48% 45%,55% 15%,61% 50%,68% 28%,74% 58%,81% 22%,88% 48%,94% 18%,100% 50%,100% 100%,0 100%)}
@@ -27,10 +30,10 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 </style>
 </head>
 <body>
-<canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas>
-<div id="top"><h1 id="ti" style="font-size:inherit" aria-label="2027"></h1><span id="t"></span></div>
+<canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><div id="veu"></div>
+<div id="top"><h1 id="ti" style="font-size:inherit" aria-label="2027"></h1><span id="t"></span><p id="q" aria-live="polite" hidden></p></div>
 <div id="n" aria-live="assertive"></div><button id="hint" hidden></button><div id="its"></div>
-<div id="foot"><div id="act"></div><div id="d"><button id="mn">Meia-noite</button><button id="ho">Casa</button><button id="re">Recomeçar</button><a href="../creditos.html">Fotos</a></div></div>
+<div id="foot"><div id="act"></div><div id="d"><button id="tr" hidden>Não sou eu</button><button id="sa" hidden>Saltar</button><button id="mn">Meia-noite</button><button id="ho">Casa</button><button id="re">Recomeçar</button><a href="../creditos.html">Fotos</a></div></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
