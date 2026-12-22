@@ -2,10 +2,11 @@ import * as T from 'three';
 import { $, FACES, NAMES, ALT, HEAD, me, setMe, image, clock, wait, calm, ask, ransom } from '../comum.js';
 import { rnd, pick, canvas, tex, print, mat, card, sheet, plain, band, person, dance } from './papel.js';
 
-const now = () => performance.now() / 1000, cv = $('#c'), V = (x, y, z) => new T.Vector3(x, y, z);
+/* relógio próprio: se o telemóvel engasga, a animação espera em vez de saltar */
+const touch = matchMedia('(pointer:coarse)').matches; let clk = 0; const now = () => clk, cv = $('#c'), V = (x, y, z) => new T.Vector3(x, y, z);
 let gl; try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('#act').textContent = 'Este navegador não consegue mostrar esta versão em 3D.'; throw e; }
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
-const scene = new T.Scene(); scene.background = new T.Color('#ff5fa2'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
+const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
 $('#ti').append(ransom('2027', 8));
 const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, ceu, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${f}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${f}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'ceu.jpg', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
 
@@ -115,15 +116,15 @@ function lines(rows, most) { const n = ppl.length, has = i => !!HEAD[ppl[i].f]?.
 function size() {
   const w = cv.clientWidth, h = cv.clientHeight, a = w / h; gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix(); const tall = a < 1, fit = (W, H) => Math.max(W / (2 * tan * a), H / (2 * tan));
   P.sky = [V(2, 27, 12), V(2, 29, -46)]; P.wide = [V(0, 7, fit(tall ? 17 : 30, 17) - 4), V(0, tall ? 9 : 6.8, -8)]; const d = fit(11.2, HH + 7.6); P.house = [V(HX - (tall ? 0 : 3), HH * .6, d + 1), V(HX, HH * .5 + 2.1, 0)];
-  const n = ppl.length, rows = tall ? Math.min(4, Math.ceil(n / 4)) : 2, L = lines(rows, tall ? 5 : 7), per = L.first, sp = tall ? (per > 4 ? 2.05 : 2.3) : 2.7, gd = fit(per * sp + (tall ? .8 : 3), tall ? 17 : 15.5); P.garden = [V(0, tall ? 15 : 13, gd + 6), V(0, tall ? gd * tan * .66 : 6, 0)]; steps(rows, per * sp + 1.6); /* em ecrãs altos os monumentos chegam-se para dentro */ gT.scale.setScalar(tall ? .56 : 1); gT.position.x = tall ? -3.3 : -10.5; gP.scale.setScalar(tall ? .86 : 1); gP.position.x = tall ? 4.9 : 10.5; gC.scale.setScalar(tall ? .66 : 1); { /* a ponte é sempre mais larga do que o ecrã: nunca se vê onde acaba */ const vis = 2 * tan * cam.aspect * (Math.max(P.garden[0].z, P.house[0].z) + 34) * 1.05, k = Math.max(1, (vis + 11) / 54); gB.scale.setScalar(k); gB.position.y = -1.5 - (k - 1) * 7; }
+  const n = ppl.length, rows = tall ? Math.min(4, Math.ceil(n / 4)) : 2, L = lines(rows, tall ? 5 : 7), per = L.first, sp = tall ? (per > 4 ? 2.05 : 2.3) : 2.7, gd = fit(per * sp + (tall ? .8 : 3), tall ? 17 : 15.5); P.garden = [V(0, tall ? 15 : 13, gd + 6), V(0, tall ? gd * tan * .66 : 6, 0)]; steps(rows, per * sp + 1.6); /* em ecrãs altos os monumentos chegam-se para dentro */ gT.scale.setScalar(tall ? .56 : 1); gT.position.x = tall ? -3.3 : -10.5; gP.scale.setScalar(tall ? .86 : 1); gP.position.x = tall ? 4.9 : 10.5; gC.scale.setScalar(tall ? .66 : 1); { /* a ponte é sempre mais larga do que o ecrã: nunca se vê onde acaba */ const vis = 2 * tan * cam.aspect * (Math.max(P.garden[0].z, P.house[0].z) + 34) * 1.05, k = Math.max(1, (vis + (tall ? 11 : 17)) / 54); gB.scale.setScalar(k); gB.position.y = -1.5 - (k - 1) * 7; }
   { const R = tall ? 2 : 1, H = lines(R, 5), g = tall ? 1.72 : 2.55; home = ppl.map((_, i) => { const { r, k, c } = H.at[i], x = (k - (c - 1) / 2) * g; return V(HX + x + (x < 0 ? -1 : 1) * (tall ? .75 : .9), r * 1.8, 4.1 - r * 2.2); }); stoop.forEach(m => m.visible = tall); }
   spots = ppl.map((_, i) => { const { r, k, c } = L.at[i], w = r ? Math.min(1.5, per / c) : 1; return V((k - (c - 1) / 2) * sp * w + (c === per && r % 2 ? .35 : 0), r * 1.9, 5 - r * 2.2); });
 }
 const go = async (n, d) => { from = [cam.position.clone(), look.clone()]; to = P[n]; at = n; ck = 0; await tw(d, k => ck = k); }; let at = 'sky'; const look = V(0, 0, 0); addEventListener('resize', () => { size(); if (!free) to = P[at]; }); size(); from = to = P.sky; cam.position.copy(to[0]); look.copy(to[1]);
-addEventListener('pointermove', e => { ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
+addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
 
 /* ---------- ciclo ---------- */
-gP.userData.front.castShadow = false; let k8 = 0, lt = 0, pt = 0, party = 0, tx = .15; const base = V(0, 0, 0);
+gP.userData.front.castShadow = false; let k8 = 0, lt = 0, party = 0, tx = .15; const base = V(0, 0, 0);
 function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
   k8++; waves.forEach((m, i) => m.position.x = 14 + Math.sin(k8 * .16 + i * 1.8) * 1.3); sunCard.rotation.z = -(k8 >> 1) * .09; tx = (tx + (party ? .006 : .0032)) % 1; tram.position.set(58 - tx * 92, .05 + (k8 % 2) * .05, -8.2); tram.rotation.z = rnd(-.006, .006);
   if (k8 % 5 === 0) { for (const g of [gT, gP]) g.rotation.z = rnd(-.007, .007); trees.forEach(t => t.rotation.z = rnd(-.025, .025)); clouds.forEach((c, i) => c.rotation.z = Math.sin(k8 * .05 + i) * .05); moon.rotation.z = rnd(-.04, .04); }
@@ -132,11 +133,24 @@ function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
   for (const w of wins) if (w.k) { const a = Math.sin(k8 * .5 + w.ph) * .13; w.hd.rotation.z = a + rnd(-.02, .02); w.hd.rotation.y = a * 2; if (w.ms.length > 1) w.ms.forEach((m, i) => m.visible = i === (a > 0 ? 0 : 1)); w.gm.emissiveIntensity = w.k * night * 1.1; }
   fwTick(now());
 }
-gl.setAnimationLoop(() => {
-  const t = now(), dt = Math.min(.04, t - (pt || t)); pt = t; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } if (t - lt > (calm ? .5 : .125)) { lt = t; stop8(); }
-  walk(dt); ptr.sx += (ptr.x - ptr.sx) * .05; ptr.sy += (ptr.y - ptr.sy) * .05; base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); cam.position.x += ptr.sx * 1.7; cam.position.y = Math.max(1.5, cam.position.y - ptr.sy * .7); cam.lookAt(look);
-  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = cam.position.x + 3; gC.position.x = cam.position.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); gl.render(scene, cam);
-});
+let real = 0; const loop = () => {
+  const rt = performance.now() / 1000, dt = Math.min(.045, rt - (real || rt)); real = rt; clk += dt; const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } if (t - lt > (calm ? .5 : .125)) { lt = t; stop8(); }
+  walk(dt); { const k = 1 - Math.exp(-dt * (tilt.on ? 9 : 3)); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k; } base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); cam.position.x += ptr.sx * (tilt.on ? 6.5 : 2.4); cam.position.y = Math.max(2.5, cam.position.y - ptr.sy * (tilt.on ? 5 : 1)); cam.lookAt(look);
+  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); gl.render(scene, cam); if (rt - bt > .25) { bt = rt; topColour(); }
+};
+
+/* a barra do iPhone (horas e bateria) fica da cor do céu que está mesmo por baixo dela */
+let bt = 0, lastC = ''; const cA = new T.Color(), cB = new T.Color(), ray0 = V(0, 0, 0);
+function topColour() { ray0.set(0, 1, .5).unproject(cam).sub(cam.position); const y = cam.position.y + ray0.y * (-48 - cam.position.z) / ray0.z; let i = 0; while (i < 4 && LV[i + 1][0] > y) i++; const g = clamp((LV[i][0] - y) / (i ? 34 : 66)), k = clamp((night - (4 - i) * .13) / .46); cA.set(DAY[i][0]).lerp(cB.set(DAY[i][1]), g); const n = new T.Color(NIGHT[i][0]).lerp(cB.set(NIGHT[i][1]), g), c = '#' + cA.lerp(n, k).getHexString(); if (c === lastC) return; lastC = c; $('#tc').content = c; document.documentElement.style.setProperty('--ceu', c); }
+/* inclinar o telemóvel muda o ponto de vista. A posição de descanso acompanha devagar a mão de quem segura */
+const tilt = { on: false, asked: false, q: new T.Quaternion(), q0: new T.Quaternion(), e: new T.Euler(), t: 0 }, needAsk = typeof DeviceOrientationEvent !== 'undefined' && !!DeviceOrientationEvent.requestPermission;
+function onTilt(e) {
+  if (e.beta === null || calm) return; const r = Math.PI / 180, t = performance.now() / 1000; tilt.q.setFromEuler(tilt.e.set(e.beta * r, (e.alpha || 0) * r, -e.gamma * r, 'YXZ'));
+  if (!tilt.on) { tilt.on = true; tilt.q0.copy(tilt.q); } else tilt.q0.slerp(tilt.q, 1 - Math.exp(-Math.min(.1, t - tilt.t) / 7)); tilt.t = t;
+  const d = tilt.q0.clone().invert().multiply(tilt.q), s = d.w < 0 ? -2 : 2, a = (screen.orientation?.angle ?? window.orientation ?? 0) * r, X = d.x * s, Z = d.z * s, up = X * Math.cos(a) - Z * Math.sin(a), side = Z * Math.cos(a) + X * Math.sin(a), M = .3; ptr.x = clamp(side / M, -1, 1); ptr.y = clamp(-up / M, -1, 1);
+}
+async function askTilt() { if (tilt.asked) return; tilt.asked = true; try { if (needAsk && await DeviceOrientationEvent.requestPermission() !== 'granted') return; addEventListener('deviceorientation', onTilt); } catch { tilt.asked = false; } }
+if (touch && !needAsk) askTilt(); if (touch && needAsk) addEventListener('click', askTilt);
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, picking = null, busy = false;
@@ -153,8 +167,8 @@ function walk(dt) {
     const k = suave(clamp(p.u)), sp = p.v * (HX / 1); p.g.position.x = p.x + (h.x - p.x) * k + (p.u < 0 ? p.u : p.u > 1 ? p.u - 1 : 0) * 30 + p.off; p.g.position.z = s.z + (h.z - s.z) * k; p.by = p.y * clamp(1 - k * 9) + h.y * clamp((k - .86) / .12);
     p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); });
 }
-const touch = matchMedia('(pointer:coarse)').matches; let hs = '';
-function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para irem até casa →' : 'Faz scroll para irem até casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; const b = ut > .5 ? 'Jardim' : 'Casa'; if ($('#ho').textContent !== b) $('#ho').textContent = b; }
+let hs = '';
+function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : touch && needAsk && !tilt.asked && !calm ? 'Toca e inclina o telemóvel' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para irem até casa →' : 'Faz scroll para irem até casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; const b = ut > .5 ? 'Jardim' : 'Casa'; if ($('#ho').textContent !== b) $('#ho').textContent = b; }
 /* entrar em casa: cada um aparece à sua janela */
 function indoors(on) { dentro = on; tw(.5, setDoor).then(() => wait(.8)).then(() => tw(.5, k => setDoor(1 - k))); ppl.forEach((p, i) => setTimeout(() => { if (dentro !== on) return; p.g.visible = !on; if (!on) p.jump = 1; const w = wins[i]; if (w?.p) { if (on) openWin(w); else closeWin(w); } }, on ? 250 + i * 80 : i * 30)); }
 const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
@@ -180,11 +194,15 @@ async function midnight() {
   for (let i = 0; i < (calm ? 10 : 32); i++) { burst(rnd(-R, R), rnd(tall ? 11 : 8.500, tall ? 19 : 14), rnd(-24, -17), rnd(2.8, 5.4)); if (i === 7) { $('#n').replaceChildren(); } if (i % 3 === 0) ppl.forEach(p => { if (Math.random() < .6) p.jump = 1; }); if (i % 6 === 0) confetti(rnd(-4, 4), 7, 3, 60); await new Promise(r => setTimeout(r, calm ? 1100 : 430)); }
   party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#top').style.visibility = ''; $('#foot').inert = false; busy = false; $('#its').hidden = false;
 }
-$('#mn').onclick = midnight; $('#hint').onclick = () => { if (!free || busy) return; if (u > .85) indoors(!dentro); else { fling = 0; ut = 1; } }; $('#ho').onclick = () => { if (free && !busy) { fling = 0; ut = ut > .5 ? 0 : 1; } }; $('#re').onclick = () => { setMe(null); location.reload(); };
+$('#mn').onclick = midnight; $('#hint').onclick = () => { if (!free || busy || (touch && needAsk && !tilt.asked && !calm)) return; if (u > .85) indoors(!dentro); else { fling = 0; ut = 1; } }; $('#ho').onclick = () => { if (free && !busy) { fling = 0; ut = ut > .5 ? 0 : 1; } }; $('#re').onclick = () => { setMe(null); location.reload(); };
 clock(c => $('#t').textContent = c.s ? `Faltam ${c.d} dias, ${c.hms}` : 'Feliz ano novo!', midnight);
 setNight(0);
-if (me) { if (!me.face) { addPerson(0); size(); } from = to = P.garden; at = 'garden'; setNight(.6); showAll(); free = true; enter(); }
-else { /* o céu cola-se faixa a faixa enquanto se desce até ao jardim, onde já está toda a gente */
-  if (!calm) sky.forEach(s => { if (s.n) return; s.m.position.y = s.y - 75; setTimeout(() => tw(.7, k => { s.m.position.y = s.y - (1 - Math.ceil(k * 7) / 7) * 75; }, t => 1 - (1 - t) ** 3), s.i * 130); });
-  who(); if (calm) { showAll(); from = to = P.garden; at = 'garden'; } else { ppl.forEach(p => p.off = 99); await wait(.7); arrive(); await go('garden', 2.4); } free = true;
+if (me && !me.face) { addPerson(0); size(); }
+/* aquece tudo antes de começar: as imagens passam para a placa gráfica com a câmara já no jardim */
+showAll(); from = to = P.garden; ck = 1; busy = true; loop(); wins.forEach(w => { if (w.p) w.hd.scale.setScalar(1); }); gl.compile(scene, cam); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap']) if (m[k]) gl.initTexture(m[k]); }); wins.forEach(w => { if (w.p) w.hd.scale.setScalar(.001); });
+if (!calm) { /* começa lá em cima, no céu, e desce até ao jardim enquanto chegam todos aos saltos */
+  ppl.forEach(p => p.off = 99); from = to = P.sky; at = 'sky';
 }
+topColour(); gl.setAnimationLoop(loop); await new Promise(r => setTimeout(r, 60)); document.body.classList.add('ok');
+if (!calm) { await wait(1); const down = go('garden', 4.6); await wait(2.5); arrive(); await down; }
+at = 'garden'; busy = false; free = true; if (me) enter(); else who();

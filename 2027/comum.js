@@ -3,7 +3,7 @@ export const FACES = [4, 5, 7, 9, 11, 13, 15, 17];
 /* nomes já conhecidos, e a segunda expressão de quem tem duas fotografias */
 export const NAMES = { 7: 'Catarina', 9: 'Megui', 11: 'Boa', 13: 'Bea', 15: 'Teresa', 17: 'Tio' }, ALT = { 7: 8, 9: 10, 11: 12, 13: 14, 15: 16, 17: 18 };
 /* cabeças recortadas rente ao queixo: [largura na foto, parte do cabelo abaixo do queixo, tamanho do corpo se for gerado] */
-export const HEAD = {7:[313,0.404,1.3],8:[313,0.404,1.3],9:[461,0.177],10:[542,0.273],11:[267,0.308,1.3],12:[267,0.308,1.3],13:[360,.49,1.3],14:[360,.49,1.3],15:[272,0.522,1.3],16:[272,0.522,1.3],17:[211,0.15,1.3],18:[215,0.15,1.3]};
+export const HEAD = {7:[313,0.404,1.3],8:[313,0.404,1.3],9:[461,0.177],10:[542,0.273],11:[279,0.245,1.3],12:[292,0.329,1.3],13:[360,.49,1.3],14:[360,.49,1.3],15:[272,0.522,1.3],16:[272,0.522,1.3],17:[211,0.15,1.3],18:[215,0.15,1.3]};
 export const $ = s => document.querySelector(s);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const wait = s => new Promise(r => setTimeout(r, calm ? Math.min(s, .05) * 1000 : s * 1000));
