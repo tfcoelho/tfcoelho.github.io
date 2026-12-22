@@ -14,7 +14,7 @@
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="../comum.js">
 <style>
 *{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
-:root{--h:calc(58px + env(safe-area-inset-top));--f:calc(94px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
+:root{--h:calc(58px + env(safe-area-inset-top));--f:calc(84px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:absolute;inset:var(--h) 0 var(--f);background:#92c7ea}
 #c{position:absolute;left:0;top:var(--h);width:100%;height:calc(100% - var(--h) - var(--f));touch-action:none;opacity:0;transition:opacity .35s}.ok #c{opacity:1}
 button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #14161a;outline-offset:3px}
@@ -28,14 +28,14 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #hint{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--f) + 24px);background:#14161a;color:#fff;padding:7px 13px;font-size:16px;white-space:nowrap;border:0;font-family:inherit;font-weight:700;cursor:pointer;z-index:3;animation:h 1.6s steps(6) infinite alternate}#hint[hidden]{display:none}@keyframes h{to{translate:calc(-50% + 9px) 0}}@media(prefers-reduced-motion:reduce){#hint{animation:none}}#hint:not([hidden])~#its{bottom:calc(var(--f) + 70px)}
 #its{position:absolute;left:0;right:0;bottom:calc(var(--f) + 24px);display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0 14px;pointer-events:none}#its[hidden]{display:none}#its button{pointer-events:auto;background:#fff;padding:7px 12px;min-height:40px;box-shadow:0 2px 5px #0003}#its button:nth-child(odd){rotate:-2deg;background:#ffe39a}#its button:nth-child(even){rotate:1.5deg}
 #ctx{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(var(--f) + 22px);display:flex;gap:10px;pointer-events:none}#ctx button{pointer-events:auto;background:#fff;min-height:44px;padding:0 16px;box-shadow:0 2px 8px #0003}#ctx>[hidden]{display:none}
-#act .vai{background:none;color:#14161a;font-size:20px;padding:0 8px}#act .vai span{display:inline-block;margin-left:8px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:10px 0}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none}}#cr{position:absolute;bottom:calc(2px + env(safe-area-inset-bottom));font-size:11px;font-weight:500;padding:4px 10px;text-decoration:none}
+#act .vai{background:none;color:#14161a;font-size:20px;padding:0 8px}#act .vai span{display:inline-block;margin-left:8px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:10px 0}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none}}
 </style>
 </head>
 <body>
 <header id="top"><h1 id="ti" aria-label="2027"></h1><div id="t" role="timer"></div></header>
 <canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
 <div id="n" aria-live="assertive"></div><button id="hint" hidden></button><div id="its"></div><div id="ctx"><button id="tr" hidden>Não sou eu</button><button id="sa" hidden>Saltar</button></div>
-<div id="foot"><div id="act"></div><a id="cr" href="../creditos.html">Créditos das fotos</a></div>
+<div id="foot"><div id="act"></div></div>
 <script type="module" src="app.js"></script>
 </body>
 </html>
