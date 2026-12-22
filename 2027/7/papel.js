@@ -1,8 +1,9 @@
 import * as T from 'three';
 /* Oficina de papel: folhas de revista rasgadas, cartões recortados e corpos articulados. */
 export const rnd = (a, b) => a + Math.random() * (b - a), pick = a => a[Math.random() * a.length | 0];
-export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d', { willReadFrequently: true })]; };
-export function tex(c) { const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
+export const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+export const folhas = new Set();
+export function tex(c) { const t = new T.CanvasTexture(c); folhas.add(t); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; }
 const WORDS = ['passagem', 'de ano', 'Belém', 'Lisboa', '2027', 'festa', 'Tejo', 'doze passas', 'meia-noite', 'jardim'];
 const FONTS = ['Anton', '"Abril Fatface"', '"Archivo Black"', 'Georgia'];
 /* recheio com ar de página impressa */
@@ -20,9 +21,11 @@ const path = (x, p) => { x.beginPath(); p.forEach(q => x.lineTo(q[0], q[1])); x.
 export function torn(w, h, fill, j = .05) { const [c, x] = canvas(w, h), s = Math.min(w, h), o = edge(w, h, s * .06, s * j), [f, y] = canvas(w, h); path(x, o); x.fillStyle = '#fff'; x.fill(); const i = edge(w, h, s * .095, s * j * .9); path(y, i); y.clip(); fill(y, w, h); x.globalCompositeOperation = 'source-atop'; x.drawImage(f, 0, 0); return c; }
 export const mat = (map, o = {}) => new T.MeshLambertMaterial({ map, alphaTest: .5, side: T.DoubleSide, ...o });
 /* cartão com espessura: a imagem à frente e várias camadas brancas atrás */
+const feitas = new Map(); /* a mesma fotografia serve à pessoa e à janela dela */
+const faces = img => { if (feitas.has(img)) return feitas.get(img); const [c, x] = canvas(img.width, img.height); x.drawImage(img, 0, 0); const [d, y] = canvas(img.width / 4 | 0, img.height / 4 | 0); y.drawImage(img, 0, 0, d.width, d.height); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#efe9df'; y.fillRect(0, 0, d.width, d.height); const r = [tex(c), mat(tex(d))]; feitas.set(img, r); return r; };
 export function card(img, w, depth = .3, n = 5, lit = false) {
-  const k = img.height / img.width, [c, x] = canvas(img.width, img.height); x.drawImage(img, 0, 0); const front = tex(c), [d, y] = canvas(img.width / 2 | 0, img.height / 2 | 0); y.drawImage(img, 0, 0, d.width, d.height); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#efe9df'; y.fillRect(0, 0, d.width, d.height);
-  const g = new T.Group(), geo = new T.PlaneGeometry(w, w * k).translate(0, w * k / 2, 0), f = new T.Mesh(geo, lit ? new T.MeshBasicMaterial({ map: front, alphaTest: .5, side: T.DoubleSide }) : mat(front, { emissive: '#ffd9a0', emissiveMap: front, emissiveIntensity: 0 })); f.castShadow = true; g.add(f); const bm = mat(tex(d)); for (let i = 1; i <= n; i++) { const m = new T.Mesh(geo, bm); m.position.z = -depth * i / n; g.add(m); } g.userData.front = f; g.userData.h = w * k; return g;
+  const k = img.height / img.width, [front, bm] = faces(img);
+  const g = new T.Group(), geo = new T.PlaneGeometry(w, w * k).translate(0, w * k / 2, 0), f = new T.Mesh(geo, lit ? new T.MeshBasicMaterial({ map: front, alphaTest: .5, side: T.DoubleSide }) : mat(front, { emissive: '#ffd9a0', emissiveMap: front, emissiveIntensity: 0 })); f.castShadow = true; g.add(f); for (let i = 1; i <= n; i++) { const m = new T.Mesh(geo, bm); m.position.z = -depth * i / n; g.add(m); } g.userData.front = f; g.userData.h = w * k; return g;
 }
 export function sheet(c, w, h, o) { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat(tex(c), o)); m.castShadow = m.receiveShadow = true; return m; }
 /* folha lisa: uma cor, grão fino e, se fizer falta, um tom mais claro para um lado */

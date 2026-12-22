@@ -1,14 +1,14 @@
 import * as T from 'three';
 import { $, FACES, NAMES, ALT, HEAD, me, setMe, image, clock, wait, calm, ask, ransom } from '../comum.js';
-import { rnd, pick, canvas, tex, print, mat, card, sheet, plain, band, person, dance } from './papel.js';
+import { folhas, rnd, pick, canvas, tex, mat, card, sheet, plain, band, person, dance } from './papel.js';
 
 /* relógio próprio: se o telemóvel engasga, a animação espera em vez de saltar */
 const touch = matchMedia('(pointer:coarse)').matches; let clk = 0; const now = () => clk, cv = $('#c'), V = (x, y, z) => new T.Vector3(x, y, z);
 let gl; try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('#act').textContent = 'Este navegador não consegue mostrar esta versão em 3D.'; throw e; }
-gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap;
-const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
+gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
+let suja = true, dens = 2, lento = 0; const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
 $('#ti').append(ransom('2027', 8));
-const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, ceu, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${f}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${f}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'ceu.jpg', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
+const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${f}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${f}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
 
 /* ---------- animações ---------- */
 const tws = new Set(), ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -23,7 +23,7 @@ const stars = (x, w, h) => { for (let i = 0; i < 46; i++) { const s = rnd(4, 11)
 LV.forEach(([top], i) => { const H = i ? 34 : 66, y = top - H / 2; [DAY[i], NIGHT[i]].forEach((c, n) => { const m = new T.Mesh(new T.PlaneGeometry(BW + .4, H), new T.MeshBasicMaterial({ map: tex(i ? band(2048, 420, c[0], c[1], 17, i * 2.1 + n, n && i < 3 ? stars : null) : plain(2048, 760, c[0], c[1], n ? stars : null)), alphaTest: .5 })); m.position.set(12 + n * BW, y, -48 + i * 1.1); m.userData = { n, y }; sky.push({ m, i, n, x: m.position.x, y }); scene.add(m); }); });
 
 /* ---------- luz ---------- */
-const hemi = new T.HemisphereLight('#ffffff', '#ffe3ee', 2.1), sun = new T.DirectionalLight('#fff2dc', 1.9); sun.position.set(6, 26, 26); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -14, near: 1, far: 80 }); sun.shadow.bias = -.002; sun.shadow.normalBias = .03; sun.shadow.radius = 4; scene.add(hemi, sun, sun.target);
+const hemi = new T.HemisphereLight('#ffffff', '#ffe3ee', 2.1), sun = new T.DirectionalLight('#fff2dc', 1.9); sun.position.set(6, 26, 26); sun.castShadow = true; sun.shadow.mapSize.setScalar(touch ? 1024 : 2048); Object.assign(sun.shadow.camera, { left: -24, right: 24, top: 24, bottom: -14, near: 1, far: 80 }); sun.shadow.bias = -.002; sun.shadow.normalBias = .03; sun.shadow.radius = 4; scene.add(hemi, sun, sun.target);
 const cD = [new T.Color('#ffffff'), new T.Color('#fff2dc')], cN = [new T.Color('#93a0ea'), new T.Color('#b8c0ff')];
 let night = 0, sala = false; const lamps = [];
 const sunCard = card(nataI, 5.6, .25); sunCard.children.forEach(m => m.geometry = m.geometry.clone().translate(0, -sunCard.userData.h / 2, 0)); scene.add(sunCard);
@@ -104,20 +104,20 @@ function strip(o, v, c, life, s, g) { const i = fi; fi = (fi + 1) % NF; fx[i] = 
 const FC = [['#ffe39a', '#ffffff'], ['#ff5fa2', '#ffc4d6'], ['#7fd0d8', '#ffffff'], ['#ff8a5c', '#ffe39a'], ['#ffffff', '#ff5fa2']];
 function burst(x, y, z, R) { const [a, b] = pick(FC), n = 30, o = V(x, y, z); for (let r = 0; r < 3; r++) for (let i = 0; i < n; i++) { const t = (i + r * .5) / n * 6.283, k = R * (1 - r * .3) * rnd(.93, 1.05); strip(o, V(Math.cos(t) * k, Math.sin(t) * k, rnd(-.2, .2) * k), r === 1 ? b : a, rnd(1.5, 2.1), 1.5 - r * .3, .9); } }
 function confetti(x, y, z, n = 70) { for (let i = 0; i < n; i++) strip(V(x, y, z), V(rnd(-4, 4), rnd(1, 7), rnd(1, 5)), pick(pick(FC)), rnd(1.3, 2.4), .35, 5); }
-function fwTick(t) { for (let i = 0; i < NF; i++) { const p = fx[i]; if (!p) continue; const a = t - p.t, k = a / p.life; if (k >= 1) { fx[i] = null; o3.scale.setScalar(0); } else { const e = 1 - Math.exp(-3.2 * a); o3.position.copy(p.o).addScaledVector(p.v, e); o3.position.y -= p.g * a * a * .5; if (p.s > .5) o3.rotation.set(0, 0, Math.atan2(p.v.y, p.v.x) - Math.PI / 2); else o3.rotation.set(a * p.r, a * p.r * .7, a * p.r); const s = p.s * (k > .62 ? 1 - (k - .62) / .38 : Math.min(1, a * 6)); o3.scale.set(s, s, s); } o3.updateMatrix(); fm.setMatrixAt(i, o3.matrix); } fm.instanceMatrix.needsUpdate = true; }
+function fwTick(t) { fm.visible = fx.some(Boolean); if (!fm.visible) return; for (let i = 0; i < NF; i++) { const p = fx[i]; if (!p) continue; const a = t - p.t, k = a / p.life; if (k >= 1) { fx[i] = null; o3.scale.setScalar(0); } else { const e = 1 - Math.exp(-3.2 * a); o3.position.copy(p.o).addScaledVector(p.v, e); o3.position.y -= p.g * a * a * .5; if (p.s > .5) o3.rotation.set(0, 0, Math.atan2(p.v.y, p.v.x) - Math.PI / 2); else o3.rotation.set(a * p.r, a * p.r * .7, a * p.r); const s = p.s * (k > .62 ? 1 - (k - .62) / .38 : Math.min(1, a * 6)); o3.scale.set(s, s, s); } o3.updateMatrix(); fm.setMatrixAt(i, o3.matrix); } fm.instanceMatrix.needsUpdate = true; }
 
 /* socalcos do jardim, para ninguém tapar ninguém */
 const stG = new T.Group(), stT = tex(stones), stM = [0, 1, 2].map(i => new T.MeshLambertMaterial({ map: stT, color: ['#ffffff', '#f3eefa', '#e9e4f4'][i] })); stT.wrapS = stT.wrapT = T.RepeatWrapping; stT.repeat.set(4, 1); scene.add(stG); { const m = new T.Mesh(new T.PlaneGeometry(46, 11), new T.MeshLambertMaterial({ map: tex(stones) })); m.rotation.x = -Math.PI / 2; m.position.set(0, .07, 9.4); m.receiveShadow = true; m.material.map.wrapS = T.RepeatWrapping; m.material.map.repeat.set(2, 1); scene.add(m); } let stK = '';
 function steps(n, w) { const k = n + ':' + w; if (k === stK) return; stK = k; stG.children.forEach(m => m.geometry.dispose()); stG.clear(); for (let r = 1; r < n; r++) { const m = new T.Mesh(new T.BoxGeometry(w - r * .3, r * 1.9, 2.2), stM[r % 3]); m.position.set(0, r * .95, 4.85 - r * 2.2); m.castShadow = m.receiveShadow = true; stG.add(m); } }
 const stoop = [-1, 1].map(q => { const m = new T.Mesh(new T.BoxGeometry(6, 1.8, 2), stM[1]); m.position.set(HX + q * 4.4, .9, 2.6); m.castShadow = m.receiveShadow = true; scene.add(m); return m; });
 /* ---------- a sala: fica longe do resto, só se vê depois de passar a porta ---------- */
-const RX = -300, PAREDE = '#c9e0f0', LUZ = '#ffd886', salaG = new T.Group(), estr = new T.Group(), grin = new T.Group(); salaG.position.x = RX; salaG.add(estr, grin); scene.add(salaG);
+const RX = -300, PAREDE = '#c9e0f0', salaG = new T.Group(), estr = new T.Group(), grin = new T.Group(); salaG.position.x = RX; salaG.add(estr, grin); scene.add(salaG);
 { const w = new T.Mesh(new T.PlaneGeometry(140, 90), new T.MeshBasicMaterial({ map: tex(plain(2048, 64, PAREDE, PAREDE, (x, w, h) => { x.fillStyle = '#d5e7f4'; for (let i = 0; i < 70; i += 2) x.fillRect(i * w / 70, 0, w / 70, h); })) })); w.position.set(0, 30, -9); salaG.add(w);
-  const f = new T.Mesh(new T.PlaneGeometry(140, 60), new T.MeshLambertMaterial({ map: tex(plain(2048, 880, C.creme, C.creme, (x, w, h) => { x.fillStyle = C.manteiga; const q = w / 70; for (let i = 0; i < 70; i++) for (let j = i % 2; j * q < h; j += 2) x.fillRect(i * q, j * q, q, q); })) })); f.rotation.x = -Math.PI / 2; f.position.z = 21; f.receiveShadow = true; salaG.add(f); bx(140, .8, .2, '#fffaf0', 0, .4, -8.9, salaG);
+  const f = new T.Mesh(new T.PlaneGeometry(140, 60), new T.MeshLambertMaterial({ map: (() => { const t = tex(plain(512, 512, C.creme, C.creme, (x, w) => { x.fillStyle = C.manteiga; const q = w / 4; for (let i = 0; i < 4; i++) for (let j = i % 2; j < 4; j += 2) x.fillRect(i * q, j * q, q, q); })); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(17.5, 7.5); return t; })() })); f.rotation.x = -Math.PI / 2; f.position.z = 21; f.receiveShadow = true; salaG.add(f); bx(140, .8, .2, '#fffaf0', 0, .4, -8.9, salaG);
   const cs = ['#ffe39a', '#ff9cc0', '#fffaf0', '#8dcbd5']; for (let i = -24; i <= 24; i++) { const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute([-.42, 0, 0, 0, -.95, 0, .42, 0, 0], 3)); const m = new T.Mesh(g, new T.MeshBasicMaterial({ color: cs[(i + 24) % 4], side: T.DoubleSide })); const a = ((i + 24) % 8 - 4) / 4; m.position.set(i * 1.02, a * a * .9, 0); m.rotation.z = a * .3; grin.add(m); } grin.position.z = -8.4; }
 let lugar = [], sel = null, estK = '';
 function salaSize(w, h, a, fit) { /* todos de corpo inteiro: escolhe o número de colunas que os deixa maiores */
-  const n = ppl.length, alt = Math.max(...ppl.map(p => p.h.position.y + p.ms[0].position.y + (p.ms[0].userData.h || 2.2))) + .75, gx = 2.5, gy = alt + .25, topo = Math.min(.3, 150 / h); let best = null;
+  const n = ppl.length, alt = Math.max(...ppl.map(p => p.h.position.y + p.ms[0].position.y + (p.ms[0].userData.h || 2.2))) + .75, gx = 2.5, gy = alt + .25, topo = Math.min(.3, 95 / h); let best = null;
   for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), H = (r * gy + .9) / (1 - topo), d = fit(c * gx + (a < 1 ? .5 : 1.6), H); if (!best || d < best.d - .01) best = { c, r, H, d }; }
   const { r: R, H, d } = best, V2 = 2 * tan * d, mid = -.7 - Math.max(0, V2 - H) * .42 + V2 / 2; lugar = []; let k = 0; for (let r = 0; r < R; r++) { const c = Math.ceil((n - k) / (R - r)); for (let j = 0; j < c; j++, k++) lugar.push(V((j - (c - 1) / 2) * gx, r * gy, 1 - r * 2)); }
   P.sala = [V(RX, mid + 1.4, d + 1), V(RX, mid - .1, 0)]; P.sala0 = [V(RX, mid + .4, d * .55), V(RX, mid - .4, 0)]; grin.position.y = R * gy + 1.6;
@@ -129,7 +129,7 @@ const tan = Math.tan(35 / 2 * Math.PI / 180), P = {}; let from, to, ck = 1, spot
 /* filas: quem já tem corpo de fotografia fica à frente, os outros atrás */
 function lines(rows, most) { const n = ppl.length, has = i => !!HEAD[ppl[i].f]?.[2], o = ppl.map((_, i) => i).sort((a, b) => has(b) - has(a) || a - b), nb = o.filter(has).length, first = rows < 2 ? n : Math.min(n, Math.max(Math.ceil(n / rows), Math.min(nb, most))), out = []; let k = 0; for (let r = 0; r < rows; r++) { const c = r ? Math.ceil((n - k) / (rows - r)) : first; for (let j = 0; j < c; j++) out[o[k++]] = { r, k: j, c }; } return { at: out, first }; }
 function size() {
-  const w = cv.clientWidth, h = cv.clientHeight, a = w / h; gl.setPixelRatio(Math.min(devicePixelRatio, 2)); gl.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix(); const tall = a < 1, fit = (W, H) => Math.max(W / (2 * tan * a), H / (2 * tan));
+  const w = cv.clientWidth, h = cv.clientHeight, a = w / h; suja = true; gl.setPixelRatio(Math.min(devicePixelRatio, dens)); gl.setSize(w, h, false); cam.aspect = a; cam.updateProjectionMatrix(); const tall = a < 1, fit = (W, H) => Math.max(W / (2 * tan * a), H / (2 * tan));
   P.sky = [V(2, 27, 12), V(2, 29, -46)]; P.wide = [V(0, 7, fit(tall ? 17 : 30, 17) - 4), V(0, tall ? 9 : 6.8, -8)]; const d = fit(11.2, HH + 7.6); P.house = [V(HX - (tall ? 0 : 3), HH * .6, d + 1), V(HX, HH * .5 + 2.1, 0)];
   const n = ppl.length, rows = tall ? Math.min(4, Math.ceil(n / 4)) : 2, L = lines(rows, tall ? 5 : 7), per = L.first, sp = tall ? (per > 4 ? 2.05 : 2.3) : 2.7, gd = fit(per * sp + (tall ? .8 : 3), tall ? 17 : 15.5); P.garden = [V(0, tall ? 15 : 13, gd + 6), V(0, tall ? gd * tan * .66 : 6, 0)]; steps(rows, per * sp + 1.6); /* em ecrãs altos os monumentos chegam-se para dentro */ gT.scale.setScalar(tall ? .56 : 1); gT.position.x = tall ? -3.3 : -10.5; gP.scale.setScalar(tall ? .86 : 1); gP.position.x = tall ? 4.9 : 10.5; gC.scale.setScalar(tall ? .66 : 1); { /* a ponte é sempre mais larga do que o ecrã: nunca se vê onde acaba */ const vis = 2 * tan * cam.aspect * (Math.max(P.garden[0].z, P.house[0].z) + 34) * 1.05, k = Math.max(1, (vis + (tall ? 11 : 17)) / 54); gB.scale.setScalar(k); gB.position.y = -1.5 - (k - 1) * 7; }
   { const R = tall ? 2 : 1, H = lines(R, 5), g = tall ? 1.72 : 2.55; home = ppl.map((_, i) => { const { r, k, c } = H.at[i], x = (k - (c - 1) / 2) * g; return V(HX + x + (x < 0 ? -1 : 1) * (tall ? .75 : .9), r * 1.8, 4.1 - r * 2.2); }); stoop.forEach(m => m.visible = tall); }
@@ -149,15 +149,14 @@ function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
   for (const w of wins) if (w.k) { const a = Math.sin(k8 * .5 + w.ph) * .13; w.hd.rotation.z = a + rnd(-.02, .02); w.hd.rotation.y = a * 2; if (w.ms.length > 1) w.ms.forEach((m, i) => m.visible = i === (a > 0 ? 0 : 1)); w.gm.emissiveIntensity = w.k * night * 1.1; }
   fwTick(now());
 }
-let real = 0; const loop = () => {
-  const rt = performance.now() / 1000, dt = Math.min(.045, rt - (real || rt)); real = rt; clk += dt; const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } if (t - lt > (calm ? .5 : .125)) { lt = t; stop8(); }
+/* só se desenha quando há alguma coisa diferente para ver: parada, a cena são 8 imagens por segundo */
+const uC = V(0, 0, 0), uL = V(0, 0, 0); let real = 0; const loop = () => {
+  const rt = performance.now() / 1000, bruto = rt - (real || rt), dt = Math.min(.045, bruto); real = rt; clk += dt; const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } const passo = t - lt > (calm ? .5 : .125), anima = tws.size > 0; if (passo) { lt = t; stop8(); }
   walk(dt); { const k = 1 - Math.exp(-dt * (tilt.on ? 9 : 3)); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k; } base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); { const z = clamp((base.z - 1) / 22); cam.position.x += ptr.sx * (tilt.on ? 6.5 : 2.4) * z; cam.position.y = Math.max(Math.min(2.5, base.y), cam.position.y - ptr.sy * (tilt.on ? 5 : 1) * z); } cam.lookAt(look);
-  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); gl.render(scene, cam); if (rt - bt > .08) { bt = rt; topColour(); }
+  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); const mexe = suja || passo || anima || ppl.some(p => Math.abs(p.v) > .002), olhar = uL.distanceToSquared(look) > 1e-7; if (mexe || olhar || uC.distanceToSquared(cam.position) > 1e-7) { gl.shadowMap.needsUpdate = mexe || olhar; suja = false; uC.copy(cam.position); uL.copy(look); gl.render(scene, cam); }
+  /* telemóvel que não acompanha: menos píxeis em vez de menos fluidez */ if (free || indo) { lento = clamp(lento + (bruto > .026 && bruto < .2 ? 1 : -1), 0, 60); if (lento > 45 && dens > 1.5) { dens -= .25; lento = 0; size(); } }
 };
 
-/* a barra do iPhone (horas e bateria) fica da cor do céu que está mesmo por baixo dela */
-let bt = 0, lastC = ''; const cA = new T.Color(), cB = new T.Color(), ray0 = V(0, 0, 0);
-let barra = ''; function topColour() { if (barra) { if (barra !== lastC) { lastC = barra; $('#tc').content = barra; document.documentElement.style.setProperty('--ceu', barra); } return; } ray0.set(0, 1, .5).unproject(cam).sub(cam.position); const y = cam.position.y + ray0.y * (-48 - cam.position.z) / ray0.z; let i = 0; while (i < 4 && LV[i + 1][0] > y) i++; const g = clamp((LV[i][0] - y) / (i ? 34 : 66)), k = clamp((night - (4 - i) * .13) / .46); cA.set(DAY[i][0]).lerp(cB.set(DAY[i][1]), g); const n = new T.Color(NIGHT[i][0]).lerp(cB.set(NIGHT[i][1]), g), c = '#' + cA.lerp(n, k).getHexString(); if (c === lastC) return; lastC = c; $('#tc').content = c; document.documentElement.style.setProperty('--ceu', c); }
 /* inclinar o telemóvel muda o ponto de vista. A posição de descanso acompanha devagar a mão de quem segura */
 const tilt = { on: false, asked: false, q: new T.Quaternion(), q0: new T.Quaternion(), e: new T.Euler(), t: 0 }, needAsk = typeof DeviceOrientationEvent !== 'undefined' && !!DeviceOrientationEvent.requestPermission;
 function onTilt(e) {
@@ -170,7 +169,8 @@ if (touch && !needAsk) askTilt(); if (touch && needAsk) addEventListener('click'
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, picking = null, busy = false;
-$('#mn').textContent = 'Meia-noite';
+/* menu dos três pontos */
+const abre = on => { $('#d').hidden = !on; $('#mais').setAttribute('aria-expanded', on); }; $('#mais').onclick = () => abre($('#d').hidden); $('#d').addEventListener('click', () => abre(false)); addEventListener('pointerdown', e => { if (!e.target.closest('#d,#mais')) abre(false); }); addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#d').hidden) { abre(false); $('#mais').focus(); } });
 let caiu = false; const nightfall = () => { if (caiu) return; caiu = true; tw(7, setNight, t => t); }, item = () => ask(A, 'Eu levo…', 'Levar', 30, bring);
 function chips() { $('#its').replaceChildren(...(me?.items || []).slice(-5).map(t => { const b = document.createElement('button'); b.textContent = t; b.setAttribute('aria-label', 'Tirar ' + t); b.onclick = () => { me.items.splice(me.items.indexOf(t), 1); setMe(me); chips(); }; return b; })); }
 const mineP = () => me?.face ? ppl.find(p => p.f === me.face) : ppl[ppl.length - 1];
@@ -185,7 +185,7 @@ function walk(dt) {
     p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); if (p.en) { p.g.position.x += (HX - p.g.position.x) * p.en; p.g.position.z += (.7 - p.g.position.z) * p.en; p.by *= 1 - Math.min(1, p.en * 2); p.sp = 9; p.g.scale.setScalar(1 - p.en * .35); } else p.g.scale.setScalar(1); });
 }
 let hs = '';
-function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : touch && needAsk && !tilt.asked && !calm ? 'Toca e inclina o telemóvel' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para irem até casa →' : 'Faz scroll para irem até casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; const b = ut > .5 ? 'Jardim' : 'Casa'; if ($('#ho').textContent !== b) $('#ho').textContent = b; }
+function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : touch && needAsk && !tilt.asked && !calm ? 'Toca e inclina o telemóvel' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para irem até casa →' : 'Faz scroll para irem até casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; const b = ut > .5 ? 'Voltar ao jardim' : 'Ir até casa'; if ($('#ho').textContent !== b) $('#ho').textContent = b; }
 /* entrar em casa: cada um aparece à sua janela */
 function indoors(on) { dentro = on; tw(.5, setDoor).then(() => wait(.8)).then(() => tw(.5, k => setDoor(1 - k))); ppl.forEach((p, i) => setTimeout(() => { if (dentro !== on) return; p.g.visible = !on; if (!on) p.jump = 1; const w = wins[i]; if (w?.p) { if (on) openWin(w); else closeWin(w); } }, on ? 250 + i * 80 : i * 30)); }
 const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
@@ -203,7 +203,7 @@ function nomes() { const p = mineP(), i = ppl.indexOf(p); namePerson(p, me.name)
 function enter() { const p = nomes(); p.jump = 1; confetti(p.g.position.x, p.by + 3, p.g.position.z + .6); item(); chips(); nightfall(); }
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
 let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); };
-const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; $('#t').style.display = t ? 'none' : ''; }, menu = (...on) => { for (const k of ['mn', 'ho', 'tr', 'sa']) $('#' + k).hidden = !on.includes(k); };
+const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['mn', 'ho', 'tr', 'sa']) $('#' + k).hidden = !on.includes(k); };
 const inicio = () => { menu('mn', 'ho'); linha(botao('Começar', comecar)); }, porta = () => me ? indoors(!dentro) : comecar();
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const vao = (a, b, d) => { const v = $('#v'); v.hidden = false; return tw(d, k => { const q = Math.round((a + (b - a) * k) * 12) / 12, w = q * 54, t = 58 - q * 62, e = 58 + q * 46; v.style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; }).then(() => { if (b) v.hidden = true; }); };
@@ -211,7 +211,7 @@ async function comecar() {
   if (indo || sala || busy || !free) return; indo = busy = true; A.replaceChildren(); menu(); fling = 0; ut = 1; while (u < .985) await wait(.05); await wait(.35);
   free = false; from = to = P.house; ck = 1; at = 'house'; tw(.6, setDoor); const ordem = ppl.map((p, i) => [Math.abs(home[i].x - HX) + home[i].y, p]).sort((a, b) => a[0] - b[0]);
   const todos = Promise.all(ordem.map(async ([, p], i) => { await wait(.3 + i * .16); await tw(.75, k => p.en = k, t => t); p.g.visible = false; })); await wait(1); const la = go('porta', 2.4); await todos; await la;
-  barra = LUZ; await vao(0, 0, .15); sala = true; setNight(night); barra = PAREDE; ppl.forEach(p => { p.en = 0; p.g.scale.setScalar(1); }); setDoor(0);
+  await vao(0, 0, .15); sala = true; setNight(night); ppl.forEach(p => { p.en = 0; p.g.scale.setScalar(1); }); setDoor(0);
   from = to = P.sala0; ck = 1; go('sala', 2.2); ppl.forEach((p, i) => { const x = (lugar[i].x < 0 ? -1 : 1) * 16; p.off = x; p.g.visible = true; tw(1.1 + (i % 4) * .2, k => p.off = x * (1 - k), t => 1 - (1 - t) ** 2); }); await vao(0, 1, 1.1); await wait(1); indo = false; quem();
 }
 function quem() { titulo('Quem és tu?'); menu(); const s = document.createElement('span'); s.textContent = 'Toca em ti.'; linha(s, botao('Não estou aqui', () => picking?.(0))); picking = f => { picking = null; eu(f); }; }
@@ -227,8 +227,8 @@ async function eu(f) {
 $('#tr').onclick = () => { if (!sel) return; vez++; const p = sel, i = ppl.indexOf(p), f = p.f; sel = null; setMe(null); chips(); if (!f) { scene.remove(p.g); ppl.splice(i, 1); const w = wins[i]; if (w) { w.g.remove(w.hd); if (w.nm) w.g.remove(w.nm); w.p = w.hd = w.nm = w.ms = null; } } else { if (!NAMES[f] && p.nm) { p.g.remove(p.nm); p.nm = null; } const a = p.sel; tw(.6, k => p.sel = a * (1 - k)); } size(); go('sala', 1); quem(); };
 /* sair: a porta fecha-se atrás de nós e estão todos à janela */
 async function sair() {
-  vez++; indo = busy = true; picking = null; A.replaceChildren(); menu(); await vao(1, 0, .8); sala = false; sel = null; setNight(night); ppl.forEach(p => { p.sel = p.off = p.en = 0; p.u = 1; p.v = 0; p.g.visible = false; }); size(); u = ut = 1; dentro = true; titulo(''); setDoor(1); barra = LUZ;
-  from = to = P.porta; ck = 1; await wait(.12); $('#v').hidden = true; const fora = go('house', 2.4); setTimeout(() => barra = '', calm ? 0 : 500); await wait(1.1); tw(.6, k => setDoor(1 - k)); ppl.forEach((p, i) => setTimeout(() => { if (dentro && wins[i]?.p) openWin(wins[i]); }, i * 80)); await fora;
+  vez++; indo = busy = true; picking = null; A.replaceChildren(); menu(); await vao(1, 0, .8); sala = false; sel = null; setNight(night); ppl.forEach(p => { p.sel = p.off = p.en = 0; p.u = 1; p.v = 0; p.g.visible = false; }); size(); u = ut = 1; dentro = true; titulo(''); setDoor(1);
+  from = to = P.porta; ck = 1; await wait(.12); $('#v').hidden = true; const fora = go('house', 2.4); await wait(1.1); tw(.6, k => setDoor(1 - k)); ppl.forEach((p, i) => setTimeout(() => { if (dentro && wins[i]?.p) openWin(wins[i]); }, i * 80)); await fora;
   free = true; indo = busy = false; if (me) { nomes(); item(); chips(); menu('mn', 'ho'); } else inicio();
 }
 const ray = new T.Raycaster(); cv.onclick = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (moved > 8) return; { const hit = ppl.filter(p => p.g.visible && ray.intersectObject(p.g, true).length), far = p => { const v = V(p.g.position.x, p.g.position.y + p.h.position.y + .9, p.g.position.z).project(cam); return Math.hypot(((v.x + 1) / 2 * r.width) - (e.clientX - r.left), ((1 - v.y) / 2 * r.height) - (e.clientY - r.top)); }, p = hit.sort((a, b) => far(a) - far(b))[0]; if (p) return picking ? picking(p.f) : void (p.jump = 1); } const h = ray.intersectObjects(targets, false)[0]?.object.userData; if (!h) return; if (h.door && u > .85) return porta(); if (picking && h.k && h.p) return picking(h.p.f); if (h.k) { confetti(h.g.position.x, h.g.position.y, 1.4, 26); } };
@@ -236,20 +236,33 @@ async function midnight() {
   if (sala && !indo) await sair(); if (busy) return; busy = true; const id = run; $('#its').hidden = true; $('#foot').inert = true; if (night < 1) { const n = night; tw(2.6, k => setNight(n + (1 - n) * k), t => t); }
   if (dentro) { indoors(false); await wait(.8); } fling = 0; const far = u > .08; ut = 0; showAll(); /* voltam todos a correr para o jardim */
   while (u > .012) await wait(.1); if (far) await wait(.8); ppl.forEach((p, i) => setTimeout(() => p.jump = 1, i * 90)); await wait(1.4);
-  $('#top').style.visibility = 'hidden'; for (let i = 10; i; i--) { if (id !== run) return; $('#n').replaceChildren(ransom(String(i), i * 77)); if (i < 4) ppl.forEach(p => p.jump = .7); await new Promise(r => setTimeout(r, 1000)); }
+  for (let i = 10; i; i--) { if (id !== run) return; $('#n').replaceChildren(ransom(String(i), i * 77)); if (i < 4) ppl.forEach(p => p.jump = .7); await new Promise(r => setTimeout(r, 1000)); }
   party = 1; $('#n').className = 'w'; $('#n').replaceChildren(ransom('Feliz 2027', 21)); setDoor(0); const tall = cam.aspect < 1, R = tall ? 5 : 12;
   for (let i = 0; i < (calm ? 10 : 32); i++) { burst(rnd(-R, R), rnd(tall ? 11 : 8.500, tall ? 19 : 14), rnd(-24, -17), rnd(2.8, 5.4)); if (i === 7) { $('#n').replaceChildren(); } if (i % 3 === 0) ppl.forEach(p => { if (Math.random() < .6) p.jump = 1; }); if (i % 6 === 0) confetti(rnd(-4, 4), 7, 3, 60); await new Promise(r => setTimeout(r, calm ? 1100 : 430)); }
-  party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#top').style.visibility = ''; $('#foot').inert = false; busy = false; $('#its').hidden = false;
+  party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#foot').inert = false; busy = false; $('#its').hidden = false;
 }
 $('#mn').onclick = midnight; $('#hint').onclick = () => { if (!free || busy || (touch && needAsk && !tilt.asked && !calm)) return; if (u > .85) porta(); else { fling = 0; ut = 1; } }; $('#ho').onclick = () => { if (free && !busy) { fling = 0; ut = ut > .5 ? 0 : 1; } }; $('#re').onclick = () => { setMe(null); location.reload(); };
-clock(c => $('#t').textContent = c.s ? `Faltam ${c.d} dias, ${c.hms}` : 'Feliz ano novo!', async () => { while (indo) await wait(.1); midnight(); });
+/* contagem: cada algarismo é um recorte de revista, e só troca de papel e de letra quando muda */
+const PAPEL = [['#f7c600', '#14161a'], ['#14161a', '#fff'], ['#ffb9d6', '#a30d1f'], ['#a9dbe3', '#14161a'], ['#e4574a', '#fff']], LETRA = ['"Archivo Black"', '"Abril Fatface"', 'Anton', '"Courier Prime"'], conta = $('#t'), algs = []; let falta = '';
+const unid = ['dias', 'horas', 'min', 'seg'].map(n => { const u = document.createElement('span'), b = document.createElement('b'), l = document.createElement('small'); u.setAttribute('aria-hidden', 'true'); for (let k = 0; k < 2; k++) { const i = document.createElement('i'); algs.push({ i, d: '', p: -1, f: -1 }); b.append(i); } l.textContent = n; u.append(b, l); conta.append(u); return l; });
+const outro = (n, ...nao) => { let k; do k = Math.random() * n | 0; while (nao.includes(k)); return k; };
+function contagem(c) {
+  if (!c.s) { if (falta !== 'fim') { falta = 'fim'; conta.className = 'fim'; conta.textContent = 'Feliz ano novo!'; conta.removeAttribute('aria-label'); } return; }
+  const [h, m, s] = c.hms.split(':'), d = String(Math.min(99, c.d)).padStart(2, '0'), t = d + h + m + s;
+  algs.forEach((a, k) => { if (a.d === t[k]) return; a.d = t[k]; a.p = outro(PAPEL.length, a.p, algs[k ^ 1].p); a.f = outro(LETRA.length, a.f); const r = () => (Math.random() * 9).toFixed(0), R = () => (100 - Math.random() * 9).toFixed(0); a.i.textContent = a.d; a.i.style.cssText = `background:${PAPEL[a.p][0]};color:${PAPEL[a.p][1]};font-family:${LETRA[a.f].replace(/"/g, "'")},sans-serif;rotate:${rnd(-5, 5).toFixed(1)}deg;clip-path:polygon(${r()}% ${r()}%,${R()}% ${r()}%,${R()}% ${R()}%,${r()}% ${R()}%)`; });
+  const q = `Faltam ${c.d} dias, ${+h} horas e ${+m} minutos`; if (q !== falta) { falta = q; conta.setAttribute('aria-label', q); unid[0].textContent = c.d === 1 ? 'dia' : 'dias'; unid[1].textContent = +h === 1 ? 'hora' : 'horas'; }
+}
+clock(contagem, async () => { while (indo) await wait(.1); midnight(); });
 setNight(0);
 if (me && !me.vem) setMe(null); /* respostas de uma versão antiga */ if (me && !me.face) { addPerson(0); size(); }
 /* aquece tudo antes de começar: as imagens passam para a placa gráfica com a câmara já no jardim */
 showAll(); from = to = P.garden; ck = 1; busy = true; loop(); wins.forEach(w => { if (w.p) w.hd.scale.setScalar(1); }); gl.compile(scene, cam); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap']) if (m[k]) gl.initTexture(m[k]); }); wins.forEach(w => { if (w.p) w.hd.scale.setScalar(.001); });
+/* já estão na placa gráfica: as cópias em memória podem ir embora. Se o telemóvel perder a placa em segundo plano, recarrega */
+{ const la = t => gl.properties.get(t).__version === t.version, fica = new Set([...folhas].filter(t => !la(t)).map(t => t.image)); folhas.forEach(t => { if (la(t) && !fica.has(t.image)) t.image.width = t.image.height = 0; }); folhas.clear(); folhas.add = () => {}; }
+cv.addEventListener('webglcontextlost', e => e.preventDefault()); cv.addEventListener('webglcontextrestored', () => location.reload());
 if (!calm) { /* começa lá em cima, no céu, e desce até ao jardim enquanto chegam todos aos saltos */
   ppl.forEach(p => p.off = 99); from = to = P.sky; at = 'sky';
 }
-topColour(); gl.setAnimationLoop(loop); await new Promise(r => setTimeout(r, 60)); document.body.classList.add('ok');
+gl.setAnimationLoop(loop); await new Promise(r => setTimeout(r, 60)); document.body.classList.add('ok');
 if (!calm) { await wait(1); const down = go('garden', 4.6); await wait(2.5); arrive(); await down; }
 at = 'garden'; busy = false; free = true; if (me) enter(); else inicio();
