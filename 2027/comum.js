@@ -1,7 +1,7 @@
 /* O que as três versões partilham: pessoas, memória neste navegador, contagem e retícula. */
 export const FACES = [4, 5, 7, 9, 11, 13, 15, 17, 19];
 /* nomes já conhecidos, e a segunda expressão de quem tem duas fotografias */
-export const NAMES = { 5: 'Ba', 7: 'Catarina', 9: 'Megui', 11: 'Boa', 13: 'Bia', 15: 'Teresa', 17: 'Tio', 19: 'Andrea' }, ALT = { 7: 8, 9: 10, 11: 12, 13: 14, 15: 16, 17: 18, 19: 20 };
+export const NAMES = { 5: 'Ba', 7: 'Catarina', 9: 'Megui', 11: 'Boa', 13: 'Bea', 15: 'Teresa', 17: 'Tio', 19: 'Andrea' }, ALT = { 7: 8, 9: 10, 11: 12, 13: 14, 15: 16, 17: 18, 19: 20 };
 /* cabeças recortadas rente ao queixo: [largura na foto, parte do cabelo abaixo do queixo, tamanho do corpo se for gerado] */
 export const HEAD = {7:[313,0.404,1.3],8:[313,0.404,1.3],9:[428,0.256,1.3],10:[464,0.245,1.3],11:[279,0.315,1.3],12:[292,0.4,1.3],13:[360,.49,1.3],14:[360,.49,1.3],15:[272,0.522,1.3],16:[272,0.522,1.3],17:[211,0.15,1.3],18:[215,0.15,1.3],19:[300,0.06,1.3],20:[298,0.06,1.3],21:[483,0.428,1.3],22:[324,0.456,1.3],26:[317,0.23,1.3],27:[317,0.23,1.3]};
 /* visuais: [cara, outra expressão, corpo]. Quem tem dois troca a cada visita; ?roupa=1 ou ?roupa=2 escolhe */
@@ -14,7 +14,7 @@ export const wait = s => new Promise(r => setTimeout(r, calm ? Math.min(s, .05) 
 export const rnd = (a, b) => a + Math.random() * (b - a);
 const KEY = 'pa2027-v2';
 export let me = null;
-try { me = JSON.parse(localStorage.getItem(KEY)); } catch { /* sem armazenamento */ }
+try { me = JSON.parse(localStorage.getItem(KEY)); } catch { /* sem armazenamento */ } if (me?.face === 13 && me.name === 'Bia') me.name = NAMES[13]; /* escrito com E */
 export function setMe(v) { me = v; try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch { /* idem */ } }
 export const image = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 /* Lisboa está em UTC no inverno */
