@@ -141,7 +141,7 @@ const go = async (n, d) => { from = [cam.position.clone(), look.clone()]; to = P
 addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; ptr.x = e.clientX / innerWidth * 2 - 1; ptr.y = e.clientY / innerHeight * 2 - 1; });
 
 /* ---------- ciclo ---------- */
-gP.userData.front.castShadow = false; let k8 = 0, lt = 0, party = 0, tx = .15; const base = V(0, 0, 0);
+gP.userData.front.castShadow = false; let k8 = 0, lt = 0, party = 0, tx = (58 - (innerWidth < innerHeight ? 15 : 25)) / 92; const base = V(0, 0, 0); /* o elétrico entra em cena quando a descida acaba */
 function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
   k8++; waves.forEach((m, i) => m.position.x = 14 + Math.sin(k8 * .16 + i * 1.8) * 1.3); sunCard.rotation.z = -(k8 >> 1) * .09; tx = (tx + (party ? .006 : .0032)) % 1; tram.position.set(58 - tx * 92, .05 + (k8 % 2) * .05, -8.2); tram.rotation.z = rnd(-.006, .006);
   if (k8 % 5 === 0) { for (const g of [gT, gP]) g.rotation.z = rnd(-.007, .007); trees.forEach(t => t.rotation.z = rnd(-.025, .025)); clouds.forEach((c, i) => c.rotation.z = Math.sin(k8 * .05 + i) * .05); moon.rotation.z = rnd(-.04, .04); }
@@ -153,20 +153,12 @@ function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
 /* só se desenha quando há alguma coisa diferente para ver: parada, a cena são 8 imagens por segundo */
 const uC = V(0, 0, 0), uL = V(0, 0, 0); let real = 0; const loop = () => {
   const rt = performance.now() / 1000, bruto = rt - (real || rt), dt = Math.min(.045, bruto); real = rt; clk += dt * (pressa && !free ? 4 : 1); const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } const passo = t - lt > (calm ? .5 : .125), anima = tws.size > 0; if (passo) { lt = t; stop8(); }
-  walk(dt); { const k = 1 - Math.exp(-dt * (tilt.on ? 9 : 3)); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k; } base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); { const z = clamp((base.z - 1) / 22); cam.position.x += ptr.sx * (tilt.on ? 6.5 : 2.4) * z; cam.position.y = Math.max(Math.min(2.5, base.y), cam.position.y - ptr.sy * (tilt.on ? 5 : 1) * z); } cam.lookAt(look);
+  walk(dt); { const k = 1 - Math.exp(-dt * (touch ? 6 : 3)); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k; } base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); { const z = clamp((base.z - 1) / 22); cam.position.x += ptr.sx * (touch ? 4.5 : 2.4) * z; cam.position.y = Math.max(Math.min(2.5, base.y), cam.position.y - ptr.sy * (touch ? 3 : 1) * z); } cam.lookAt(look);
   sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); const mexe = suja || passo || anima || ppl.some(p => Math.abs(p.v) > .002), olhar = uL.distanceToSquared(look) > 1e-7; if (mexe || olhar || uC.distanceToSquared(cam.position) > 1e-7) { gl.shadowMap.needsUpdate = passo || (!touch && (mexe || olhar)); suja = false; uC.copy(cam.position); uL.copy(look); gl.render(scene, cam); }
   /* telemóvel que não acompanha: menos píxeis em vez de menos fluidez */ if (free || indo) { lento = clamp(lento + (bruto > .026 && bruto < .2 ? 1 : -1), 0, 60); if (lento > 24 && dens > 1.25) { dens -= .25; lento = 0; size(); } }
 };
 
-/* inclinar o telemóvel muda o ponto de vista. A posição de descanso acompanha devagar a mão de quem segura */
-const tilt = { on: false, asked: false, q: new T.Quaternion(), q0: new T.Quaternion(), e: new T.Euler(), t: 0 }, needAsk = typeof DeviceOrientationEvent !== 'undefined' && !!DeviceOrientationEvent.requestPermission;
-function onTilt(e) {
-  if (e.beta === null || calm) return; const r = Math.PI / 180, t = performance.now() / 1000; tilt.q.setFromEuler(tilt.e.set(e.beta * r, (e.alpha || 0) * r, -e.gamma * r, 'YXZ'));
-  if (!tilt.on) { tilt.on = true; tilt.q0.copy(tilt.q); } else tilt.q0.slerp(tilt.q, 1 - Math.exp(-Math.min(.1, t - tilt.t) / 7)); tilt.t = t;
-  const d = tilt.q0.clone().invert().multiply(tilt.q), s = d.w < 0 ? -2 : 2, a = (screen.orientation?.angle ?? window.orientation ?? 0) * r, X = d.x * s, Z = d.z * s, up = X * Math.cos(a) - Z * Math.sin(a), side = Z * Math.cos(a) + X * Math.sin(a), M = .3; ptr.x = clamp(side / M, -1, 1); ptr.y = clamp(-up / M, -1, 1);
-}
-async function askTilt() { if (tilt.asked) return; tilt.asked = true; try { if (needAsk && await DeviceOrientationEvent.requestPermission() !== 'granted') return; addEventListener('deviceorientation', onTilt); } catch { tilt.asked = false; } }
-if (touch && !needAsk) askTilt(); if (touch && needAsk) addEventListener('click', askTilt);
+
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, picking = null, busy = false;
@@ -202,12 +194,12 @@ function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const
 /* entrar em casa: cada um aparece à sua janela */
 function indoors(on) { dentro = on; tw(.5, setDoor).then(() => wait(.8)).then(() => tw(.5, k => setDoor(1 - k))); ppl.forEach((p, i) => setTimeout(() => { if (dentro !== on) return; p.g.visible = !on; if (!on) p.jump = 1; const w = wins[i]; if (w?.p) { if (on) openWin(w); else closeWin(w); } }, on ? 250 + i * 80 : i * 30)); }
 const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.hd.visible = q > 0; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
-let drag = null, moved = 0; let pressa = false; /* quem arrasta durante a descida não espera: ela acelera e o gesto conta */
+let drag = null, moved = 0, toque = null; /* no telemóvel é o dedo que muda o ponto de vista: os planos mexem enquanto arrasta e voltam ao sítio ao largar */ let pressa = false; /* quem arrasta durante a descida não espera: ela acelera e o gesto conta */
 const push = d => { if (!free && at !== 'garden' && at !== 'sky') return; if (!free && !me && desce) { pressa = true; frente = true; Tt = clamp(Tt + Math.max(0, d) * .62, 0, .5); return; } if (!free || busy) return; if (!me) { auto = false; frente = d > 0; Tt = clamp(Tt + d * .62); return; } ut = clamp(ut + d); };
 addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; push(clamp(d * (e.deltaMode ? 24 : 1), -160, 160) * .0007); }, { passive: true });
-cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; moved = 0; fling = 0; cv.setPointerCapture(e.pointerId); });
-cv.addEventListener('pointermove', e => { if (!drag) return; const dx = drag.x - e.clientX, dy = drag.y - e.clientY, d = (Math.abs(dx) > Math.abs(dy) ? dx : dy) / Math.min(cv.clientWidth, 700) * .85, dt = Math.max(8, e.timeStamp - drag.t) / 1000; moved += Math.hypot(dx, dy); if (moved > 8) { push(d); fling = fling * .6 + clamp(d / dt, -2.4, 2.4) * .4; } drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
-for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (drag && e.timeStamp - drag.t > 90) fling = 0; drag = null; if (busy) fling = 0; });
+cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; toque = { x: e.clientX, y: e.clientY }; moved = 0; fling = 0; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener('pointermove', e => { if (!drag) return; const dx = drag.x - e.clientX, dy = drag.y - e.clientY, d = (Math.abs(dx) > Math.abs(dy) ? dx : dy) / Math.min(cv.clientWidth, 700) * .85, dt = Math.max(8, e.timeStamp - drag.t) / 1000; moved += Math.hypot(dx, dy); if (e.pointerType !== 'mouse' && !calm) { ptr.x = clamp((toque.x - e.clientX) / 170, -1, 1); ptr.y = clamp((toque.y - e.clientY) / 220, -1, 1); } if (moved > 8) { push(d); fling = fling * .6 + clamp(d / dt, -2.4, 2.4) * .4; } drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
+for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (drag && e.timeStamp - drag.t > 90) fling = 0; drag = null; if (e.pointerType !== 'mouse') ptr.x = ptr.y = 0; if (busy) fling = 0; });
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') push(.16); if (e.key === 'ArrowLeft') push(-.16); });
 /* entram aos saltos, dos dois lados */
 function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.2 + (i % 5) * .18, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
