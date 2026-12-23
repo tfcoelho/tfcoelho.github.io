@@ -1,6 +1,6 @@
 /* A lista: quem vem e o que cada um leva. É HTML normal por cima da cena, sem animações. */
 import { $, FACES, NAMES, me, setMe } from '../comum.js';
-const API = 'https://pda2627.planivya.com/festa.php';
+const BASE = ''; /* endereço da base de dados do Firebase, sem barra no fim; vazio = só neste telemóvel */
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const bt = (c, x, fn) => { const b = el('button', c, x); b.type = 'button'; b.onclick = fn; return b; };
 let gente = {}, ligado = null, visto = '', fila = Promise.resolve(), envios = 0, aCaminho = 0, erro = '', volta = null;
@@ -9,11 +9,12 @@ export const registo = f => gente['f' + f];
 export const novoId = f => f ? 'f' + f : 'x' + [...crypto.getRandomValues(new Uint8Array(6))].map(b => b.toString(16).padStart(2, '0')).join('');
 
 /* ---------- servidor ---------- */
+const txt = v => typeof v === 'string' ? v.slice(0, 40) : '', limpa = (id, p) => ({ id, face: id[0] === 'f' ? +id.slice(1) : 0, name: txt(p?.name) || 'Convidado', vem: txt(p?.vem), items: Object.values(p?.items || {}).map(txt).filter(Boolean) });
 async function pede(corpo) {
-  const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
-  try { /* texto simples: evita um pedido extra de autorização antes de cada envio */
-    const r = await fetch(API, { cache: 'no-store', signal: c.signal, ...(corpo && { method: 'POST', body: JSON.stringify(corpo) }) }), j = await r.json();
-    if (!r.ok || !Array.isArray(j.people)) throw new Error(j.error || 'erro'); ligado = true; return Object.fromEntries(j.people.map(p => [p.id, p]));
+  if (!BASE) throw new Error('sem base de dados'); const c = new AbortController(), t = setTimeout(() => c.abort(), 9000);
+  try {
+    const { id, ...d } = corpo || {}, r = await fetch(BASE + (corpo ? `/festa/${id}.json` : '/festa.json'), { cache: 'no-store', signal: c.signal, ...(corpo && { method: 'PUT', body: JSON.stringify(d) }) }), j = await r.json();
+    if (!r.ok) throw new Error(j?.error || 'erro'); ligado = true; return corpo ? { ...gente, [id]: limpa(id, d) } : Object.fromEntries(Object.entries(j || {}).map(([k, p]) => [k, limpa(k, p)]));
   } finally { clearTimeout(t); }
 }
 export async function carrega() {
