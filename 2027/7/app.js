@@ -167,7 +167,7 @@ const mineP = () => me?.face ? ppl.find(p => p.f === me.face) : ppl[ppl.length -
 /* passeio: o scroll puxa a câmara e cada pessoa segue-a com a sua inércia */
 /* há um só percurso, igual para quem chega e para quem volta: uma linha de tempo presa ao scroll, que anda para a frente e para trás.
    0–.28 cai a noite · .28–.62 caminho até casa · .62–.84 entram pela porta · .84–1 a sala */
-let desce = false, T0 = 0, Tt = 0, auto = false, vel = .2, pronto = false, frente = true;
+let desce = false, T0 = 0, Tt = 0, auto = false, vel = .2, pronto = false, frente = true, zona = '';
 function scrub(dt) {
   if (Math.abs(fling) > .001 && !drag && !busy) { Tt = clamp(Tt + fling * .5 * dt); fling *= Math.exp(-3.2 * dt); }
   if (frente && !drag && !busy && !auto && Math.abs(fling) < .05 && Tt > .93) Tt = 1;
@@ -177,7 +177,8 @@ function scrub(dt) {
   if (la !== sala) { sala = la; setNight(night); ppl.forEach(p => { p.off = 0; p.en = 0; p.g.visible = true; p.g.scale.setScalar(1); }); if (!la) $('#v').hidden = true; }
   if (sala) { from = P.sala0; to = P.sala; ck = suave(r); const q = clamp(r / .6); $('#v').hidden = q >= 1; if (q < 1) recorte(q); ppl.forEach((p, i) => { const k = clamp((r - .12 - (i % 4) * .07) / .5); p.off = (lugar[i].x < 0 ? -1 : 1) * 16 * (1 - k) ** 2; p.anda = anda; }); }
   else { setDoor(suave(clamp(e * 3.5))); if (e > 0) { from = P.house; to = P.porta; ck = suave(clamp((e - .3) / .7)); } else { from = P.garden; to = P.house; ck = suave(u); } ppl.forEach(p => { p.en = clamp((e - .1 - .5 * p.vez / n) / .28); p.g.visible = p.en < 1; p.anda = anda; }); }
-  if (!busy && !pronto && T0 > .985) { pronto = true; me ? eu(me.face) : quem(); } else if (pronto && T0 < .97) { pronto = false; picking = null; titulo(''); inicio(); }
+  if (!busy && !pronto && T0 > .985) { pronto = true; me ? eu(me.face) : quem(); } else if (pronto && T0 < .97) { pronto = false; picking = null; titulo(''); menu(); }
+  if (!busy && !pronto) fundo(T0 < .3 ? 'patio' : 'meio');
 }
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k * k * (3 - 2 * k);
 function walk(dt) {
@@ -200,9 +201,17 @@ function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots
 const showAll = () => ppl.forEach(p => p.g.visible = true);
 const nomes = () => namePerson(mineP(), me.name), corre = (t, v = .2) => { fling = 0; auto = true; vel = v; frente = t > T0; Tt = t; };
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
-let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); };
+let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); zona = ''; }, vazio = () => { A.replaceChildren(); zona = ''; };
 const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['tr']) $('#' + k).hidden = !on.includes(k); };
-const inicio = () => { menu(); const b = botao(touch ? 'Arrasta para ir até à casa' : 'Faz scroll para ir até à casa', () => { if (desce) pressa = true; if (desce || (free && !busy)) corre(1); }), s = document.createElement('span'); b.className = 'vai'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); }, porta = () => { if (free && !busy) corre(1); };
+/* o fundo diz sempre para onde se pode ir: no pátio só a casa, na sala só o pátio, a meio os dois */
+const vai = (t, seta, fn) => { const b = botao(t, fn), s = document.createElement('span'); b.className = 'vai'; s.textContent = seta; s.setAttribute('aria-hidden', 'true'); seta === '→' ? b.append(s) : b.prepend(s); if (seta === '←') b.classList.add('volta'); return b; };
+function fundo(z) {
+  if (z === zona) return; const foco = A.contains(document.activeElement), gesto = touch ? 'Arrasta para ir ' : 'Faz scroll para ir ';
+  const casa = t => vai(t, '→', () => { if (desce) pressa = true; if (desce || (free && !busy)) corre(1); }), patio = t => vai(t, '←', () => { if (free && !busy) corre(.28); });
+  if (z === 'patio') linha(casa(gesto + 'até à casa')); else if (z === 'meio') linha(patio('Até ao pátio'), casa('Até à casa')); else linha(patio(gesto + 'até ao pátio'), botao('Ver a lista', () => { if (free && !busy && me) eu(me.face); }));
+  A.firstChild.className = z; zona = z; if (foco) A.querySelector('button').focus({ preventScroll: true });
+}
+const inicio = () => { menu(); fundo('patio'); }, porta = () => { if (free && !busy) corre(1); };
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const recorte = q => { const w = q * 54, t = 58 - q * 62, e = 58 + q * 46; $('#v').style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; };
 const vao = (a, b, d) => { $('#v').hidden = false; return tw(d, k => recorte(Math.round((a + (b - a) * k) * 12) / 12)).then(() => { if (b) $('#v').hidden = true; }); };
@@ -211,20 +220,20 @@ const escreve = (q, ph, b, n) => new Promise(r => { titulo(q); ask(A, ph, b, n, 
 async function eu(f) {
   free = false; T0 = Tt = 1; fling = 0; $('#v').hidden = true;
   const id = ++vez, ainda = () => id === vez && sala; let p = ppl.find(p => p.f === f); if (!p) { p = addPerson(0); p.off = 12; p.g.visible = true; tw(.9, k => p.off = 12 * (1 - k)); }
-  sel = p; size(); p.jump = 1; tw(.9, k => { if (sel === p) p.sel = k; }); go('foco', 1.3); menu('tr'); A.replaceChildren();
-  const meu = me && me.face === f ? me : null, nome = meu?.name || NAMES[f] || (f && registo(f)?.name) || await escreve('Como te chamas?', 'O teu nome', 'Sou eu', 18); if (!ainda()) return; const r = f && registo(f); if (!meu) setMe({ id: novoId(f), name: nome, face: f, items: r?.items || [] }); nomes(); titulo('Olá, ' + nome + '!'); A.replaceChildren(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1.3); if (!ainda()) return;
+  sel = p; size(); p.jump = 1; tw(.9, k => { if (sel === p) p.sel = k; }); go('foco', 1.3); menu('tr'); vazio();
+  const meu = me && me.face === f ? me : null, nome = meu?.name || NAMES[f] || (f && registo(f)?.name) || await escreve('Como te chamas?', 'O teu nome', 'Sou eu', 18); if (!ainda()) return; const r = f && registo(f); if (!meu) setMe({ id: novoId(f), name: nome, face: f, items: r?.items || [] }); nomes(); titulo('Olá, ' + nome + '!'); vazio(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1.3); if (!ainda()) return;
   menu(); titulo(''); abre(sair, $('#tr').onclick);
 }
 $('#tr').onclick = () => { if (!sel) return; vez++; const p = sel, i = ppl.indexOf(p), f = p.f; sel = null; setMe(null); if (!f) { scene.remove(p.g); ppl.splice(i, 1); } else { if (!NAMES[f] && p.nm) { p.g.remove(p.nm); p.nm = null; } const a = p.sel; tw(.6, k => p.sel = a * (1 - k)); } size(); quem(); const id = vez; go('sala', 1).then(() => { if (id === vez && sala) { T0 = Tt = 1; pronto = true; free = true; } }); };
-/* sair: o mesmo percurso, ao contrário, até ao jardim */
+/* ver a festa: fecha a lista e fica na sala, com todos alinhados; daí o scroll leva ao pátio */
 async function sair() {
-  vez++; indo = true; free = false; picking = null; A.replaceChildren(); menu(); titulo(''); const p = sel, a = p?.sel || 0; sel = null; if (p) tw(.6, k => p.sel = a * (1 - k)); size();
-  await go('sala', .8); T0 = 1; pronto = true; free = true; indo = false; corre(.28);
+  vez++; indo = true; free = false; picking = null; vazio(); menu(); titulo(''); const p = sel, a = p?.sel || 0; sel = null; if (p) tw(.6, k => p.sel = a * (1 - k)); size();
+  await go('sala', .8); T0 = 1; pronto = true; free = true; indo = auto = false; Tt = 1; fling = 0; fundo('sala');
 }
 const ray = new T.Raycaster(); cv.onclick = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (moved > 8) return; { const hit = ppl.filter(p => p.g.visible && ray.intersectObject(p.g, true).length), far = p => { const v = V(p.g.position.x, p.g.position.y + p.h.position.y + .9, p.g.position.z).project(cam); return Math.hypot(((v.x + 1) / 2 * r.width) - (e.clientX - r.left), ((1 - v.y) / 2 * r.height) - (e.clientY - r.top)); }, p = hit.sort((a, b) => far(a) - far(b))[0]; if (p) return picking ? picking(p.f) : void (p.jump = 1); } const h = ray.intersectObjects(targets, false)[0]?.object.userData; if (!h) return; if (h.door && u > .85) return porta(); };
 async function midnight() {
   fecha();  if (sala && !free && !indo) await sair(); if (busy) return; busy = true; const id = run; $('#foot').inert = true; if (night < 1) { const n = night; tw(2.6, k => setNight(n + (1 - n) * k), t => t); }
-  picking = null; titulo(''); A.replaceChildren(); const far = u > .08; corre(Math.min(Tt, T0, .28), .45); showAll(); /* voltam todos a correr para o jardim */
+  picking = null; titulo(''); inicio(); const far = u > .08; corre(Math.min(Tt, T0, .28), .45); showAll(); /* voltam todos a correr para o jardim */
   while (u > .012) await wait(.1); if (far) await wait(.8); ppl.forEach((p, i) => setTimeout(() => p.jump = 1, i * 90)); await wait(1.4);
   for (let i = 10; i; i--) { if (id !== run) return; $('#n').replaceChildren(ransom(String(i), i * 77)); if (i < 4) ppl.forEach(p => p.jump = .7); await new Promise(r => setTimeout(r, 1000)); }
   party = 1; $('#n').className = 'w'; $('#n').replaceChildren(ransom('Feliz 2027', 21)); setDoor(0); const tall = cam.aspect < 1, R = tall ? 5 : 12;

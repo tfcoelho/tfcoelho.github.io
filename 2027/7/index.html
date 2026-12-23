@@ -27,7 +27,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #act{width:min(580px,100%)}#act form,#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act input{flex:1;height:54px;background:#fff;padding:0 15px;font-size:20px}#act input::placeholder{color:#666}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p span{flex:1;font-size:20px;line-height:1.1}
 
 #ctx{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(var(--f) + 22px);display:flex;gap:10px;pointer-events:none}#ctx button{pointer-events:auto;background:#fff;min-height:44px;padding:0 16px;box-shadow:0 2px 8px #0003}#ctx>[hidden]{display:none}
-#act .vai{background:none;color:#14161a;font-size:20px;padding:0 8px}#act .vai span{display:inline-block;margin-left:8px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:10px 0}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none}}
+#act .vai{background:none;color:#14161a;font-size:20px;padding:0 8px}#act .vai span{display:inline-block;margin-left:8px;animation:v 1s steps(5) infinite alternate}#act .meio{justify-content:space-between}#act .sala .vai{flex:1;text-align:left;line-height:1.15;display:flex;align-items:center;gap:12px}#act .sala .vai span{flex:none;margin:0}#act .volta span{margin:0 8px 0 0;animation-name:w}@keyframes w{to{translate:-7px 0}}@keyframes v{to{translate:10px 0}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none!important}}
 #lista{position:fixed;z-index:5;inset:var(--h) 0 0;background:#fff;display:flex;flex-direction:column;font-weight:500}#lista[hidden],#l-a[hidden]{display:none}#lista b,#lista h2,#lista h3,#lista button{font-weight:700}
 #l-r{flex:1;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}#l-m{max-width:620px;margin:0 auto;padding:22px 18px 32px;display:grid;gap:28px}
 #l-o{display:flex;align-items:center;gap:14px}#l-o>div{flex:1}#l-n{font-size:25px;line-height:1.1;outline:0;overflow-wrap:anywhere}#l-t{min-height:44px;padding:0;text-decoration:underline;text-underline-offset:3px;color:#565b64;font-size:15px}
@@ -51,7 +51,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 <div id="foot"><div id="act"></div></div>
 <section id="lista" aria-labelledby="l-n" hidden>
 <div id="l-r"><div id="l-m">
-<div id="l-o"><span id="l-c"></span><div><h2 id="l-n" tabindex="-1"></h2><button id="l-t" type="button">Não sou eu</button></div><button id="l-x" type="button">Ver a festa</button></div>
+<div id="l-o"><span id="l-c"></span><div><h2 id="l-n" tabindex="-1"></h2><button id="l-t" type="button">Não sou eu</button></div><button id="l-x" type="button" aria-label="Voltar à festa"><span aria-hidden="true">←</span> Voltar</button></div>
 <p id="l-a" role="status" hidden></p>
 <p id="a-m" hidden>Estás a gerir a lista. <button id="a-s" type="button">Sair</button></p>
 <div><h3>Quem leva o quê</h3><ul id="l-l"></ul></div>
