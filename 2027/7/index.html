@@ -25,7 +25,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #foot{position:fixed;box-shadow:0 160px 0 160px #ff5fa2;clip-path:inset(-16px 0 -160px);left:0;right:0;bottom:0;height:var(--f);padding:14px 16px 0;display:grid;justify-items:center;align-content:start;background:#ff5fa2}
 #foot::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:#ff5fa2;clip-path:polygon(0 60%,4% 30%,9% 55%,15% 20%,22% 50%,28% 25%,35% 60%,41% 30%,48% 45%,55% 15%,61% 50%,68% 28%,74% 58%,81% 22%,88% 48%,94% 18%,100% 50%,100% 100%,0 100%)}
 #act{width:min(580px,100%)}#act form,#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act input{flex:1;height:54px;background:#fff;padding:0 15px;font-size:20px}#act input::placeholder{color:#666}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p span{flex:1;font-size:20px;line-height:1.1}
-#hint{position:absolute;left:50%;translate:-50% 0;bottom:calc(var(--f) + 24px);background:#14161a;color:#fff;padding:7px 13px;font-size:16px;white-space:nowrap;border:0;font-family:inherit;font-weight:700;cursor:pointer;z-index:3;animation:h 1.6s steps(6) infinite alternate}#hint[hidden]{display:none}@keyframes h{to{translate:calc(-50% + 9px) 0}}@media(prefers-reduced-motion:reduce){#hint{animation:none}}
+
 #ctx{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(var(--f) + 22px);display:flex;gap:10px;pointer-events:none}#ctx button{pointer-events:auto;background:#fff;min-height:44px;padding:0 16px;box-shadow:0 2px 8px #0003}#ctx>[hidden]{display:none}
 #act .vai{background:none;color:#14161a;font-size:20px;padding:0 8px}#act .vai span{display:inline-block;margin-left:8px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:10px 0}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none}}
 #lista{position:fixed;z-index:5;inset:var(--h) 0 0;background:#fff;display:flex;flex-direction:column;font-weight:500}#lista[hidden],#l-a[hidden]{display:none}#lista b,#lista h2,#lista h3,#lista button{font-weight:700}
@@ -47,7 +47,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 <body>
 <header id="top"><h1 id="ti" aria-label="2027"></h1><div id="t" role="timer"></div></header>
 <canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
-<div id="n" aria-live="assertive"></div><button id="hint" hidden></button><div id="ctx"><button id="tr" hidden>Não sou eu</button></div>
+<div id="n" aria-live="assertive"></div><div id="ctx"><button id="tr" hidden>Não sou eu</button></div>
 <div id="foot"><div id="act"></div></div>
 <section id="lista" aria-labelledby="l-n" hidden>
 <div id="l-r"><div id="l-m">
