@@ -3,9 +3,9 @@ export const FACES = [4, 5, 7, 9, 11, 13, 15, 17, 19];
 /* nomes já conhecidos, e a segunda expressão de quem tem duas fotografias */
 export const NAMES = { 5: 'Ba', 7: 'Catarina', 9: 'Megui', 11: 'Boa', 13: 'Bia', 15: 'Teresa', 17: 'Tio', 19: 'Andrea' }, ALT = { 7: 8, 9: 10, 11: 12, 13: 14, 15: 16, 17: 18, 19: 20 };
 /* cabeças recortadas rente ao queixo: [largura na foto, parte do cabelo abaixo do queixo, tamanho do corpo se for gerado] */
-export const HEAD = {7:[313,0.404,1.3],8:[313,0.404,1.3],9:[428,0.256,1.3],10:[464,0.245,1.3],11:[279,0.315,1.3],12:[292,0.4,1.3],13:[360,.49,1.3],14:[360,.49,1.3],15:[272,0.522,1.3],16:[272,0.522,1.3],17:[211,0.15,1.3],18:[215,0.15,1.3],19:[300,0.06,1.3],20:[298,0.06,1.3],21:[483,0.428,1.3],22:[324,0.456,1.3],23:[276,0.17,1.3],24:[322,0.266,1.3],25:[362,0.267,1.3]};
+export const HEAD = {7:[313,0.404,1.3],8:[313,0.404,1.3],9:[428,0.256,1.3],10:[464,0.245,1.3],11:[279,0.315,1.3],12:[292,0.4,1.3],13:[360,.49,1.3],14:[360,.49,1.3],15:[272,0.522,1.3],16:[272,0.522,1.3],17:[211,0.15,1.3],18:[215,0.15,1.3],19:[300,0.06,1.3],20:[298,0.06,1.3],21:[483,0.428,1.3],22:[324,0.456,1.3],23:[276,0.17,1.3],26:[317,0.23,1.3],27:[317,0.23,1.3]};
 /* quem tem dois visuais: [cara, outra expressão, corpo]. Trocam a cada visita; ?roupa=1 ou ?roupa=2 escolhe */
-const VISUAL = { 5: [[23, 0, 23], [24, 25, 23]], 13: [[13, 14, 13], [21, 22, 21]] }, hoje = {};
+const VISUAL = { 5: [[23, 0, 23], [26, 27, 23]], 13: [[13, 14, 13], [21, 22, 21]] }, hoje = {};
 { let n = 0; try { const q = new URLSearchParams(location.search).get('roupa'); n = q ? q - 1 : localStorage.getItem('pa2027-roupa') === '0' ? 1 : 0; localStorage.setItem('pa2027-roupa', n); } catch { /* sem armazenamento */ } for (const f in VISUAL) { const v = hoje[f] = VISUAL[f][n] || VISUAL[f][0]; HEAD[f] = HEAD[v[0]]; ALT[f] = v[1]; } }
 export const foto = f => hoje[f]?.[0] || f, corpo = f => hoje[f]?.[2] || f;
 export const $ = s => document.querySelector(s);
