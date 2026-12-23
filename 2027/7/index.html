@@ -39,6 +39,9 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 .hs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}#lista .hs .cara{width:44px;height:44px}
 #l-s{display:block;width:100%;height:352px;border:0;border-radius:12px;background:#eceef1}#l-p{display:flex;align-items:center;justify-content:center;min-height:48px;margin-top:10px;background:#1ed760;color:#0b1a10;border-radius:6px;text-decoration:none;font-weight:700}
 #l-f{flex:none;display:flex;gap:10px;justify-content:center;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:#fff;box-shadow:0 -2px 14px #14161a26}#l-f input{flex:1;max-width:480px;height:50px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #868c96;padding:0 14px;font-size:17px}#l-f input::placeholder{color:#666}#l-f button{height:50px;padding:0 20px;background:#14161a;color:#fff;border-radius:6px}
+#a-m{display:flex;align-items:center;justify-content:space-between;background:#dff3e4;padding:4px 14px;border-radius:6px}#a-m[hidden]{display:none}#a-s{min-height:44px;text-decoration:underline}
+.cs .ed{display:inline-flex;padding:0;background:#eceef1}.cs .ed button{background:none}.cs .ed button+button{padding:4px 12px 4px 4px;font-size:20px;color:#565b64}.cs .ac{background:none;box-shadow:inset 0 0 0 1.5px #b9bec6}.cs .ap{color:#b3122b}#ti{touch-action:manipulation;user-select:none;-webkit-user-select:none}
+#adm{margin:auto;width:min(360px,calc(100% - 32px));border:0;border-radius:10px;padding:22px;color:inherit;font-weight:500}#adm::backdrop{background:#14161a99}#adm form{display:grid;gap:10px}#adm h2{font-size:22px}#a-p{height:50px;border-radius:6px;box-shadow:inset 0 0 0 1.5px #868c96;padding:0 14px;font-size:17px}#a-e{color:#b3122b;font-size:15px;min-height:19px}#adm form div{display:flex;gap:10px;justify-content:flex-end}#adm button{min-height:48px;padding:0 18px;border-radius:6px;font-weight:700}#a-b{background:#14161a;color:#fff}
 </style>
 </head>
 <body>
@@ -50,11 +53,13 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 <div id="l-r"><div id="l-m">
 <div id="l-o"><span id="l-c"></span><div><h2 id="l-n" tabindex="-1"></h2><button id="l-t" type="button">Não sou eu</button></div><button id="l-x" type="button">Ver a festa</button></div>
 <p id="l-a" role="status" hidden></p>
+<p id="a-m" hidden>Estás a gerir a lista. <button id="a-s" type="button">Sair</button></p>
 <div><h3>Quem leva o quê</h3><ul id="l-l"></ul></div>
 <div><h3>Música</h3><iframe id="l-s" title="Playlist da festa no Spotify" data-src="https://open.spotify.com/embed/playlist/35NBoysdtI2hMxzUn3z7yl" loading="lazy" allow="encrypted-media"></iframe><a id="l-p" href="https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl?si=572eff304b6448d8&amp;pt=38a5457b16ab966fdc5b8f4ad5a5d70a" target="_blank" rel="noopener">Juntar músicas no Spotify</a></div>
 </div></div>
 <form id="l-f"><input id="l-i" placeholder="Eu levo…" aria-label="O que levas?" maxlength="40" autocomplete="off" enterkeyhint="done"><button>Levar</button></form>
 </section>
+<dialog id="adm" aria-labelledby="a-t"><form id="a-f"><h2 id="a-t">Gerir a lista</h2><input type="text" autocomplete="username" value="admin" hidden><label for="a-p">Palavra-passe</label><input id="a-p" type="password" autocomplete="current-password" required><p id="a-e" role="alert"></p><div><button id="a-n" type="button">Cancelar</button><button id="a-b">Entrar</button></div></form></dialog>
 <script type="module" src="app.js"></script>
 </body>
 </html>
