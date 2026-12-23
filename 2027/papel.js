@@ -37,9 +37,10 @@ export function band(w, h, a, b, amp, seed, draw) { const p = plain(w, h, a, b, 
 
 /* ---------- pessoas: cabeça grande, corpo pequeno ---------- */
 /* sempre a mesma pose: braços um pouco afastados, pernas ligeiramente abertas; só a cabeça mexe */
+const ALTO = 2.1, INCL = .22; /* altura do queixo; quanto o corpo se inclina quando a cabeça balança */
 export function person(heads, body, i, cut = [], k = 1) {
-  const g = new T.Group(), z = cut[0]?.[2] || 1, b = card(body, 1.75 * z * k, .1, 2, true), h = new T.Group(), /* assenta na sola: por baixo dela há uma margem na imagem, maior nos corpos desenhados */ y = .03 - (body.width < 600 ? .0788 : .0145) * 1.75 * z * k; b.position.y = y; g.add(b); h.position.set(0, 2.21 * z - .12 + y, .14);
-  const ms = heads.map((im, k) => { const q = cut[k], w = q ? 2.25 * q[0] / 335 : 2.2 * Math.sqrt(500 / (im.height / im.width * 460)), m = card(im, w, .1, 2, true); if (q) m.position.y = .12 - q[1] * w * im.height / im.width; m.userData.h = w * im.height / im.width; m.visible = !k; h.add(m); return m; }); g.add(h);
+  const g = new T.Group(), z = cut[0]?.[2] || 1, b = card(body, 1.75 * z * k, .1, 2, true), h = new T.Group(), /* assenta na sola: por baixo dela há uma margem na imagem, maior nos corpos desenhados */ y = .03 - (body.width < 600 ? .0788 : .0145) * 1.75 * z * k; b.position.y = y; g.add(b); /* o queixo fica à mesma altura acima dos pés em toda a gente, já por cima da gola, para não se ver o pescoço */ h.position.set(0, (cut[0] ? ALTO : 2.21) * z - .12 + y, .14);
+  const ms = heads.map((im, k) => { const q = cut[k], w = q ? 2.25 * q[0] / 335 : 2.2 * Math.sqrt(500 / (im.height / im.width * 460)), m = card(im, w, .1, 2, true); if (q) m.position.set(-(q[3] || 0) / 100, .12 - q[1] * w * im.height / im.width, 0); m.userData.h = w * im.height / im.width; m.visible = !k; h.add(m); return m; }); g.add(h);
   return { g, h, b, ms, ph: i * 1.7, jump: 0 };
 }
-export function dance(p, k, party) { const t = k * (party ? .8 : .5) + p.ph, a = Math.sin(t) * (party ? .2 : .13); p.h.rotation.z = a + rnd(-.015, .015); p.h.rotation.y = a * 1.6; p.b.rotation.z = -a * .22; if (p.ms.length > 1) { const q = Math.floor(t / Math.PI) % p.ms.length; p.ms.forEach((m, i) => m.visible = i === q); }; return party ? Math.abs(Math.sin(t)) * .3 : 0; }
+export function dance(p, k, party) { const t = k * (party ? .8 : .5) + p.ph, a = Math.sin(t) * (party ? .2 : .13); p.h.rotation.z = a + rnd(-.015, .015); p.h.rotation.y = a * 1.6; p.b.rotation.z = -a * INCL; p.h.position.x = Math.sin(a * INCL) * p.h.position.y; /* a cabeça acompanha o corpo */ if (p.ms.length > 1) { const q = Math.floor(t / Math.PI) % p.ms.length; p.ms.forEach((m, i) => m.visible = i === q); }; return party ? Math.abs(Math.sin(t)) * .3 : 0; }

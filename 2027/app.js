@@ -96,7 +96,7 @@ const ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexO
 FACES.forEach(addPerson);
 function label(t, bg = '#fff') { const [c, x] = canvas(720, 130); x.font = '700 62px "Archivo Black",sans-serif'; const w = Math.min(700, x.measureText(t).width + 60); x.fillStyle = bg; x.beginPath(); [[-w / 2, 14], [w / 2 - 6, 6], [w / 2, 118], [-w / 2 + 8, 124]].forEach(p => x.lineTo(360 + p[0], p[1])); x.fill(); x.fillStyle = '#14161a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 360, 68, 640); const m = new T.Mesh(new T.PlaneGeometry(5.4, .975), new T.MeshBasicMaterial({ map: tex(c), alphaTest: .5, side: T.DoubleSide })); m.renderOrder = 3; return m; }
 
-function namePerson(p, n) { if (p.nm) p.g.remove(p.nm); const m = p.ms[0], im = m.userData.h || 2.2; p.nm = label(n, '#ffe39a'); p.nm.scale.setScalar(.62); p.nm.position.set(0, p.h.position.y + m.position.y + im + .22, .3); p.g.add(p.nm); }
+function namePerson(p, n) { if (p.nm) p.g.remove(p.nm); const m = p.ms[0], im = m.userData.h || 2.2; p.nm = label(n, '#ffe39a'); p.nm.scale.setScalar(.62); p.nm.position.set(m.position.x * .6, p.h.position.y + m.position.y + im + .22, .3); p.g.add(p.nm); }
 FACES.forEach((f, i) => { if (NAMES[f]) namePerson(ppl[i], NAMES[f]); });
 
 /* ---------- fogo de artifício de papel ---------- */
