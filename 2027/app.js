@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { $, foto, corpo, FACES, NAMES, ALT, HEAD, me, setMe, image, clock, wait, calm, ask, ransom } from '../comum.js';
+import { $, foto, corpo, FACES, NAMES, ALT, HEAD, me, setMe, image, clock, wait, calm, ask, ransom } from './comum.js';
 import { abre, fecha, aberta, registo, novoId } from './lista.js';
 import { folhas, rnd, pick, canvas, tex, mat, card, sheet, plain, band, person, dance } from './papel.js';
 
@@ -9,7 +9,7 @@ let gl; try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPrefe
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 let suja = true, dens = touch ? 1.75 : 2, lento = 0; const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
 $('#ti').append(ransom('2027', 8));
-const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${foto(f)}-r.webp`))), Promise.all(FACES.map(f => Promise.all([].concat(ALT[f] || []).map(k => image(`../gente/${k}-r.webp`))))), Promise.all([0, ...FACES].map(f => image(`../gente/${corpo(f)}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
+const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`gente/${foto(f)}-r.webp`))), Promise.all(FACES.map(f => Promise.all([].concat(ALT[f] || []).map(k => image(`gente/${k}-r.webp`))))), Promise.all([0, ...FACES].map(f => image(`gente/${corpo(f)}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
 
 /* ---------- animações ---------- */
 const tws = new Set(), ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -252,7 +252,7 @@ function contagem(c) {
 }
 clock(contagem, async () => { while (indo) await wait(.1); midnight(); });
 setNight(0);
-const pede = new URLSearchParams(location.search); if (pede.has('novo')) { setMe(null); history.replaceState(null, '', location.pathname); } if (me && !me.id && !me.vem) setMe(null); /* respostas de uma versão antiga */ if (me && !me.face) { addPerson(0); size(); } if (me) nomes();
+const pede = new URLSearchParams(location.search); if (pede.has('ok')) history.replaceState(null, '', location.pathname); if (pede.has('novo')) { setMe(null); history.replaceState(null, '', location.pathname); } if (me && !me.id && !me.vem) setMe(null); /* respostas de uma versão antiga */ if (me && !me.face) { addPerson(0); size(); } if (me) nomes();
 /* aquece tudo antes de começar: as imagens passam para a placa gráfica com a câmara já no jardim */
 showAll(); from = to = P.garden; ck = 1; busy = true; loop(); gl.compile(scene, cam); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap']) if (m[k]) gl.initTexture(m[k]); });
 /* já estão na placa gráfica: as cópias em memória podem ir embora. Se o telemóvel perder a placa em segundo plano, recarrega */

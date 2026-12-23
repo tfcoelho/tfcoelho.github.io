@@ -1,5 +1,5 @@
 /* A lista: o que cada um leva. É HTML normal por cima da cena, sem animações. */
-import { $, foto, FACES, NAMES, me, setMe } from '../comum.js';
+import { $, foto, FACES, NAMES, me, setMe } from './comum.js';
 const BASE = 'https://pda-2627-default-rtdb.europe-west1.firebasedatabase.app'; /* Firebase, sem barra no fim. O endereço é público: são as regras que limitam o que se escreve */
 const CHAVE = 'AIzaSyCDk3jmmvTNQXZ6DMeglrnKu9s2WZ0nO7s', ADMIN = 'admin@example.com'; /* chave pública do projeto; a palavra-passe só existe no Firebase, que é quem a verifica */
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
@@ -58,7 +58,7 @@ function acoes(p) {
 
 /* ---------- desenho ---------- */
 const caras = new Map(); /* as imagens são sempre as mesmas, para não piscarem quando a lista muda */
-const cara = (p, onde = '') => { if (!FACES.includes(p.face)) return el('span', 'cara ini', [...p.name][0].toUpperCase()); const k = p.face + onde; let i = caras.get(k); if (!i) { i = el('img', 'cara'); i.src = `../gente/${foto(p.face)}-m.webp`; caras.set(k, i); } i.alt = p.name || 'Convidado'; return i; };
+const cara = (p, onde = '') => { if (!FACES.includes(p.face)) return el('span', 'cara ini', [...p.name][0].toUpperCase()); const k = p.face + onde; let i = caras.get(k); if (!i) { i = el('img', 'cara'); i.src = `gente/${foto(p.face)}-m.webp`; caras.set(k, i); } i.alt = p.name || 'Convidado'; return i; };
 function desenha() {
   if (!aberta || !me) return;
   const todos = { ...Object.fromEntries(FACES.map(f => ['f' + f, { id: 'f' + f, face: f, name: NAMES[f] || '', items: [] }])), ...gente }; delete todos[me.id];
