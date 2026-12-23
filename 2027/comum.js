@@ -6,10 +6,10 @@ export const NAMES = { 4: 'Adri', 5: 'Ba', 7: 'Catarina', 9: 'Megui', 11: 'Boa',
 /* escala de cada corpo, para todos medirem o mesmo do ombro aos pés */
 export const CORPO = {4:.942,7:.96,9:1.01,21:.977,17:1.022,34:1.012,23:.984,38:1.04};
 export const HEAD = {4:[262,.225,1.3],7:[340,0.404,1.3],8:[337,0.404,1.3],9:[476,0.256,1.3],10:[459,0.245,1.3],11:[279,0.315,1.3],12:[292,0.4,1.3],13:[364,.49,1.3],14:[375,.49,1.3],15:[272,0.522,1.3],16:[272,0.522,1.3],17:[205,0.15,1.3],18:[213,0.15,1.3],19:[300,0.06,1.3],20:[298,0.06,1.3],21:[519,0.428,1.3],22:[356,0.456,1.3],28:[305,0.259,1.3],29:[297,0.241,1.3],30:[269,0.275,1.3],31:[381,0.416,1.3],32:[385,0.428,1.3],33:[498,0.397,1.3],34:[280,0.249,1.3],35:[262,0.271,1.3],36:[254,0.28,1.3],26:[352,0.23,1.3],27:[320,0.23,1.3],37:[292,0.347,1.3],38:[232,0.134,1.3],39:[255,0.19,1.3]};
-/* visuais: [cara, outra expressão, corpo]. Quem tem dois troca a cada visita; ?roupa=1 ou ?roupa=2 escolhe */
-const VISUAL = { 5: [[26, 27, 23]], 11: [[28, [29, 30], 11]], 15: [[31, [32, 33], 15]], 17: [[17, [38, 39], 38]], 19: [[34, [35, 36], 34]], 13: [[13, 14, 13], [21, 37, 21]] }, hoje = {};
-{ let n = 0; try { const q = new URLSearchParams(location.search).get('roupa'); n = q ? q - 1 : localStorage.getItem('pa2027-roupa') === '0' ? 1 : 0; localStorage.setItem('pa2027-roupa', n); } catch { /* sem armazenamento */ } for (const f in VISUAL) { const v = hoje[f] = VISUAL[f][n] || VISUAL[f][0]; HEAD[f] = HEAD[v[0]]; ALT[f] = v[1]; } }
-export const foto = f => hoje[f]?.[0] || f, corpo = f => hoje[f]?.[2] || f;
+/* visuais: [cara, outras expressões, corpo] */
+const VISUAL = { 5: [26, 27, 23], 11: [28, [29, 30], 11], 13: [21, 37, 21], 15: [31, [32, 33], 15], 17: [17, [38, 39], 38], 19: [34, [35, 36], 34] };
+for (const f in VISUAL) { const v = VISUAL[f]; HEAD[f] = HEAD[v[0]]; ALT[f] = v[1]; } try { localStorage.removeItem('pa2027-roupa'); } catch { /* sem armazenamento */ }
+export const foto = f => VISUAL[f]?.[0] || f, corpo = f => VISUAL[f]?.[2] || f;
 export const $ = s => document.querySelector(s);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const wait = s => new Promise(r => setTimeout(r, calm ? Math.min(s, .05) * 1000 : s * 1000));
