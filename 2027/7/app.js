@@ -6,7 +6,7 @@ import { folhas, rnd, pick, canvas, tex, mat, card, sheet, plain, band, person, 
 const touch = matchMedia('(pointer:coarse)').matches; let clk = 0; const now = () => clk, cv = $('#c'), V = (x, y, z) => new T.Vector3(x, y, z);
 let gl; try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPreference: 'high-performance' }); } catch (e) { $('#act').textContent = 'Este navegador não consegue mostrar esta versão em 3D.'; throw e; }
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
-let suja = true, dens = 2, lento = 0; const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
+let suja = true, dens = touch ? 1.75 : 2, lento = 0; const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
 $('#ti').append(ransom('2027', 8));
 const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${f}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${f}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
 
@@ -90,8 +90,8 @@ const doorHit = new T.Mesh(new T.PlaneGeometry(2.6, 3.4), new T.MeshBasicMateria
 const setDoor = k => { dl[0].rotation.y = -k * 1.9; dl[1].rotation.y = k * 1.9; };
 
 /* ---------- gente ---------- */
-const ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...(alts[fi0] ? [alts[fi0]] : [])] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [HEAD[f], HEAD[ALT[f]]]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); const w = wins[i]; if (w) { w.p = p; w.hd = new T.Group(); w.ms = imgs.map((im, k) => { const W = 1.95 * Math.sqrt(500 / (im.height / im.width * 460)), m = card(im, W, .1, 2, true); m.position.set(0, -1.2, 0); m.visible = !k; w.hd.add(m); return m; }); w.hd.position.set(0, 0, .3); w.hd.scale.setScalar(.001); w.g.add(w.hd); } return p; }
-const openWin = w => tw(.9, k => { w.k = k; w.lv[0].rotation.y = -k * 2.1; w.lv[1].rotation.y = k * 2.1; w.hd.scale.setScalar(Math.max(.001, k)); }, t => 1 - (1 - t) ** 3);
+const ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...(alts[fi0] ? [alts[fi0]] : [])] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [HEAD[f], HEAD[ALT[f]]]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); const w = wins[i]; if (w) { w.p = p; w.hd = new T.Group(); w.ms = imgs.map((im, k) => { const W = 1.95 * Math.sqrt(500 / (im.height / im.width * 460)), m = card(im, W, .1, 2, true); m.position.set(0, -1.2, 0); m.visible = !k; w.hd.add(m); return m; }); w.hd.position.set(0, 0, .3); w.hd.scale.setScalar(.001); w.hd.visible = false; w.g.add(w.hd); } return p; }
+const openWin = w => tw(.9, k => { w.k = k; w.hd.visible = true; w.lv[0].rotation.y = -k * 2.1; w.lv[1].rotation.y = k * 2.1; w.hd.scale.setScalar(Math.max(.001, k)); }, t => 1 - (1 - t) ** 3);
 FACES.forEach(addPerson);
 function label(t, bg = '#fff') { const [c, x] = canvas(720, 130); x.font = '700 62px "Archivo Black",sans-serif'; const w = Math.min(700, x.measureText(t).width + 60); x.fillStyle = bg; x.beginPath(); [[-w / 2, 14], [w / 2 - 6, 6], [w / 2, 118], [-w / 2 + 8, 124]].forEach(p => x.lineTo(360 + p[0], p[1])); x.fill(); x.fillStyle = '#14161a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 360, 68, 640); const m = new T.Mesh(new T.PlaneGeometry(5.4, .975), new T.MeshBasicMaterial({ map: tex(c), alphaTest: .5, side: T.DoubleSide })); m.renderOrder = 3; return m; }
 function nameWin(w, n) { if (w.nm) w.g.remove(w.nm); w.nm = label(n, '#ffe39a'); w.nm.scale.setScalar(.42); w.nm.position.set(0, -1.32, .75); w.g.add(w.nm); }
@@ -152,10 +152,10 @@ function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
 }
 /* só se desenha quando há alguma coisa diferente para ver: parada, a cena são 8 imagens por segundo */
 const uC = V(0, 0, 0), uL = V(0, 0, 0); let real = 0; const loop = () => {
-  const rt = performance.now() / 1000, bruto = rt - (real || rt), dt = Math.min(.045, bruto); real = rt; clk += dt; const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } const passo = t - lt > (calm ? .5 : .125), anima = tws.size > 0; if (passo) { lt = t; stop8(); }
+  const rt = performance.now() / 1000, bruto = rt - (real || rt), dt = Math.min(.045, bruto); real = rt; clk += dt * (pressa && !free ? 4 : 1); const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } const passo = t - lt > (calm ? .5 : .125), anima = tws.size > 0; if (passo) { lt = t; stop8(); }
   walk(dt); { const k = 1 - Math.exp(-dt * (tilt.on ? 9 : 3)); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k; } base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); { const z = clamp((base.z - 1) / 22); cam.position.x += ptr.sx * (tilt.on ? 6.5 : 2.4) * z; cam.position.y = Math.max(Math.min(2.5, base.y), cam.position.y - ptr.sy * (tilt.on ? 5 : 1) * z); } cam.lookAt(look);
-  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); const mexe = suja || passo || anima || ppl.some(p => Math.abs(p.v) > .002), olhar = uL.distanceToSquared(look) > 1e-7; if (mexe || olhar || uC.distanceToSquared(cam.position) > 1e-7) { gl.shadowMap.needsUpdate = mexe || olhar; suja = false; uC.copy(cam.position); uL.copy(look); gl.render(scene, cam); }
-  /* telemóvel que não acompanha: menos píxeis em vez de menos fluidez */ if (free || indo) { lento = clamp(lento + (bruto > .026 && bruto < .2 ? 1 : -1), 0, 60); if (lento > 45 && dens > 1.5) { dens -= .25; lento = 0; size(); } }
+  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11; const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 : 3), -28); const mexe = suja || passo || anima || ppl.some(p => Math.abs(p.v) > .002), olhar = uL.distanceToSquared(look) > 1e-7; if (mexe || olhar || uC.distanceToSquared(cam.position) > 1e-7) { gl.shadowMap.needsUpdate = passo || (!touch && (mexe || olhar)); suja = false; uC.copy(cam.position); uL.copy(look); gl.render(scene, cam); }
+  /* telemóvel que não acompanha: menos píxeis em vez de menos fluidez */ if (free || indo) { lento = clamp(lento + (bruto > .026 && bruto < .2 ? 1 : -1), 0, 60); if (lento > 24 && dens > 1.25) { dens -= .25; lento = 0; size(); } }
 };
 
 /* inclinar o telemóvel muda o ponto de vista. A posição de descanso acompanha devagar a mão de quem segura */
@@ -176,11 +176,11 @@ const mineP = () => me?.face ? ppl.find(p => p.f === me.face) : ppl[ppl.length -
 /* passeio: o scroll puxa a câmara e cada pessoa segue-a com a sua inércia */
 /* primeira visita: uma linha de tempo presa ao scroll, que anda para a frente e para trás.
    0–.28 cai a noite · .28–.62 caminho até casa · .62–.84 entram pela porta · .84–1 a sala */
-let T0 = 0, Tt = 0, auto = false, pronto = false, frente = true;
+let desce = false, T0 = 0, Tt = 0, auto = false, pronto = false, frente = true;
 function scrub(dt) {
-  if (Math.abs(fling) > .001 && !drag && !busy) { Tt = clamp(Tt + fling * .38 * dt); fling *= Math.exp(-3.2 * dt); }
+  if (Math.abs(fling) > .001 && !drag && !busy) { Tt = clamp(Tt + fling * .5 * dt); fling *= Math.exp(-3.2 * dt); }
   if (frente && !drag && !busy && !auto && Math.abs(fling) < .05 && Tt > .93) Tt = 1;
-  const antes = T0, max = (calm ? 99 : auto ? .17 : 1.5) * dt; T0 += clamp((Tt - T0) * (1 - Math.exp(-(calm ? 30 : 7) * dt)), -max, max); if (Math.abs(Tt - T0) < 2e-4) T0 = Tt; const anda = T0 !== antes; if (anda) suja = true;
+  const antes = T0, max = (calm ? 99 : auto ? .2 : 3.5) * dt; T0 += clamp((Tt - T0) * (1 - Math.exp(-(calm ? 30 : 14) * dt)), -max, max); if (Math.abs(Tt - T0) < 2e-4) T0 = Tt; const anda = T0 !== antes; if (anda) suja = true;
   if (!busy) { const n = clamp(T0 / .28); if (n !== night) setNight(n); }
   u = ut = clamp((T0 - .28) / .34); const e = clamp((T0 - .62) / .22), r = clamp((T0 - .84) / .16), n = ppl.length, la = r > 0;
   if (la !== sala) { sala = la; setNight(night); ppl.forEach(p => { p.off = 0; p.en = 0; p.g.visible = true; p.g.scale.setScalar(1); }); if (!la) $('#v').hidden = true; }
@@ -193,7 +193,7 @@ function walk(dt) {
   if (free && !me) scrub(dt); else if (free) { if (Math.abs(fling) > .001 && !drag) { ut = clamp(ut + fling * dt); fling *= Math.exp(-3.2 * dt); } u += (ut - u) * (1 - Math.exp(-(calm ? 30 : 4) * dt)); from = P.garden; to = P.house; ck = suave(u); if (dentro && u < .82) indoors(false); hint(); }
   if (sala) return ppl.forEach((p, i) => { const l = lugar[i], q = p.sel || 0; p.g.position.x = RX + l.x + (p.off || 0); p.g.position.z = l.z + (4.5 - l.z) * q; p.by = l.y * (1 - q); p.sp = (p.off && p.anda !== false) || (q > 0 && q < 1) ? 9 : 0; p.g.rotation.set(0, 0, p.off ? -.12 * Math.sign(p.off) : 0); });
   ppl.forEach((p, i) => { const s = spots[i], h = home[i]; p.x ??= s.x; p.y ??= s.y; p.off ??= 0; p.u ??= u; p.v ??= 0; const f = 1 - Math.exp(-6 * dt); p.x += (s.x - p.x) * f; p.y += (s.y - p.y) * f;
-    if (calm) { p.u = u; p.v = 0; } else { const K = 26 + (i * 7 % 5) * 7; p.v += ((u - p.u) * K - p.v * (5.2 + (i % 3) * .8)) * dt; p.u += p.v * dt; }
+    if (calm) { p.u = u; p.v = 0; } else { const q = me ? 1 : 9, K = (26 + (i * 7 % 5) * 7) * q; p.v += ((u - p.u) * K - p.v * (5.2 + (i % 3) * .8) * Math.sqrt(q) * 1.1) * dt; p.u += p.v * dt; }
     const k = suave(clamp(p.u)), sp = p.v * (HX / 1); p.g.position.x = p.x + (h.x - p.x) * k + (p.u < 0 ? p.u : p.u > 1 ? p.u - 1 : 0) * 30 + p.off; p.g.position.z = s.z + (h.z - s.z) * k; p.by = p.y * clamp(1 - k * 9) + h.y * clamp((k - .86) / .12);
     p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); if (p.en) { p.g.position.x += (HX - p.g.position.x) * p.en; p.g.position.z += (.7 - p.g.position.z) * p.en; p.by *= 1 - Math.min(1, p.en * 2); p.sp = p.anda === false ? 0 : 9; p.g.scale.setScalar(1 - p.en * .35); } else p.g.scale.setScalar(1); });
 }
@@ -201,15 +201,16 @@ let hs = '';
 function hint() { for (const w of wins) if (w.nm) w.nm.visible = w.k > .5; const t = busy ? '' : !me ? '' : dentro ? 'Toca aqui para saírem' : u < .1 ? (touch ? 'Arrasta para ir até à casa →' : 'Faz scroll para ir até à casa →') : u > .9 ? 'Toca aqui para entrarem' : ''; if (t !== hs) { hs = t; $('#hint').textContent = t; $('#hint').hidden = !t; } $('#its').style.visibility = u > .5 ? 'hidden' : ''; }
 /* entrar em casa: cada um aparece à sua janela */
 function indoors(on) { dentro = on; tw(.5, setDoor).then(() => wait(.8)).then(() => tw(.5, k => setDoor(1 - k))); ppl.forEach((p, i) => setTimeout(() => { if (dentro !== on) return; p.g.visible = !on; if (!on) p.jump = 1; const w = wins[i]; if (w?.p) { if (on) openWin(w); else closeWin(w); } }, on ? 250 + i * 80 : i * 30)); }
-const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
-let drag = null, moved = 0; const push = d => { if (!free || busy) return; if (!me) { auto = false; frente = d > 0; Tt = clamp(Tt + d * .38); return; } ut = clamp(ut + d); };
+const closeWin = w => tw(.4, k => { const q = 1 - k; w.k = q; w.hd.visible = q > 0; w.lv[0].rotation.y = -q * 2.1; w.lv[1].rotation.y = q * 2.1; w.hd.scale.setScalar(Math.max(.001, q)); });
+let drag = null, moved = 0; let pressa = false; /* quem arrasta durante a descida não espera: ela acelera e o gesto conta */
+const push = d => { if (!free && at !== 'garden' && at !== 'sky') return; if (!free && !me && desce) { pressa = true; frente = true; Tt = clamp(Tt + Math.max(0, d) * .62, 0, .5); return; } if (!free || busy) return; if (!me) { auto = false; frente = d > 0; Tt = clamp(Tt + d * .62); return; } ut = clamp(ut + d); };
 addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; push(clamp(d * (e.deltaMode ? 24 : 1), -160, 160) * .0007); }, { passive: true });
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; moved = 0; fling = 0; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => { if (!drag) return; const dx = drag.x - e.clientX, dy = drag.y - e.clientY, d = (Math.abs(dx) > Math.abs(dy) ? dx : dy) / Math.min(cv.clientWidth, 700) * .85, dt = Math.max(8, e.timeStamp - drag.t) / 1000; moved += Math.hypot(dx, dy); if (moved > 8) { push(d); fling = fling * .6 + clamp(d / dt, -2.4, 2.4) * .4; } drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
 for (const n of ['pointerup', 'pointercancel']) cv.addEventListener(n, e => { if (drag && e.timeStamp - drag.t > 90) fling = 0; drag = null; if (busy) fling = 0; });
 addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'ArrowRight') push(.16); if (e.key === 'ArrowLeft') push(-.16); });
 /* entram aos saltos, dos dois lados */
-function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.5 + (i % 5) * .22, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
+function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.2 + (i % 5) * .18, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
 const showAll = () => ppl.forEach(p => p.g.visible = true);
 async function bring(t) { me.items.push(t); setMe(me); chips(); const p = mineP(), m = label(t, pick(['#fff', '#ffe39a', '#ffc4d6'])), b = V(p.g.position.x, p.by + 2.6, p.g.position.z + .6), a = V(b.x * .5, 1, b.z + 6); scene.add(m); await tw(1.1, k => { const q = Math.floor(k * 10) / 10; m.position.lerpVectors(a, b, q); m.position.y += Math.sin(q * Math.PI) * 3; m.rotation.z = Math.sin(q * 9) * .2; m.scale.setScalar(.95 - q * .3); }); p.jump = 1; confetti(b.x, b.y + 1, b.z + .4, 50); await wait(.9); scene.remove(m); }
 function nomes() { const p = mineP(), i = ppl.indexOf(p); namePerson(p, me.name); if (wins[i]) nameWin(wins[i], me.name); wins.forEach((w, k) => { if (k !== i && w.auto && w.p) nameWin(w, w.auto); }); return p; }
@@ -217,7 +218,7 @@ function enter() { const p = nomes(); p.jump = 1; confetti(p.g.position.x, p.by 
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
 let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); };
 const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['tr', 'sa']) $('#' + k).hidden = !on.includes(k); };
-const inicio = () => { menu(); const b = botao(touch ? 'Arrasta para ir até à casa' : 'Faz scroll para ir até à casa', () => { if (free && !busy) { fling = 0; auto = true; Tt = 1; } }), s = document.createElement('span'); b.className = 'vai'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); }, porta = () => { if (me) indoors(!dentro); else { auto = true; Tt = 1; } };
+const inicio = () => { menu(); const b = botao(touch ? 'Arrasta para ir até à casa' : 'Faz scroll para ir até à casa', () => { if (desce) pressa = true; if (desce || (free && !busy)) { fling = 0; auto = true; Tt = 1; } }), s = document.createElement('span'); b.className = 'vai'; s.textContent = '→'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); }, porta = () => { if (me) indoors(!dentro); else { auto = true; Tt = 1; } };
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const recorte = q => { const w = q * 54, t = 58 - q * 62, e = 58 + q * 46; $('#v').style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; };
 const vao = (a, b, d) => { $('#v').hidden = false; return tw(d, k => recorte(Math.round((a + (b - a) * k) * 12) / 12)).then(() => { if (b) $('#v').hidden = true; }); };
@@ -272,5 +273,5 @@ if (!calm) { /* começa lá em cima, no céu, e desce até ao jardim enquanto ch
   ppl.forEach(p => p.off = 99); from = to = P.sky; at = 'sky';
 }
 gl.setAnimationLoop(loop); await new Promise(r => setTimeout(r, 60)); document.body.classList.add('ok');
-if (!calm) { await wait(1); const down = go('garden', 4.6); await wait(2.5); arrive(); await down; }
-at = 'garden'; busy = false; free = true; if (me) enter(); else inicio(); if (pede.has('meia-noite')) midnight();
+if (!me) inicio(); if (!calm) { desce = true; await wait(.25); const down = go('garden', 2.8); await tw(.7, () => {}); arrive(); await down; desce = false; }
+at = 'garden'; busy = false; free = true; if (me) enter(); if (pede.has('meia-noite')) midnight();

@@ -23,9 +23,11 @@ export const mat = (map, o = {}) => new T.MeshLambertMaterial({ map, alphaTest: 
 /* cartão com espessura: a imagem à frente e várias camadas brancas atrás */
 const feitas = new Map(); /* a mesma fotografia serve à pessoa e à janela dela */
 const faces = img => { if (feitas.has(img)) return feitas.get(img); const [c, x] = canvas(img.width, img.height); x.drawImage(img, 0, 0); const [d, y] = canvas(img.width / 4 | 0, img.height / 4 | 0); y.drawImage(img, 0, 0, d.width, d.height); y.globalCompositeOperation = 'source-in'; y.fillStyle = '#efe9df'; y.fillRect(0, 0, d.width, d.height); const r = [tex(c), mat(tex(d))]; feitas.set(img, r); return r; };
+const leve = matchMedia('(pointer:coarse)').matches;
 export function card(img, w, depth = .3, n = 5, lit = false) {
+  if (leve) n = Math.ceil(n / 2);
   const k = img.height / img.width, [front, bm] = faces(img);
-  const g = new T.Group(), geo = new T.PlaneGeometry(w, w * k).translate(0, w * k / 2, 0), f = new T.Mesh(geo, lit ? new T.MeshBasicMaterial({ map: front, alphaTest: .5, side: T.DoubleSide }) : mat(front, { emissive: '#ffd9a0', emissiveMap: front, emissiveIntensity: 0 })); f.castShadow = true; g.add(f); for (let i = 1; i <= n; i++) { const m = new T.Mesh(geo, bm); m.position.z = -depth * i / n; g.add(m); } g.userData.front = f; g.userData.h = w * k; return g;
+  const g = new T.Group(), geo = new T.PlaneGeometry(w, w * k).translate(0, w * k / 2, 0), f = new T.Mesh(geo, lit ? new T.MeshBasicMaterial({ map: front, alphaTest: .5, side: T.DoubleSide }) : mat(front, { emissive: '#ffd9a0', emissiveMap: front, emissiveIntensity: 0 })); f.castShadow = true; g.add(f); for (let i = 1; i <= n; i++) { const m = new T.Mesh(geo, bm); m.position.z = -depth * i / n; m.updateMatrix(); m.matrixAutoUpdate = false; g.add(m); } g.userData.front = f; g.userData.h = w * k; return g;
 }
 export function sheet(c, w, h, o) { const m = new T.Mesh(new T.PlaneGeometry(w, h), mat(tex(c), o)); m.castShadow = m.receiveShadow = true; return m; }
 /* folha lisa: uma cor, grão fino e, se fizer falta, um tom mais claro para um lado */
