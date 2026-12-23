@@ -1,6 +1,6 @@
 /* A lista: o que cada um leva. É HTML normal por cima da cena, sem animações. */
 import { $, foto, FACES, NAMES, me, setMe } from '../comum.js';
-const BASE = ''; /* endereço da base de dados do Firebase, sem barra no fim; vazio = só neste telemóvel */
+const BASE = 'https://pda-2627-default-rtdb.europe-west1.firebasedatabase.app'; /* Firebase, sem barra no fim. O endereço é público: são as regras que limitam o que se escreve */
 const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x) e.textContent = x; return e; };
 const bt = (c, x, fn) => { const b = el('button', c, x); b.type = 'button'; b.onclick = fn; return b; };
 let gente = {}, ligado = null, visto = '', fila = Promise.resolve(), envios = 0, aCaminho = 0, erro = '', volta = null;
@@ -35,7 +35,7 @@ const cara = (p, onde = '') => { if (!FACES.includes(p.face)) return el('span', 
 function desenha() {
   if (!aberta || !me) return;
   const todos = { ...Object.fromEntries(FACES.map(f => ['f' + f, { id: 'f' + f, face: f, name: NAMES[f] || '', items: [] }])), ...gente }; delete todos[me.id];
-  const outros = Object.values(todos), aviso = erro || (ligado === false ? 'A lista ainda não está ligada: por agora, só tu vês o que escreves aqui.' : ''), marca = JSON.stringify([outros, me, aviso]);
+  const outros = Object.values(todos), aviso = erro || (ligado === false ? 'Sem ligação à lista. O que escreveres fica guardado aqui e é enviado quando a ligação voltar.' : ''), marca = JSON.stringify([outros, me, aviso]);
   if (marca === visto) return; visto = marca;
   $('#l-n').textContent = 'Olá, ' + me.name; $('#l-c').replaceChildren(cara(me, 'topo')); $('#l-a').textContent = aviso; $('#l-a').hidden = !aviso;
   const linha = (p, eu) => {
