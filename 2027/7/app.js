@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { $, FACES, NAMES, ALT, HEAD, me, setMe, image, clock, wait, calm, ask, ransom } from '../comum.js';
+import { $, foto, corpo, FACES, NAMES, ALT, HEAD, me, setMe, image, clock, wait, calm, ask, ransom } from '../comum.js';
 import { abre, fecha, aberta, registo, novoId } from './lista.js';
 import { folhas, rnd, pick, canvas, tex, mat, card, sheet, plain, band, person, dance } from './papel.js';
 
@@ -9,7 +9,7 @@ let gl; try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPrefe
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 let suja = true, dens = touch ? 1.75 : 2, lento = 0; const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
 $('#ti').append(ransom('2027', 8));
-const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${f}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${f}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
+const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${foto(f)}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${corpo(f)}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
 
 /* ---------- animações ---------- */
 const tws = new Set(), ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
