@@ -37,8 +37,8 @@ export function band(w, h, a, b, amp, seed, draw) { const p = plain(w, h, a, b, 
 
 /* ---------- pessoas: cabeça grande, corpo pequeno ---------- */
 /* sempre a mesma pose: braços um pouco afastados, pernas ligeiramente abertas; só a cabeça mexe */
-export function person(heads, body, i, cut = []) {
-  const g = new T.Group(), z = cut[0]?.[2] || 1, b = card(body, 1.75 * z, .1, 2, true), h = new T.Group(); b.position.y = -.17 * z; g.add(b); h.position.set(0, 2.04 * z - .12, .14);
+export function person(heads, body, i, cut = [], k = 1) {
+  const g = new T.Group(), z = cut[0]?.[2] || 1, b = card(body, 1.75 * z * k, .1, 2, true), h = new T.Group(); b.position.y = -.17 * z; g.add(b); h.position.set(0, 2.04 * z - .12, .14);
   const ms = heads.map((im, k) => { const q = cut[k], w = q ? 2.25 * q[0] / 335 : 2.2 * Math.sqrt(500 / (im.height / im.width * 460)), m = card(im, w, .1, 2, true); if (q) m.position.y = .12 - q[1] * w * im.height / im.width; m.userData.h = w * im.height / im.width; m.visible = !k; h.add(m); return m; }); g.add(h);
   return { g, h, b, ms, ph: i * 1.7, jump: 0 };
 }
