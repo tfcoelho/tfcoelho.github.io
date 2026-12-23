@@ -10,6 +10,8 @@ export const HEAD = {4:[262,.225,1.3],7:[340,0.404,1.3],8:[337,0.404,1.3],9:[476
 const VISUAL = { 5: [26, 27, 23], 11: [28, [29, 30], 11], 13: [21, 37, 21], 15: [31, [32, 33], 15], 17: [17, [38, 39], 38], 19: [34, [35, 36], 34] };
 for (const f in VISUAL) { const v = VISUAL[f]; HEAD[f] = HEAD[v[0]]; ALT[f] = v[1]; } try { localStorage.removeItem('pa2027-roupa'); } catch { /* sem armazenamento */ }
 export const foto = f => VISUAL[f]?.[0] || f, corpo = f => VISUAL[f]?.[2] || f;
+/* onde está mesmo o queixo na imagem; na festa a cabeça do Tio desce de propósito, na lista não */
+export const queixo = f => 1 - (f === 17 ? .036 : HEAD[f][1]);
 export const $ = s => document.querySelector(s);
 export const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
 export const wait = s => new Promise(r => setTimeout(r, calm ? Math.min(s, .05) * 1000 : s * 1000));
