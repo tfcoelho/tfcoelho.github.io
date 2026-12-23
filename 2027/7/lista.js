@@ -58,7 +58,7 @@ function acoes(p) {
 
 /* ---------- desenho ---------- */
 const caras = new Map(); /* as imagens são sempre as mesmas, para não piscarem quando a lista muda */
-const cara = (p, onde = '') => { if (!FACES.includes(p.face)) return el('span', 'cara ini', [...p.name][0].toUpperCase()); const k = p.face + onde; let i = caras.get(k); if (!i) { i = el('img', 'cara'); i.src = `../gente/${foto(p.face)}-r.webp`; caras.set(k, i); } i.alt = p.name || 'Convidado'; return i; };
+const cara = (p, onde = '') => { if (!FACES.includes(p.face)) return el('span', 'cara ini', [...p.name][0].toUpperCase()); const k = p.face + onde; let i = caras.get(k); if (!i) { i = el('img', 'cara'); i.src = `../gente/${foto(p.face)}-m.webp`; caras.set(k, i); } i.alt = p.name || 'Convidado'; return i; };
 function desenha() {
   if (!aberta || !me) return;
   const todos = { ...Object.fromEntries(FACES.map(f => ['f' + f, { id: 'f' + f, face: f, name: NAMES[f] || '', items: [] }])), ...gente }; delete todos[me.id];
