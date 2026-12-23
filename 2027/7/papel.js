@@ -42,4 +42,4 @@ export function person(heads, body, i, cut = []) {
   const ms = heads.map((im, k) => { const q = cut[k], w = q ? 2.25 * q[0] / 335 : 2.2 * Math.sqrt(500 / (im.height / im.width * 460)), m = card(im, w, .1, 2, true); if (q) m.position.y = .12 - q[1] * w * im.height / im.width; m.userData.h = w * im.height / im.width; m.visible = !k; h.add(m); return m; }); g.add(h);
   return { g, h, b, ms, ph: i * 1.7, jump: 0 };
 }
-export function dance(p, k, party) { const t = k * (party ? .8 : .5) + p.ph, a = Math.sin(t) * (party ? .2 : .13); p.h.rotation.z = a + rnd(-.015, .015); p.h.rotation.y = a * 1.6; p.b.rotation.z = -a * .22; if (p.ms.length > 1) p.ms.forEach((m, i) => m.visible = i === (a > 0 ? 0 : 1)); return party ? Math.abs(Math.sin(t)) * .3 : 0; }
+export function dance(p, k, party) { const t = k * (party ? .8 : .5) + p.ph, a = Math.sin(t) * (party ? .2 : .13); p.h.rotation.z = a + rnd(-.015, .015); p.h.rotation.y = a * 1.6; p.b.rotation.z = -a * .22; if (p.ms.length > 1) { const q = Math.floor(t / Math.PI) % p.ms.length; p.ms.forEach((m, i) => m.visible = i === q); }; return party ? Math.abs(Math.sin(t)) * .3 : 0; }

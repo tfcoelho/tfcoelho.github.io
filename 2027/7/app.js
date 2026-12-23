@@ -9,7 +9,7 @@ let gl; try { gl = new T.WebGLRenderer({ canvas: cv, antialias: true, powerPrefe
 gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
 let suja = true, dens = touch ? 1.75 : 2, lento = 0; const scene = new T.Scene(); scene.background = new T.Color('#92c7ea'); const cam = new T.PerspectiveCamera(35, 1, .5, 220);
 $('#ti').append(ransom('2027', 8));
-const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${foto(f)}-r.webp`))), Promise.all(FACES.map(f => ALT[f] ? image(`../gente/${ALT[f]}-r.webp`) : null)), Promise.all([0, ...FACES].map(f => image(`../gente/${corpo(f)}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
+const [heads, alts, bodies, torre, ponte, padrao, tramI, nataI, cristo] = await Promise.all([Promise.all(FACES.map(f => image(`../gente/${foto(f)}-r.webp`))), Promise.all(FACES.map(f => Promise.all([].concat(ALT[f] || []).map(k => image(`../gente/${k}-r.webp`))))), Promise.all([0, ...FACES].map(f => image(`../gente/${corpo(f)}-b.webp`))), ...['torre.webp', 'ponte.webp', 'padrao.webp', 'tram.webp', 'nata.webp', 'cristo.webp'].map(f => image('../lisboa/' + f)), Promise.race([Promise.all(['Anton', '"Abril Fatface"', '"Archivo Black"'].map(f => document.fonts.load('40px ' + f))), wait(2)])]);
 
 /* ---------- animações ---------- */
 const tws = new Set(), ease = t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
@@ -91,7 +91,7 @@ const doorHit = new T.Mesh(new T.PlaneGeometry(2.6, 3.4), new T.MeshBasicMateria
 const setDoor = k => { dl[0].rotation.y = -k * 1.9; dl[1].rotation.y = k * 1.9; };
 
 /* ---------- gente ---------- */
-const ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...(alts[fi0] ? [alts[fi0]] : [])] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [HEAD[f], HEAD[ALT[f]]]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); return p; }
+const ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...alts[fi0]] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [f, ...[].concat(ALT[f] || [])].map(k => HEAD[k])); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); return p; }
 
 FACES.forEach(addPerson);
 function label(t, bg = '#fff') { const [c, x] = canvas(720, 130); x.font = '700 62px "Archivo Black",sans-serif'; const w = Math.min(700, x.measureText(t).width + 60); x.fillStyle = bg; x.beginPath(); [[-w / 2, 14], [w / 2 - 6, 6], [w / 2, 118], [-w / 2 + 8, 124]].forEach(p => x.lineTo(360 + p[0], p[1])); x.fill(); x.fillStyle = '#14161a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 360, 68, 640); const m = new T.Mesh(new T.PlaneGeometry(5.4, .975), new T.MeshBasicMaterial({ map: tex(c), alphaTest: .5, side: T.DoubleSide })); m.renderOrder = 3; return m; }
