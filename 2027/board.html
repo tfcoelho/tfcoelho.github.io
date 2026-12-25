@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=6">
+<link rel="stylesheet" href="board.css?v=7">
 </head>
 <body>
 <header id="top">
@@ -42,8 +42,8 @@
   <a id="credits" href="creditos.html">Créditos das fotografias</a>
 </footer>
 <dialog id="people-dialog" aria-labelledby="people-title"><h2 id="people-title">Quem és tu?</h2><div id="people-choices"></div><p id="person-error" role="alert" hidden></p><button id="other-person" type="button">Não estou aqui</button></dialog>
-<dialog id="name-dialog" aria-labelledby="name-title"><h2 id="name-title">Como te chamas?</h2><form id="name-form"><label for="name-input">Nome</label><input id="name-input" maxlength="40" autocomplete="name" required><p id="name-error" role="alert" hidden></p><button id="name-submit" type="submit">Entrar</button></form></dialog>
+<dialog id="name-dialog" aria-labelledby="name-title"><button id="name-close" type="button" aria-label="Fechar diálogo" hidden>×</button><h2 id="name-title">Como te chamas?</h2><form id="name-form"><label for="name-input">Nome</label><input id="name-input" maxlength="40" autocomplete="name" required><p id="name-error" role="alert" hidden></p><button id="name-submit" type="submit">Entrar</button></form></dialog>
 <dialog id="item-dialog" aria-labelledby="item-title"><h2 id="item-title">O que levas?</h2><form id="item-form"><label for="item-name">Nome da coisa</label><input id="item-name" maxlength="40" autocomplete="off" required><label id="category-label" for="category-trigger">Categoria</label><select id="item-category"><option>Comida</option><option>Coisas</option></select><div id="food-subcategory"><label id="food-type-label" for="food-type-trigger">Tipo de comida</label><select id="item-food-type" required><option value="sobremesa">Sobremesa</option><option value="petisco">Petisco</option><option value="entrada">Entrada</option><option value="prato">Prato</option><option value="outra comida">Outra comida</option></select></div><label id="suggestion-option" hidden><input id="suggestion-input" type="checkbox"> Sugestão para alguém levar</label><div id="dialog-actions"><button id="save-item" type="submit">Juntar</button><button id="cancel-item" type="button">Cancelar</button></div></form></dialog>
-<script type="module" src="board.js?v=6"></script>
+<script type="module" src="board.js?v=7"></script>
 </body>
 </html>

@@ -212,6 +212,7 @@ function showNameDialog({ rename = false } = {}) {
   const input = $('#name-input');
   $('#name-title').textContent = rename ? 'Mudar nome' : 'Como te chamas?';
   $('#name-submit').textContent = rename ? 'Guardar' : 'Entrar';
+  $('#name-close').hidden = !rename;
   $('#name-error').hidden = true;
   input.value = rename ? state.me?.name || '' : '';
   dialog.dataset.rename = String(rename);
@@ -305,6 +306,7 @@ $('#name-form').addEventListener('submit', async event => {
 });
 
 $('#rename-button').addEventListener('click', () => showNameDialog({ rename: true }));
+$('#name-close').addEventListener('click', () => $('#name-dialog').close());
 function setupDropdown(select, triggerId, labelId, menuId) {
   const wrapper = document.createElement('div');
   wrapper.className = 'paper-dropdown';
