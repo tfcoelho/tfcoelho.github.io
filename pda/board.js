@@ -371,6 +371,13 @@ $('#hello-face').addEventListener('click', event => {
   taps = [];
   setManage(!state.manage);
 });
+/* com o "Quem és tu?" aberto por cima, o 2027 e a Página inicial continuam a funcionar */
+$('#people-dialog').addEventListener('click', event => {
+  const inside = box => event.clientX >= box.left && event.clientX <= box.right && event.clientY >= box.top && event.clientY <= box.bottom;
+  if (event.target !== event.currentTarget || inside(event.currentTarget.getBoundingClientRect())) return;
+  const link = [$('#ti'), $('#back-link')].find(item => inside(item.getBoundingClientRect()));
+  if (link) location.href = link.href;
+});
 $('#gerir-sair').addEventListener('click', () => setManage(false));
 
 const flags = $('#bandeiras');

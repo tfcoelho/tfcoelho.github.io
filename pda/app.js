@@ -199,6 +199,8 @@ addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if 
 function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.2 + (i % 5) * .18, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
 const showAll = () => ppl.forEach(p => p.g.visible = true);
 const corre = (t, v = .2) => { fling = 0; auto = true; vel = v; frente = t > T0; Tt = t; };
+/* o 2027 rebobina tudo até ao princípio, também quando já se pergunta quem és */
+$('#ti').addEventListener('click', () => { if (free && !busy) corre(0, .7); });
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
 let indo = false, vez = 0, noFundo = false; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); noFundo = false; }, vazio = () => { A.replaceChildren(); noFundo = false; };
 const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; };
