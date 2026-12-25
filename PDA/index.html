@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<script>/* quem já disse quem é vai direto à lista; "Página inicial" traz #inicio e mostra sempre o percurso */
+try { if (location.hash !== '#inicio' && JSON.parse(localStorage.getItem('pa2027-eu')).face) location.replace('board.html' + location.search); } catch (e) { /* primeira visita */ }</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noimageindex">
+<meta name="theme-color" id="tc" content="#ffffff">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" type="image/png" sizes="48x48" href="icone.png?v=2"><link rel="apple-touch-icon" href="icone-180.png?v=2">
+<title>Passagem de ano 2026-27</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="./comum.js">
+<link rel="prefetch" href="board.html"><link rel="prefetch" href="board.css?v=25">
+<style>
+*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
+:root{--h:calc(58px + env(safe-area-inset-top));--f:calc(84px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:absolute;inset:var(--h) 0 var(--f);background:#92c7ea}
+#c{position:absolute;left:0;top:var(--h);width:100%;height:calc(100% - var(--h) - var(--f));touch-action:none;opacity:0;transition:opacity .35s}.ok #c{opacity:1}
+button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #14161a;outline-offset:3px}
+#top{position:fixed;z-index:6;left:0;right:0;top:0;height:var(--h);padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;gap:12px;background:#fff;box-shadow:0 2px 14px #14161a38}
+#ti{font-size:25px;line-height:1;margin-right:auto;white-space:nowrap}#t{display:flex;gap:9px;line-height:1}#t span{display:grid;justify-items:center;gap:3px}#t b{display:flex;gap:1px}#t i{display:grid;place-items:center;width:18px;height:25px;font-style:normal;font-weight:700;font-size:19px;line-height:1}#t small{font-size:11px;font-weight:700}#t.fim{font-size:18px}@media(max-width:379px){#top{padding-left:10px;gap:6px}#ti{font-size:20px}#t{gap:5px}#t i{width:16px;font-size:17px}}@media(min-width:700px){#t{gap:14px}#t i{width:21px;height:28px;font-size:22px}}
+#q{position:absolute;z-index:2;left:50%;top:calc(var(--h) + 18px);translate:-50% 0;white-space:nowrap;background:#fff;padding:5px 14px;font:400 clamp(23px,6.4vw,34px)/1.15 "Archivo Black",sans-serif;rotate:-1.5deg}#q[hidden]{display:none!important}#v{position:absolute;inset:var(--h) 0 var(--f);background:#ffd886;pointer-events:none}#v[hidden]{display:none}
+#n{position:absolute;inset:var(--h) 0 var(--f);display:grid;place-items:center;font-size:min(52vw,44svh);pointer-events:none}#n.w{font-size:clamp(46px,11vw,84px);text-align:center;place-items:start center;padding-top:9svh}
+#foot{position:fixed;box-shadow:0 160px 0 160px #ff5fa2;clip-path:inset(-16px 0 -160px);left:0;right:0;bottom:0;height:var(--f);padding:14px 16px 0;display:grid;justify-items:center;align-content:start;background:#ff5fa2}
+#foot::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:#ff5fa2;clip-path:polygon(0 60%,4% 30%,9% 55%,15% 20%,22% 50%,28% 25%,35% 60%,41% 30%,48% 45%,55% 15%,61% 50%,68% 28%,74% 58%,81% 22%,88% 48%,94% 18%,100% 50%,100% 100%,0 100%)}
+#act{width:min(580px,100%)}#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p>span{font-size:22px;line-height:1.1}
+
+#act .vai{background:none;color:#14161a;font-size:22px;padding:0 24px;display:flex;align-items:center;gap:10px}#act .vai span{width:11px;height:11px;margin-top:-3px;border:solid;border-width:0 3px 3px 0;rotate:45deg;animation:v .7s ease-in-out infinite alternate}@keyframes v{from{translate:0 -2px}to{translate:0 2px}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none!important}}
+#ti{cursor:default;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+
+</style>
+</head>
+<body>
+<header id="top"><h1 id="ti" aria-label="2027"></h1><div id="t" role="timer"></div></header>
+<canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
+<div id="n" aria-live="assertive"></div>
+<div id="foot"><div id="act"></div></div>
+<script type="module" src="app.js?v=9"></script>
+</body>
+</html>
