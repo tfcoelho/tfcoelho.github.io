@@ -35,9 +35,11 @@ html,body{height:auto;min-height:100%}body{position:relative;inset:auto;overflow
 #v,#n,#q{position:absolute}
 #foot{position:absolute;left:0;right:0;bottom:0}
 #scroll-cue{position:absolute;z-index:5;left:50%;top:25px;translate:-50% 0;width:48px;height:34px;text-decoration:none}
-#scroll-cue::before,#scroll-cue::after{content:"";position:absolute;top:4px;width:4px;height:21px;border-radius:2px;background:#14161a}
+#scroll-cue::before,#scroll-cue::after{content:"";position:absolute;top:4px;width:4px;height:21px;border-radius:2px;background:#14161a;transition:rotate .16s ease}
 #scroll-cue::before{left:14px;rotate:-45deg}
 #scroll-cue::after{right:14px;rotate:45deg}
+#scroll-cue.subir::before{rotate:45deg}
+#scroll-cue.subir::after{rotate:-45deg}
 #scroll-cue:focus-visible{outline:2px solid #fffaf0;outline-offset:2px}
 #music{position:relative;isolation:isolate;min-height:290px;padding:76px 18px 34px;background:#c9e0f0;display:grid;place-items:start center}
 #music::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:22px;background:#c9e0f0;clip-path:polygon(0 55%,5% 25%,12% 60%,18% 20%,25% 50%,32% 15%,39% 55%,46% 28%,53% 60%,61% 18%,68% 52%,75% 22%,83% 58%,90% 20%,96% 50%,100% 30%,100% 100%,0 100%)}

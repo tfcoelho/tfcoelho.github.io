@@ -166,8 +166,13 @@ const A = $('#act'); let run = 0, busy = false;
 /* O scroll muda a luz e o enquadramento; os convidados ficam no jardim. */
 let T0 = 0, Tt = 0, auto = false, vel = .2;
 function scrollScene() {
-  if (busy) return;
   const scroll = $('#scene-scroll');
+  const cueUp = window.scrollY >= scroll.offsetTop + scroll.offsetHeight - innerHeight - 1;
+  const cue = $('#scroll-cue');
+  cue.href = cueUp ? '#top' : '#music';
+  cue.setAttribute('aria-label', cueUp ? 'Subir para o início' : 'Descer para a playlist');
+  cue.classList.toggle('subir', cueUp);
+  if (busy) return;
   Tt = clamp((window.scrollY - scroll.offsetTop) / Math.max(1, scroll.offsetHeight - innerHeight));
   auto = false;
   suja = true;
