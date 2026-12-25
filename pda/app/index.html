@@ -9,11 +9,12 @@
 /* que telemóvel é: num computador, ou já dentro da app, segue para o site. ?ver=iphone27|iphone26|iphone18|chrome|ipad|dentro|android mostra cada versão */
 (function () {
   var u = navigator.userAgent, ver = new URLSearchParams(location.search).get('ver'), v = +(/Version\/(\d+)/.exec(u) || [])[1];
-  var ipad = /iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+  var toque = /Macintosh/.test(u) && navigator.maxTouchPoints > 1, pequeno = Math.min(screen.width, screen.height) < 600; /* com "site para computador", o iPhone e o iPad dizem que são um Mac */
+  var ipad = /iPad/.test(u) || (toque && !pequeno), iphone = /iPhone|iPod/.test(u) || (toque && pequeno);
   if (!ver) {
     if (navigator.standalone || matchMedia('(display-mode:standalone)').matches) ver = '';
     else if (/Android/.test(u)) ver = 'android';
-    else if (/iPhone|iPod/.test(u) || ipad) ver = /CriOS|FxiOS|EdgiOS/.test(u) ? 'chrome' : !/Safari\//.test(u) && !ipad ? 'dentro' : ipad ? 'ipad' : v >= 27 ? 'iphone27' : v >= 26 ? 'iphone26' : 'iphone18';
+    else if (iphone || ipad) ver = /CriOS|FxiOS|EdgiOS/.test(u) ? 'chrome' : !/Safari\//.test(u) && !ipad ? 'dentro' : ipad ? 'ipad' : v >= 27 ? 'iphone27' : v >= 26 ? 'iphone26' : 'iphone18';
   }
   if (ver) document.documentElement.dataset.ver = ver; else location.replace('../');
 })();
@@ -41,7 +42,6 @@ a{min-height:44px;display:flex;align-items:center;color:inherit}
 :focus-visible{outline:3px solid #14161a;outline-offset:3px}
 /* a seta fica junto à barra do browser, do lado do botão */
 #seta{position:fixed;width:34px;height:34px;fill:none;stroke:#ff5fa2;stroke-width:4;stroke-linecap:round;stroke-linejoin:round;animation:salta 1.1s ease-in-out infinite alternate}
-#seta[data-lado=esq]{left:26px;bottom:calc(14px + env(safe-area-inset-bottom))}
 #seta[data-lado=meio]{left:calc(50% - 17px);bottom:calc(14px + env(safe-area-inset-bottom))}
 #seta[data-lado=dir]{right:26px;bottom:calc(14px + env(safe-area-inset-bottom))}
 #seta[data-lado=cima]{right:26px;top:14px;rotate:180deg}
@@ -63,15 +63,14 @@ a{min-height:44px;display:flex;align-items:center;color:inherit}
     partilhar: '<path d="M12 15V3M8 6.500 12 2.500l4 4M7 10H5v11h14V10h-2"/>',
     pontos: '<path stroke-width="4" d="M4 12h.01M12 12h.01M20 12h.01"/>',
     vertical: '<path stroke-width="4" d="M12 4v.01M12 12v.01M12 20v.01"/>',
-    pagina: '<rect x="3" y="4" width="18" height="10" rx="2"/><path d="M3 18h18M3 22h11"/>',
     mais: '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="M12 8v8M8 12h8"/>',
     certo: '<path d="M4 13l5 5L20 6"/>',
     bussola: '<circle cx="12" cy="12" r="10"/><path d="M16 8l-2.500 5.500L8 16l2.500-5.500z"/>'
   };
   var partilhar = ['Partilhar', '', 'partilhar'], ecra = ['Adicionar ao ecrã principal', 'Desce na lista até o veres.', 'mais'], fim = ['Adicionar', '', 'certo'];
   var P = {
-    iphone27: ['esq', [['Toca no menu ao lado do endereço', 'Fica à esquerda.', 'pagina'], partilhar, ecra, fim]],
-    iphone26: ['dir', [['Toca nos três pontos', 'Ao lado do endereço.', 'pontos'], partilhar, ecra, fim]],
+    iphone27: ['meio', [['Toca nos três pontos', 'Em baixo, ao lado do endereço. Se não os vires, toca no menu à esquerda do endereço.', 'pontos'], partilhar, ecra, fim]],
+    iphone26: ['dir', [['Toca nos três pontos', 'Em baixo, à direita do endereço.', 'pontos'], partilhar, ecra, fim]],
     iphone18: ['meio', [['Toca em Partilhar', 'Na barra de baixo.', 'partilhar'], ecra, fim]],
     chrome: ['cima', [['Toca em Partilhar', 'Ao lado do endereço.', 'partilhar'], ecra, fim]],
     ipad: ['cima', [['Toca em Partilhar', 'Ao lado do endereço.', 'partilhar'], ecra, fim]],
