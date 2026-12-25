@@ -12,7 +12,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="./comum.js">
-<link rel="prefetch" href="board.html"><link rel="prefetch" href="board.css?v=8">
+<link rel="prefetch" href="board.html"><link rel="prefetch" href="board.css?v=9">
 <style>
 *{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
 :root{--h:calc(58px + env(safe-area-inset-top));--f:calc(84px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
@@ -25,9 +25,8 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #n{position:absolute;inset:var(--h) 0 var(--f);display:grid;place-items:center;font-size:min(52vw,44svh);pointer-events:none}#n.w{font-size:clamp(46px,11vw,84px);text-align:center;place-items:start center;padding-top:9svh}
 #foot{position:fixed;box-shadow:0 160px 0 160px #ff5fa2;clip-path:inset(-16px 0 -160px);left:0;right:0;bottom:0;height:var(--f);padding:14px 16px 0;display:grid;justify-items:center;align-content:start;background:#ff5fa2}
 #foot::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:#ff5fa2;clip-path:polygon(0 60%,4% 30%,9% 55%,15% 20%,22% 50%,28% 25%,35% 60%,41% 30%,48% 45%,55% 15%,61% 50%,68% 28%,74% 58%,81% 22%,88% 48%,94% 18%,100% 50%,100% 100%,0 100%)}
-#act{width:min(580px,100%)}#act form,#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act input{flex:1;height:54px;background:#fff;padding:0 15px;font-size:20px}#act input::placeholder{color:#666}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p span{flex:1;font-size:20px;line-height:1.1}
+#act{width:min(580px,100%)}#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p>span{font-size:22px;line-height:1.1}
 
-#ctx{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(var(--f) + 22px);display:flex;gap:10px;pointer-events:none}#ctx button{pointer-events:auto;background:#fff;min-height:44px;padding:0 16px;box-shadow:0 2px 8px #0003}#ctx>[hidden]{display:none}
 #act .vai{background:none;color:#14161a;font-size:22px;padding:0 24px}#act .vai span{display:inline-block;margin-left:10px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:0 7px}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none!important}}
 #ti{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 
@@ -36,8 +35,8 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 <body>
 <header id="top"><h1 id="ti" aria-label="2027"></h1><div id="t" role="timer"></div></header>
 <canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
-<div id="n" aria-live="assertive"></div><div id="ctx"><button id="tr" hidden>Voltar</button></div>
+<div id="n" aria-live="assertive"></div>
 <div id="foot"><div id="act"></div></div>
-<script type="module" src="app.js?v=6"></script>
+<script type="module" src="app.js?v=7"></script>
 </body>
 </html>

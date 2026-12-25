@@ -1,5 +1,5 @@
 import * as T from 'three';
-import { $, foto, corpo, FACES, NAMES, ALT, HEAD, CORPO, image, clock, wait, calm, ask, ransom } from './comum.js';
+import { $, foto, corpo, FACES, NAMES, ALT, HEAD, CORPO, image, clock, wait, calm, ransom } from './comum.js';
 import { folhas, rnd, pick, canvas, tex, mat, card, sheet, plain, band, person, dance } from './papel.js';
 
 /* relógio próprio: se o telemóvel engasga, a animação espera em vez de saltar */
@@ -176,7 +176,7 @@ function scrub(dt) {
   if (la !== sala) { sala = la; setNight(night); ppl.forEach(p => { p.off = 0; p.en = 0; p.g.visible = true; p.g.scale.setScalar(1); }); if (!la) $('#v').hidden = true; }
   if (sala) { from = P.sala0; to = P.sala; ck = suave(r); const q = clamp(r / .6); $('#v').hidden = q >= 1; if (q < 1) recorte(q); ppl.forEach((p, i) => { const k = clamp((r - .12 - (i % 4) * .07) / .5); p.off = (lugar[i].x < 0 ? -1 : 1) * 16 * (1 - k) ** 2; p.anda = anda; }); }
   else { setDoor(suave(clamp(e * 3.5))); if (e > 0) { from = P.house; to = P.porta; ck = suave(clamp((e - .3) / .7)); } else { from = P.garden; to = P.house; ck = suave(u); } ppl.forEach(p => { p.en = clamp((e - .1 - .5 * p.vez / n) / .28); p.g.visible = p.en < 1; p.anda = anda; }); }
-  if (!busy && !pronto && T0 > .985) { pronto = true; quem(); } else if (pronto && T0 < .97) { pronto = false; picking = null; titulo(''); menu(); }
+  if (!busy && !pronto && T0 > .985) { pronto = true; quem(); } else if (pronto && T0 < .97) { pronto = false; picking = null; titulo(''); }
   if (!busy && !pronto) fundo();
 }
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k * k * (3 - 2 * k);
@@ -201,33 +201,30 @@ const showAll = () => ppl.forEach(p => p.g.visible = true);
 const corre = (t, v = .2) => { fling = 0; auto = true; vel = v; frente = t > T0; Tt = t; };
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
 let indo = false, vez = 0, noFundo = false; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); noFundo = false; }, vazio = () => { A.replaceChildren(); noFundo = false; };
-const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['tr']) $('#' + k).hidden = !on.includes(k); };
+const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; };
 /* só há uma coisa a fazer, por isso o fundo não diz para onde se vai */
 function fundo() {
   if (noFundo) return; const b = botao('Faz scroll', () => { if (desce) pressa = true; if (desce || (free && !busy)) corre(1); }), s = document.createElement('span');
   b.className = 'vai'; s.textContent = '↓'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); noFundo = true;
 }
-const inicio = () => { menu(); fundo(); }, porta = () => { if (free && !busy) corre(1); };
+const inicio = () => { fundo(); }, porta = () => { if (free && !busy) corre(1); };
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const recorte = q => { const w = q * 54, t = 58 - q * 62, e = 58 + q * 46; $('#v').style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; };
 const vao = (a, b, d) => { $('#v').hidden = false; return tw(d, k => recorte(Math.round((a + (b - a) * k) * 12) / 12)).then(() => { if (b) $('#v').hidden = true; }); };
-function quem() { titulo('Quem és tu?'); menu(); const s = document.createElement('span'); s.textContent = 'Toca em ti.'; linha(s, botao('Não estou aqui', () => picking?.(0))); picking = f => { picking = null; eu(f); }; }
-const escreve = (q, ph, b, n) => new Promise(r => { titulo(q); ask(A, ph, b, n, r); });
-const EU = 'pa2027-eu', simples = n => n.normalize('NFD').replace(/\p{M}/gu, '').trim().toLowerCase(), boneco = n => FACES.find(f => NAMES[f] && simples(NAMES[f]) === simples(n));
+function quem() { titulo('Quem és tu?'); const s = document.createElement('span'); s.textContent = 'Toca em ti.'; linha(s); picking = f => { picking = null; eu(f); }; }
+const EU = 'pa2027-eu';
 try { sessionStorage.removeItem(EU); } catch { /* sem armazenamento */ } addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); /* voltar atrás no navegador também recomeça */
 async function eu(f) {
   free = false; T0 = Tt = 1; fling = 0; $('#v').hidden = true;
-  const id = ++vez, ainda = () => id === vez && sala; let p = ppl.find(p => p.f === f); if (!p) { p = addPerson(0); p.off = 12; p.g.visible = true; tw(.9, k => p.off = 12 * (1 - k)); }
-  sel = p; size(); p.jump = 1; tw(.6, k => { if (sel === p) p.sel = k; }); go('foco', .8); menu(); vazio();
-  let nome = NAMES[f]; if (!nome) { menu('tr'); nome = await escreve('Como te chamas?', 'O teu nome', 'Sou eu', 18); if (!ainda()) return; menu(); namePerson(p, nome); }
-  const face = f || boneco(nome); titulo('Olá, ' + nome + '!'); vazio(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1); if (!ainda()) return;
-  try { sessionStorage.setItem(EU, JSON.stringify(face ? { face } : { name: nome })); } catch { /* o quadro pergunta outra vez */ }
+  const id = ++vez, ainda = () => id === vez && sala, p = ppl.find(p => p.f === f);
+  sel = p; size(); p.jump = 1; tw(.6, k => { if (sel === p) p.sel = k; }); go('foco', .8); vazio();
+  titulo('Olá, ' + NAMES[f] + '!'); vazio(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1); if (!ainda()) return;
+  try { sessionStorage.setItem(EU, JSON.stringify({ face: f })); } catch { /* o quadro pergunta outra vez */ }
   location.href = 'board.html' + (pede.has('emulator') ? '?emulator' : '');
 }
-$('#tr').onclick = () => { if (!sel) return; vez++; const p = sel, i = ppl.indexOf(p), f = p.f; sel = null; if (!f) { scene.remove(p.g); ppl.splice(i, 1); } else { if (!NAMES[f] && p.nm) { p.g.remove(p.nm); p.nm = null; } const a = p.sel; tw(.6, k => p.sel = a * (1 - k)); } size(); quem(); const id = vez; go('sala', 1).then(() => { if (id === vez && sala) { T0 = Tt = 1; pronto = true; free = true; } }); };
 /* à meia-noite, quem estava a escolher-se volta para junto dos outros */
 async function sair() {
-  vez++; indo = true; free = false; picking = null; vazio(); menu(); titulo(''); const p = sel, a = p?.sel || 0; sel = null; if (p) tw(.6, k => p.sel = a * (1 - k)); size();
+  vez++; indo = true; free = false; picking = null; vazio(); titulo(''); const p = sel, a = p?.sel || 0; sel = null; if (p) tw(.6, k => p.sel = a * (1 - k)); size();
   await go('sala', .8); T0 = 1; pronto = true; free = true; indo = auto = false; Tt = 1; fling = 0;
 }
 const ray = new T.Raycaster(); cv.onclick = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (moved > 8) return; { const hit = ppl.filter(p => p.g.visible && ray.intersectObject(p.g, true).length), far = p => { const v = V(p.g.position.x, p.g.position.y + p.h.position.y + .9, p.g.position.z).project(cam); return Math.hypot(((v.x + 1) / 2 * r.width) - (e.clientX - r.left), ((1 - v.y) / 2 * r.height) - (e.clientY - r.top)); }, p = hit.sort((a, b) => far(a) - far(b))[0]; if (p) return picking ? picking(p.f) : void (p.jump = 1); } const h = ray.intersectObjects(targets, false)[0]?.object.userData; if (!h) return; if (h.door && u > .85) return porta(); };

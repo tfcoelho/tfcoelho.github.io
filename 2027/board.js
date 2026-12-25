@@ -26,7 +26,7 @@ function chosenIdentity(value) {
   try {
     if (value) sessionStorage.setItem(SESSION, JSON.stringify(value));
     const saved = JSON.parse(sessionStorage.getItem(SESSION));
-    return saved && (saved.face || typeof saved.name === 'string') ? saved : null;
+    return saved?.face ? saved : null;
   } catch {
     return null;
   }
@@ -192,7 +192,6 @@ function render() {
   if (state.me) {
     $('#hello-name').textContent = `Olá, ${state.me.name}`;
   }
-  $('#rename-button').hidden = !state.me || state.me.face !== undefined;
   $('#add-button').disabled = !state.me || state.busy;
 }
 
@@ -202,20 +201,6 @@ async function refresh() {
   state.error = '';
   render();
   return board;
-}
-
-function showNameDialog({ rename = false } = {}) {
-  const dialog = $('#name-dialog');
-  const form = $('#name-form');
-  const input = $('#name-input');
-  $('#name-title').textContent = rename ? 'Mudar nome' : 'Como te chamas?';
-  $('#name-submit').textContent = rename ? 'Guardar' : 'Entrar';
-  $('#name-close').hidden = !rename;
-  $('#name-error').hidden = true;
-  input.value = rename ? state.me?.name || '' : '';
-  dialog.dataset.rename = String(rename);
-  if (!dialog.open) dialog.showModal();
-  input.focus();
 }
 
 function showPersonDialog() {
@@ -257,45 +242,6 @@ async function registerPerson(face, button) {
   }
 }
 
-$('#other-person').addEventListener('click', () => {
-  $('#people-dialog').close();
-  showNameDialog();
-});
-
-$('#name-form').addEventListener('submit', async event => {
-  event.preventDefault();
-  const name = $('#name-input').value.trim().replace(/\s+/g, ' ');
-  const error = $('#name-error');
-  error.hidden = true;
-  if (!name) {
-    error.textContent = 'Escreve o teu nome.';
-    error.hidden = false;
-    return;
-  }
-  const rename = $('#name-dialog').dataset.rename === 'true';
-  $('#name-submit').disabled = true;
-  try {
-    if (rename && state.me) {
-      const profile = await request('/profile', { method: 'POST', body: { name }, token: state.me.token });
-      state.me = { ...state.me, name: profile.name };
-      chosenIdentity({ name: profile.name });
-    } else {
-      await enter({ name });
-    }
-    $('#name-dialog').close();
-    await refresh();
-    status();
-  } catch (failure) {
-    error.textContent = apiError(failure, 'Não foi possível entrar. Tenta novamente.');
-    error.hidden = false;
-    $('#name-input').focus();
-  } finally {
-    $('#name-submit').disabled = false;
-  }
-});
-
-$('#rename-button').addEventListener('click', () => showNameDialog({ rename: true }));
-$('#name-close').addEventListener('click', () => $('#name-dialog').close());
 function setupDropdown(select, triggerId, labelId, menuId) {
   const wrapper = document.createElement('div');
   wrapper.className = 'paper-dropdown';

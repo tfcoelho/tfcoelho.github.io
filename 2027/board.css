@@ -14,9 +14,8 @@ a{color:inherit}
 #board-intro h1{font:400 clamp(28px,5vw,46px)/1.1 "Archivo Black",sans-serif;max-width:700px}
 #board-intro p{font-size:clamp(17px,2vw,20px);margin-top:12px}
 #hello{display:flex;align-items:center;gap:10px;margin-top:14px}
-#hello[hidden],#rename-button[hidden]{display:none}
+#hello[hidden]{display:none}
 #hello-name{font-size:16px}
-#rename-button{min-height:40px;padding:0 10px;color:#565b64;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 #board-status{max-width:900px;margin:0 auto 16px;padding:12px 14px;background:#e8f3e5}
 #board-status.erro{background:#fff1c9}
 #board-status[hidden]{display:none}
@@ -44,10 +43,6 @@ a{color:inherit}
 dialog{width:min(420px,calc(100% - 28px));max-height:88svh;margin:auto;overflow-y:auto;border:0;padding:25px;background:var(--paper);box-shadow:0 16px 50px #14161a55}
 dialog::backdrop{background:#14161a9c;backdrop-filter:blur(2px)}
 dialog h2{font:400 25px/1.15 "Archivo Black",sans-serif}
-#name-dialog{position:relative}
-#name-dialog h2{padding-right:36px}
-#name-close{position:absolute;top:12px;right:12px;display:grid;width:40px;min-height:40px;place-items:center;padding:0;background:transparent;color:var(--ink);font:400 30px/1 Archivo,sans-serif}
-#name-close[hidden]{display:none}
 dialog form{display:grid;gap:13px;margin-top:18px}
 dialog label{font-size:15px}
 dialog input{width:100%;height:52px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 1.5px #868c96;font-size:18px}
@@ -72,9 +67,8 @@ dialog button:disabled{opacity:.6}
 .person-choice:nth-child(3n+2){background:#f9d5dc}.person-choice:nth-child(3n){background:#d8ebf4}
 .person-choice img{width:100%;height:78px;object-fit:contain}
 .person-choice span{font-size:14px}
-#person-error,#name-error{color:#a30d1f;font-size:14px}
-#person-error[hidden],#name-error[hidden]{display:none}
-#other-person{width:100%;background:var(--ink)}
+#person-error{color:#a30d1f;font-size:14px}
+#person-error[hidden]{display:none}
 #dialog-actions{display:flex;gap:9px}
 #dialog-actions button{flex:1}
 @media(max-width:600px){
