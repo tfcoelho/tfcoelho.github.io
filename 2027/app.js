@@ -90,7 +90,7 @@ const doorHit = new T.Mesh(new T.PlaneGeometry(2.6, 3.4), new T.MeshBasicMateria
 const setDoor = k => { dl[0].rotation.y = -k * 1.9; dl[1].rotation.y = k * 1.9; };
 
 /* ---------- gente ---------- */
-const PERSON_SCALE = 1.1, ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...alts[fi0]] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [f, ...[].concat(ALT[f] || [])].map(k => HEAD[k]), CORPO[corpo(f)]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); return p; }
+const PERSON_SCALE = 1.15, ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...alts[fi0]] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [f, ...[].concat(ALT[f] || [])].map(k => HEAD[k]), CORPO[corpo(f)]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); return p; }
 
 FACES.forEach(addPerson);
 function label(t, bg = '#fff') { const [c, x] = canvas(720, 130); x.font = '700 62px "Archivo Black",sans-serif'; const w = Math.min(700, x.measureText(t).width + 60); x.fillStyle = bg; x.beginPath(); [[-w / 2, 14], [w / 2 - 6, 6], [w / 2, 118], [-w / 2 + 8, 124]].forEach(p => x.lineTo(360 + p[0], p[1])); x.fill(); x.fillStyle = '#14161a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 360, 68, 640); const m = new T.Mesh(new T.PlaneGeometry(5.4, .975), new T.MeshBasicMaterial({ map: tex(c), alphaTest: .5, side: T.DoubleSide })); m.renderOrder = 3; return m; }
