@@ -51,6 +51,9 @@ dialog select{appearance:none;padding:0 42px 0 14px;background-color:#fbeed3;bac
 #item-category{background-color:#f9d5dc}
 #item-food-type{background-color:#d8ebf4}
 dialog select option{background:var(--paper);color:var(--ink);font-weight:700}
+#suggestion-option{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:#fbeed3;box-shadow:3px 4px 0 var(--ink);cursor:pointer}
+#suggestion-option[hidden]{display:none}
+#suggestion-input{width:22px;height:22px;flex:none;margin:0;padding:0;accent-color:var(--pink);box-shadow:none}
 dialog button{min-height:50px;padding:0 16px;background:var(--ink);color:#fff}
 dialog button:disabled{opacity:.6}
 #people-dialog>p{margin-top:7px;font-size:15px}

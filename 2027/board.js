@@ -1,4 +1,4 @@
-import { CATALOG, FOOD_TYPES, PEOPLE, foodType } from './catalog.js?v=3';
+import { CATALOG, FOOD_TYPES, PEOPLE, foodType } from './catalog.js?v=4';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
@@ -105,6 +105,8 @@ function cardNode(card) {
   const mine = !!state.me && card.ownerId === state.me.id;
   const locked = !!card.legacy;
   const article = document.createElement('article');
+  const suggestion = !!card.suggestion && !chosen(card);
+  const createdByMe = !!state.me && card.creatorId === state.me.id;
   article.className = `paper-card${mine ? ' meu' : ''}${chosen(card) ? ' escolhido' : ''}${locked ? ' antigo' : ''}`;
   article.dataset.category = card.category;
 
@@ -116,7 +118,7 @@ function cardNode(card) {
   detail.className = 'card-state';
   detail.textContent = chosen(card)
     ? `${mine ? 'Tu levas' : card.ownerName || 'Já escolhido'}${locked ? ' · já constava na lista' : ''}`
-    : 'Ainda ninguém';
+    : suggestion ? 'Sugestão · ainda ninguém' : 'Ainda ninguém';
   article.append(detail);
 
   const actions = document.createElement('div');
@@ -134,7 +136,7 @@ function cardNode(card) {
       doAction(card, item => request(`/release/${encodeURIComponent(item.id)}`, { method: 'POST', body: {}, token: state.me.token }))
     ));
   }
-  if (mine && card.creatorId === state.me.id) {
+  if (createdByMe) {
     const confirmDelete = state.deleting === card.id;
     const remove = confirmDelete
       ? doAction(card, item => request(`/items/${encodeURIComponent(item.id)}`, { method: 'DELETE', token: state.me.token }))
@@ -311,6 +313,7 @@ function updateFoodSubcategory() {
 $('#add-button').addEventListener('click', () => {
   $('#item-form').reset();
   updateFoodSubcategory();
+  $('#suggestion-option').hidden = state.me?.face !== 11;
   $('#item-dialog').showModal();
 });
 $('#cancel-item').addEventListener('click', () => $('#item-dialog').close());
@@ -321,13 +324,14 @@ $('#item-form').addEventListener('submit', async event => {
   const name = $('#item-name').value.trim().replace(/\s+/g, ' ');
   const category = $('#item-category').value;
   const itemFoodType = $('#item-food-type').value;
+  const suggestion = $('#suggestion-input').checked;
   if (category === 'Comida' && !FOOD_TYPES.includes(itemFoodType)) {
     status('Escolhe um tipo de comida válido.', true);
     return;
   }
   $('#save-item').disabled = true;
   try {
-    await request('/items', { method: 'POST', body: { name, category, ...(category === 'Comida' && { foodType: itemFoodType }) }, token: state.me.token });
+    await request('/items', { method: 'POST', body: { name, category, ...(category === 'Comida' && { foodType: itemFoodType }), ...(suggestion && { suggestion }) }, token: state.me.token });
     $('#item-form').reset();
     updateFoodSubcategory();
     $('#item-dialog').close();
@@ -353,7 +357,7 @@ async function start() {
   if (session) {
     try {
       const profile = await request('/me', { token: session.token });
-      state.me = { ...session, name: profile.name, id: profile.id };
+      state.me = { ...session, name: profile.name, id: profile.id, face: profile.face };
       localSession(state.me);
       render();
     } catch {

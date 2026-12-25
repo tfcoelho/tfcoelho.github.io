@@ -125,6 +125,37 @@ test('custom food items require and retain a valid subcategory', async () => {
   assert.equal(board.data.cards.find(item => item.name === 'Tarte')?.foodType, 'entrada');
 });
 
+test('only Boa can add an unassigned suggestion; others add items as their own', async () => {
+  const db = new MemoryDb();
+  const handler = makeHandler({ db });
+  const api = client(handler);
+  const boa = (await api.request('POST', '/register', { face: 11 })).data;
+  const other = (await api.request('POST', '/register', { name: 'Rita' })).data;
+
+  const denied = await api.request('POST', '/items', {
+    name: 'Jogos de tabuleiro', category: 'Coisas', suggestion: true
+  }, other.token);
+  assert.equal(denied.statusCode, 403);
+
+  const suggestion = await api.request('POST', '/items', {
+    name: 'Jogos de tabuleiro', category: 'Coisas', suggestion: true
+  }, boa.token);
+  assert.equal(suggestion.statusCode, 201);
+  assert.equal(suggestion.data.claimedBy, '');
+  assert.equal(suggestion.data.ownerName, '');
+  assert.equal(suggestion.data.suggestion, true);
+  const board = await api.request('GET', '/board', null, boa.token);
+  assert.equal(board.data.cards.find(item => item.id === suggestion.data.id)?.suggestion, true);
+
+  const claimed = await api.request('POST', `/claim/${suggestion.data.id}`, {}, other.token);
+  assert.equal(claimed.statusCode, 200);
+
+  const addition = await api.request('POST', '/items', { name: 'Bolo', category: 'Comida', foodType: 'sobremesa' }, other.token);
+  assert.equal(addition.statusCode, 201);
+  assert.equal(addition.data.claimedBy, other.id);
+  assert.equal(addition.data.ownerName, 'Rita');
+});
+
 test('built-in items can be claimed and released only by their owner', async () => {
   const handler = makeHandler({ db: new MemoryDb() });
   const api = client(handler);

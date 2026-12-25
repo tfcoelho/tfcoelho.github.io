@@ -77,6 +77,7 @@ export function makeBoard(organization, festa) {
       name,
       category: item.category,
       ...(FOOD_TYPES.includes(item.foodType) && { foodType: item.foodType }),
+      ...(item.suggestion === true && { suggestion: true }),
       ownerId: item.claimedBy || '',
       ownerName: names[item.claimedBy] || '',
       creatorId: item.createdBy || '',
@@ -100,7 +101,7 @@ async function identify(db, req) {
   if (typeof id !== 'string' || !id) throw new HttpError(401, 'A sessão expirou. Entra novamente.');
   const person = await read(db, `organizacao/participants/${id}`);
   if (!person?.name) throw new HttpError(401, 'A sessão expirou. Entra novamente.');
-  return { id, name: person.name, token };
+  return { id, name: person.name, token, ...(person.face !== undefined && { face: Number(person.face) }) };
 }
 
 const bodyOf = req => req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
@@ -185,8 +186,7 @@ export function makeHandler({ db }) {
       }
       if (req.method === 'GET' && route === '/me') {
         const person = await identify(db, req);
-        const profile = await read(db, `organizacao/participants/${person.id}`);
-        return res.json({ id: person.id, name: person.name, ...(profile.face !== undefined && { face: profile.face }) });
+        return res.json({ id: person.id, name: person.name, ...(person.face !== undefined && { face: person.face }) });
       }
 
       const person = await identify(db, req);
@@ -194,12 +194,20 @@ export function makeHandler({ db }) {
         return res.json(await rename(db, person, validateName(bodyOf(req).name)));
       }
       if (req.method === 'POST' && route === '/items') {
-        const { name, category, foodType } = bodyOf(req);
+        const { name, category, foodType, suggestion } = bodyOf(req);
         const itemName = requireItemName(name);
         if (!CATEGORIES.includes(category)) throw new HttpError(400, 'Escolhe uma categoria válida.');
         if (category === 'Comida' && !FOOD_TYPES.includes(foodType)) throw new HttpError(400, 'Escolhe um tipo de comida válido.');
+        if (suggestion === true && person.face !== 11) throw new HttpError(403, 'Só a Boa pode adicionar sugestões sem responsável.');
         const id = randomBytes(16).toString('hex');
-        const item = { name: itemName, category, ...(category === 'Comida' && { foodType }), createdBy: person.id, claimedBy: person.id };
+        const item = {
+          name: itemName,
+          category,
+          ...(category === 'Comida' && { foodType }),
+          ...(suggestion === true && { suggestion: true }),
+          createdBy: person.id,
+          claimedBy: suggestion === true ? '' : person.id
+        };
         const result = await transaction(db, 'organizacao/items', current => {
           const items = current || {};
           if (Object.values(items).some(saved => normalizeName(saved?.name) === normalizeName(itemName))
@@ -207,7 +215,7 @@ export function makeHandler({ db }) {
           return { ...items, [id]: item };
         });
         if (!result.committed) throw new HttpError(409, 'Já existe uma coisa com esse nome.');
-        return res.status(201).json({ id, ...item, ownerName: person.name });
+        return res.status(201).json({ id, ...item, ownerName: suggestion === true ? '' : person.name });
       }
 
       const claim = route.match(/^\/claim\/([a-zA-Z0-9_-]{6,80})$/);
