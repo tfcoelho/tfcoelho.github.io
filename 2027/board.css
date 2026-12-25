@@ -47,6 +47,10 @@ dialog h2{font:400 25px/1.15 "Archivo Black",sans-serif}
 dialog form{display:grid;gap:13px;margin-top:18px}
 dialog label{font-size:15px}
 dialog input,dialog select{width:100%;height:52px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 1.5px #868c96;font-size:18px}
+dialog select{appearance:none;padding:0 42px 0 14px;background-color:#fbeed3;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;box-shadow:3px 4px 0 var(--ink);font:700 16px/1 Archivo,sans-serif;cursor:pointer}
+#item-category{background-color:#f9d5dc}
+#item-food-type{background-color:#d8ebf4}
+dialog select option{background:var(--paper);color:var(--ink);font-weight:700}
 dialog button{min-height:50px;padding:0 16px;background:var(--ink);color:#fff}
 dialog button:disabled{opacity:.6}
 #people-dialog>p{margin-top:7px;font-size:15px}
