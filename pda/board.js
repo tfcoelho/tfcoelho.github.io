@@ -11,7 +11,7 @@ const db = lista(LOCAL_API
 const SESSION = 'pa2027-eu';
 const $ = selector => document.querySelector(selector);
 if (LOCAL_API) {
-  $('#back-link').search = '?emulator';
+  $('#back-link').search = $('#ti').search = '?emulator';
 }
 const state = { cards: [], me: null, busy: false, deleting: '', manage: false };
 const fixedCards = CATALOG.map(item => ({ ...item, owners: [] }));
@@ -357,7 +357,7 @@ fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/playlist/35N
 
 /* ---------- o 2027 e as bandeirinhas, iguais aos da página inicial ---------- */
 $('#ti').append(ransom('2027', 8));
-/* cinco toques no 2027 ligam e desligam a gestão da lista */
+/* cinco toques na minha cara, no Olá, ligam e desligam a gestão da lista */
 let taps = [];
 function setManage(on) {
   state.manage = on;
@@ -365,7 +365,7 @@ function setManage(on) {
   render();
   if (on) window.scrollTo(0, 0);
 }
-$('#ti').addEventListener('click', event => {
+$('#hello-face').addEventListener('click', event => {
   taps = [...taps.filter(time => event.timeStamp - time < 3000), event.timeStamp];
   if (taps.length < 5) return;
   taps = [];
