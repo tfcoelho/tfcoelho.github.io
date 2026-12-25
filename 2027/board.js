@@ -11,7 +11,7 @@ const $ = selector => document.querySelector(selector);
 if (LOCAL_API) {
   $('#back-link').search = '?emulator';
 }
-const state = { cards: [], me: null, busy: false, deleting: '', manage: false, arrived: '' };
+const state = { cards: [], me: null, busy: false, deleting: '', manage: false };
 const fixedCards = CATALOG.map(item => ({ ...item, owners: [] }));
 
 function apiError(error, fallback) {
@@ -91,7 +91,7 @@ function head(face) {
 
 function slot(card, person) {
   const me = !!state.me && person.id === state.me.id;
-  const box = el(me ? 'button' : 'span', `pessoa${me && state.arrived === card.id ? ' chegou' : ''}`);
+  const box = el(me ? 'button' : 'span', 'pessoa');
   const face = faceOf(person.name);
   if (face) box.append(head(face));
   box.append(el('span', 'etiqueta', person.name));
@@ -112,7 +112,7 @@ function leave(card) {
   doAction(card, gone ? send('DELETE', '/items') : send('POST', '/release'))();
 }
 
-/* quem leva; ao lado, a minha cara pequena e meio transparente: um toque e também levo */
+/* quem leva; ao lado (ou sozinha, se ainda é de ninguém), a minha cara pequena e meio transparente: um toque e levo */
 function people(card) {
   const box = el('div', 'quem');
   box.append(...card.owners.map(person => slot(card, person)));
@@ -120,7 +120,7 @@ function people(card) {
     const ghost = el('button', 'pessoa talvez');
     ghost.type = 'button';
     ghost.disabled = state.busy;
-    ghost.setAttribute('aria-label', `Também levo: ${card.name}`);
+    ghost.setAttribute('aria-label', `${chosen(card) ? 'Também' : 'Eu'} levo: ${card.name}`);
     ghost.append(head(state.me.face), el('span', 'mais', '+'));
     ghost.addEventListener('click', () => join(card, ghost));
     box.append(ghost);
@@ -136,7 +136,7 @@ async function join(card, ghost) {
   ghost.querySelector('.mais').replaceWith(el('span', 'etiqueta', state.me.name));
   ghost.classList.add('vai');
   try {
-    await Promise.all([send('POST', '/join')(card), new Promise(done => setTimeout(done, 480))]);
+    await Promise.all([send('POST', chosen(card) ? '/join' : '/claim')(card), new Promise(done => setTimeout(done, 480))]);
     const board = await request('/board');
     state.cards = board.cards;
     status();
@@ -218,11 +218,7 @@ function cardNode(card) {
       : () => askDelete(card)));
   }
   if (actions.childElementCount) text.append(actions);
-  if (chosen(card)) row.append(people(card), text);
-  else row.append(text, actionButton(card, 'Eu levo', 'preto', doAction(card, async item => {
-    await send('POST', '/claim')(item);
-    state.arrived = item.id;
-  })));
+  row.append(people(card), text);
   return row;
 }
 
@@ -254,7 +250,6 @@ function render() {
   if (focused && document.activeElement === document.body) {
     [...document.querySelectorAll('.coisa button')].find(button => button.getAttribute('aria-label') === focused)?.focus({ preventScroll: true });
   }
-  if (!state.busy) state.arrived = '';
   $('#food-summary').textContent = foodSummary();
   $('#gerir').hidden = !state.manage;
   $('#hello').hidden = !state.me;

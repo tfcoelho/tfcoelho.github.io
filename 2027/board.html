@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=23">
+<link rel="stylesheet" href="board.css?v=24">
 </head>
 <body>
 <header id="top">
@@ -25,24 +25,24 @@
     <p id="gerir" class="aviso" hidden>Estás a gerir a lista. <button id="gerir-sair" class="simples" type="button">Sair</button></p>
   </section>
   <section id="comida" class="andar" aria-labelledby="food-heading">
-    <div class="titulo"><h2 id="food-heading">Comida</h2><button class="juntar" type="button" data-add="Comida" disabled>+ Adicionar comida</button></div>
+    <div class="titulo"><h2 id="food-heading">Comida</h2><button class="juntar" type="button" data-add="Comida" disabled><span class="mais" aria-hidden="true">+</span>Adicionar comida</button></div>
     <p id="food-summary" aria-live="polite"></p>
     <div id="food-cards" class="linhas"></div>
     <p id="beverage">Bebida: cada um traz a sua.</p>
   </section>
   <section id="jogos" class="andar" aria-labelledby="games-heading">
-    <div class="titulo"><h2 id="games-heading">Jogos</h2><button class="juntar" type="button" data-add="Jogos" disabled>+ Adicionar jogo</button></div>
+    <div class="titulo"><h2 id="games-heading">Jogos</h2><button class="juntar" type="button" data-add="Jogos" disabled><span class="mais" aria-hidden="true">+</span>Adicionar jogo</button></div>
     <div id="games-cards" class="linhas"></div>
   </section>
   <section id="coisas" class="andar" aria-labelledby="things-heading">
-    <div class="titulo"><h2 id="things-heading">Coisas</h2><button class="juntar" type="button" data-add="Coisas" disabled>+ Adicionar coisa</button></div>
+    <div class="titulo"><h2 id="things-heading">Coisas</h2><button class="juntar" type="button" data-add="Coisas" disabled><span class="mais" aria-hidden="true">+</span>Adicionar coisa</button></div>
     <div id="things-cards" class="linhas"></div>
   </section>
 </main>
 <section id="chao" class="andar" aria-label="Música">
   <a id="playlist" href="https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl?si=572eff304b6448d8&amp;pt=38a5457b16ab966fdc5b8f4ad5a5d70a" target="_blank" rel="noopener"><img id="playlist-cover" src="capa.webp" alt="" width="92" height="92"><span><strong id="playlist-name">PDA 26/27</strong><em>Juntar músicas</em></span><svg viewBox="0 0 24 24" role="img" aria-label="Spotify"><path fill="#1ed760" d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg></a>
 </section>
-<p id="foot">Toca no + se também levas.</p>
+<p id="foot">Toca no <span class="mais" role="img" aria-label="mais">+</span> para dizeres o que levas.</p>
 <dialog id="people-dialog" aria-labelledby="people-title"><h2 id="people-title" class="papel" tabindex="-1" autofocus>Quem és tu?</h2><div id="people-choices"></div><p id="person-error" role="alert" hidden></p></dialog>
 <dialog id="item-dialog" aria-labelledby="item-title"><h2 id="item-title" tabindex="-1"></h2>
 <div id="kinds"></div>
@@ -53,6 +53,6 @@
   <button id="save-item" class="preto" type="submit">Adicionar</button>
 </form>
 <button id="cancel-item" class="simples" type="button">Cancelar</button></dialog>
-<script type="module" src="board.js?v=20"></script>
+<script type="module" src="board.js?v=21"></script>
 </body>
 </html>

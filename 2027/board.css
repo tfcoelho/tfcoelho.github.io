@@ -37,11 +37,11 @@ h1,h2{font:400 clamp(23px,6.4vw,30px)/1.15 "Archivo Black",sans-serif}
 .linhas{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px 12px;margin-top:40px}
 .linhas:empty{display:none}
 .titulo{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.juntar{position:relative;flex:none;min-height:36px;padding:0 14px;border-radius:99px;background:var(--ink);color:#fff;font-size:15px}
+.juntar{position:relative;flex:none;display:flex;align-items:center;gap:7px;min-height:36px;padding:0 14px 0 5px;border-radius:99px;background:#fff;color:var(--ink);font-size:15px}
 .juntar::after{content:"";position:absolute;inset:-5px 0}
 #beverage{margin-top:24px;font-weight:500}
 
-/* cada coisa é um cartão: em cima quem a leva; se ainda é de ninguém, o botão para a levar */
+/* cada coisa é um cartão: em cima quem a leva e a minha cara com o + */
 .coisa{display:flex;flex-direction:column;align-items:center;min-height:132px;padding:14px 12px;background:#fff;border-radius:20px;text-align:center}
 .coisa.meu{background:var(--tag)}
 .coisa h4{font-size:17px;line-height:1.2;overflow-wrap:anywhere}
@@ -50,8 +50,6 @@ h1,h2{font:400 clamp(23px,6.4vw,30px)/1.15 "Archivo Black",sans-serif}
 .simples{min-height:44px;padding:0;color:var(--soft);font-size:15px;text-decoration:underline;text-underline-offset:3px}
 .simples.perigo{color:#a30d1f}
 .preto{min-height:50px;padding:0 18px;border-radius:15px;background:var(--ink);color:#fff}
-.coisa .preto{width:100%;min-height:46px;margin-top:auto}
-.coisa:has(>.preto)>div{margin-block:auto}
 .quem{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 0;width:100%;margin:-36px 0 8px}
 .pessoa{position:relative;display:grid;justify-items:center;align-content:start;width:50%;padding:0}
 .quem[data-n="1"] .pessoa{width:auto}
@@ -70,13 +68,13 @@ h1,h2{font:400 clamp(23px,6.4vw,30px)/1.15 "Archivo Black",sans-serif}
 .quem[data-n="3"] .menos,.quem[data-n="4"] .menos{top:8px;right:-4px;width:18px;height:18px;font-size:14px}
 .talvez .cara{scale:.62;opacity:.42;transform-origin:50% 86%;transition:scale .42s cubic-bezier(.3,1.7,.5,1),opacity .3s}
 .talvez:hover .cara{opacity:.65}
-.mais{position:relative;z-index:1;display:grid;place-items:center;width:26px;height:26px;margin-top:-18px;border-radius:50%;background:var(--ink);color:#fff;font-size:19px;line-height:1}
+.mais{position:relative;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:19px;line-height:1}
+.talvez .mais{margin-top:-18px}
+#foot .mais{display:inline-grid;width:24px;height:24px;margin:-4px 2px;vertical-align:middle}
 .talvez.vai .cara{scale:1;opacity:1;animation:abana .46s}
-.talvez.vai .etiqueta,.chegou .etiqueta{animation:surge .3s .12s backwards}
-.chegou .cara{animation:cresce .46s cubic-bezier(.3,1.7,.5,1)}
+.talvez.vai .etiqueta{animation:surge .3s .12s backwards}
 @keyframes abana{30%{rotate:-9deg}65%{rotate:7deg}}
 @keyframes surge{from{scale:.3;opacity:0}}
-@keyframes cresce{from{scale:.5;opacity:.4}}
 .etiqueta{position:relative;z-index:1;margin-top:-14px;padding:2px 10px;background:var(--tag);font:400 14px/1.35 "Archivo Black",sans-serif;rotate:-2deg}
 .meu .etiqueta{background:#fff}
 /* cabeças inteiras, todas à mesma escala e com o queixo na mesma linha */
