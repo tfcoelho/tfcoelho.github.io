@@ -1,6 +1,6 @@
 import { HEAD, foto, queixo, ransom } from './comum.js';
-import { CATALOG, FOOD_TYPES, PEOPLE } from './catalog.js?v=8';
-import { MAX_NAME, lista } from './dados.js?v=3';
+import { CATALOG, FOOD_TYPES, PEOPLE } from './catalog.js?v=9';
+import { MAX_NAME, lista } from './dados.js?v=4';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
@@ -200,7 +200,7 @@ function cardNode(card) {
   return row;
 }
 
-const plurals = { prato: 'pratos', entrada: 'entradas', petisco: 'petiscos', sobremesa: 'sobremesas' };
+const plurals = { prato: 'pratos', petisco: 'petiscos', sobremesa: 'sobremesas' };
 const typeOf = card => card.foodType;
 const capital = text => text[0].toUpperCase() + text.slice(1);
 const listed = parts => new Intl.ListFormat('pt-PT').format(parts);
@@ -285,7 +285,7 @@ async function registerPerson(face, button) {
 /* ---------- adicionar: cada andar tem o seu botão; na comida escolhe-se primeiro o tipo ---------- */
 const form = $('#item-form');
 $('#item-name').maxLength = MAX_NAME;
-const questions = { prato: 'Que prato levas?', entrada: 'Que entrada levas?', petisco: 'Que petisco levas?', sobremesa: 'Que sobremesa levas?', 'outra comida': 'Que comida levas?', Jogos: 'Que jogo levas?', Coisas: 'Que coisa levas?' };
+const questions = { prato: 'Que prato levas?', petisco: 'Que petisco levas?', sobremesa: 'Que sobremesa levas?', 'outra comida': 'Que comida levas?', Jogos: 'Que jogo levas?', Coisas: 'Que coisa levas?' };
 let adding = {};
 function formError(message = '') {
   $('#item-error').textContent = message;
@@ -315,7 +315,7 @@ function askName(item) {
   $('#item-name').focus();
 }
 $('#kinds').append(...FOOD_TYPES.map(type => {
-  const button = el('button', type === 'outra comida' ? 'larga' : '', capital(type));
+  const button = el('button', '', capital(type));
   button.type = 'button';
   button.addEventListener('click', () => askName({ category: 'Comida', foodType: type }));
   return button;

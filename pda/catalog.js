@@ -1,5 +1,5 @@
 export const CATEGORIES = ['Comida', 'Jogos', 'Coisas'];
-export const FOOD_TYPES = ['prato', 'entrada', 'petisco', 'sobremesa', 'outra comida'];
+export const FOOD_TYPES = ['prato', 'petisco', 'sobremesa', 'outra comida'];
 
 export const PEOPLE = [
   [4, 'Adri', 'gente/41-r.webp'],
@@ -24,8 +24,7 @@ export const CATALOG = [
 export function foodType(name) {
   const normalized = name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-PT');
   if (/sobremesa|bolo|doce|mousse|tarte|fruta/.test(normalized)) return 'sobremesa';
-  if (/petisco/.test(normalized)) return 'petisco';
-  if (/entrada|hummus|humus|pao|queijo|rissol|croquete|azeitona/.test(normalized)) return 'entrada';
+  if (/petisco|entrada|hummus|humus|pao|queijo|rissol|croquete|azeitona/.test(normalized)) return 'petisco';
   if (/prato|salada|quiche|arroz|massa/.test(normalized)) return 'prato';
   return 'outra comida';
 }

@@ -23,6 +23,14 @@ test('o que já está na base de dados continua lá', () => {
   assert.equal(find('Nada'), undefined);
   assert.equal(makeCards(null).length, 5);
 });
+test('as entradas antigas são petiscos', async () => {
+  const [paes] = makeCards({ f9: { items: ['Pão recheado #e'], name: 'Megui' }, f11: { items: ['Pão recheado #t'], name: 'Boa' } }).filter(entry => !entry.fixed);
+  assert.equal(paes.foodType, 'petisco');
+  assert.equal(paes.owners.length, 2);
+  await db.add(who(17), { name: 'Pataniscas', category: 'Comida', foodType: 'petisco' });
+  assert.ok((await (await fetch(`${base}/festa/f17.json`)).json()).items.includes('Pataniscas #t'));
+  await db.leave('f17', await card('Pataniscas'));
+});
 test('adicionar guarda o tipo e não repete', async () => {
   await db.add(who(15), { name: '  Queijo   da serra ', category: 'Comida', foodType: 'petisco' });
   assert.equal((await card('Queijo da serra')).foodType, 'petisco');
