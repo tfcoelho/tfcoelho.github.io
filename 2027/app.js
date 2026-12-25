@@ -90,7 +90,7 @@ const doorHit = new T.Mesh(new T.PlaneGeometry(2.6, 3.4), new T.MeshBasicMateria
 const setDoor = k => { dl[0].rotation.y = -k * 1.9; dl[1].rotation.y = k * 1.9; };
 
 /* ---------- gente ---------- */
-const ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...alts[fi0]] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [f, ...[].concat(ALT[f] || [])].map(k => HEAD[k]), CORPO[corpo(f)]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); return p; }
+const PERSON_SCALE = 1.1, ppl = []; function addPerson(f) { const i = ppl.length, fi0 = FACES.indexOf(f), imgs = f ? [heads[fi0], ...alts[fi0]] : [nataI], p = person(imgs, bodies[f ? fi0 + 1 : 0], i, [f, ...[].concat(ALT[f] || [])].map(k => HEAD[k]), CORPO[corpo(f)]); p.f = f; p.g.visible = false; scene.add(p.g); ppl.push(p); return p; }
 
 FACES.forEach(addPerson);
 function label(t, bg = '#fff') { const [c, x] = canvas(720, 130); x.font = '700 62px "Archivo Black",sans-serif'; const w = Math.min(700, x.measureText(t).width + 60); x.fillStyle = bg; x.beginPath(); [[-w / 2, 14], [w / 2 - 6, 6], [w / 2, 118], [-w / 2 + 8, 124]].forEach(p => x.lineTo(360 + p[0], p[1])); x.fill(); x.fillStyle = '#14161a'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, 360, 68, 640); const m = new T.Mesh(new T.PlaneGeometry(5.4, .975), new T.MeshBasicMaterial({ map: tex(c), alphaTest: .5, side: T.DoubleSide })); m.renderOrder = 3; return m; }
@@ -190,7 +190,7 @@ function walk(dt) {
   ppl.forEach((p, i) => { const s = spots[i], h = home[i]; p.x ??= s.x; p.y ??= s.y; p.off ??= 0; p.u ??= u; p.v ??= 0; const f = 1 - Math.exp(-6 * dt); p.x += (s.x - p.x) * f; p.y += (s.y - p.y) * f;
     if (calm) { p.u = u; p.v = 0; } else { p.v += ((u - p.u) * (234 + (i * 7 % 5) * 63) - p.v * (17.2 + (i % 3) * 2.64)) * dt; p.u += p.v * dt; }
     const k = suave(clamp(p.u)), sp = p.v * (HX / 1); p.g.position.x = p.x + (h.x - p.x) * k + (p.u < 0 ? p.u : p.u > 1 ? p.u - 1 : 0) * 30 + p.off; p.g.position.z = s.z + (h.z - s.z) * k; p.by = p.y * clamp(1 - k * 9) + h.y * clamp((k - .86) / .12);
-    p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); if (p.en) { /* primeiro até ao meio, depois porta dentro: ninguém atravessa os degraus */ p.g.position.x += (HX - p.g.position.x) * suave(clamp(p.en / .6)); p.g.position.z += (.7 - p.g.position.z) * suave(clamp((p.en - .45) / .55)); p.by *= 1 - clamp((p.en - .35) / .3); p.sp = p.anda === false ? 0 : 9; p.g.scale.setScalar(1 - p.en * .35); } else p.g.scale.setScalar(1); });
+    p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); if (p.en) { /* primeiro até ao meio, depois porta dentro: ninguém atravessa os degraus */ p.g.position.x += (HX - p.g.position.x) * suave(clamp(p.en / .6)); p.g.position.z += (.7 - p.g.position.z) * suave(clamp((p.en - .45) / .55)); p.by *= 1 - clamp((p.en - .35) / .3); p.sp = p.anda === false ? 0 : 9; p.g.scale.setScalar(PERSON_SCALE * (1 - p.en * .35)); } else p.g.scale.setScalar(PERSON_SCALE); });
 }
 /* entram aos saltos, dos dois lados */
 function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.2 + (i % 5) * .18, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
