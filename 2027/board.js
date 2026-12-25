@@ -163,10 +163,6 @@ function render() {
     ['Comida', $('#food-cards')],
     ['Coisas', $('#things-cards')]
   ];
-  const guaranteed = state.cards.filter(chosen).length;
-  const missing = state.cards.length - guaranteed;
-  $('#summary-ready').textContent = `${guaranteed} ${guaranteed === 1 ? 'coisa garantida' : 'coisas garantidas'}`;
-  $('#summary-missing').textContent = `${missing} ${missing === 1 ? 'ainda falta' : 'ainda faltam'}`;
   $('#food-cards').replaceChildren();
   $('#things-cards').replaceChildren();
   const foodCounts = new Map();
