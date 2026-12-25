@@ -37,7 +37,6 @@ html,body{height:auto;min-height:100%}body{position:relative;inset:auto;overflow
 #foot{position:absolute;left:0;right:0;bottom:0}
 #ctx{position:absolute}
 #board-nav{min-height:42px;padding:0 11px;background:#ffe39a;box-shadow:0 2px 8px #0003;text-decoration:none;display:flex;align-items:center;font-size:14px;white-space:nowrap;pointer-events:auto}
-#board-nav-scene{min-height:44px;padding:0 13px;background:#fff;box-shadow:0 2px 8px #0003;text-decoration:none;display:flex;align-items:center;font-size:14px;pointer-events:auto}
 #top{z-index:8}
 #party-board{position:relative;z-index:1;background:#fffaf0;padding:clamp(28px,6vw,68px) max(18px,calc((100vw - 980px)/2)) 54px}
 #board-intro{max-width:900px;margin:0 auto 28px}
@@ -116,7 +115,7 @@ dialog button:disabled{opacity:.6}
 <main>
 <section id="stage" aria-label="Cena de Belém em papel recortado">
   <canvas id="c" role="img" aria-label="Belém e os convidados em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
-  <div id="n" aria-live="assertive"></div><div id="ctx"><a id="board-nav-scene" href="#party-board">Ver quem leva o quê</a><button id="tr" hidden>Não sou eu</button></div>
+  <div id="n" aria-live="assertive"></div><div id="ctx"><button id="tr" hidden>Não sou eu</button></div>
   <div id="foot"><div id="act"></div></div>
 </section>
 <section id="party-board" aria-labelledby="board-heading">
