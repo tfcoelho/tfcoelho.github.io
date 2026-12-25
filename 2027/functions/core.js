@@ -88,10 +88,10 @@ export function makeBoard(organization, festa) {
   return { cards, participants: names };
 }
 
-const getLegacyName = async (db, name) => {
+const getLegacyName = async (db, name, ownFace) => {
   const wanted = normalizeName(name);
   const people = legacyPeople(await read(db, 'festa'));
-  return people.some(person => normalizeName(person.name) === wanted);
+  return people.some(person => person.id !== `f${ownFace}` && normalizeName(person.name) === wanted);
 };
 
 async function identify(db, req) {
@@ -112,13 +112,17 @@ async function register(db, { name, face }) {
   if (face === undefined && await getLegacyName(db, name)) {
     throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
   }
-  const id = randomBytes(16).toString('hex');
+  const newId = randomBytes(16).toString('hex');
   const token = randomBytes(32).toString('base64url');
+  let id = newId;
   const result = await transaction(db, 'organizacao', current => {
     const organization = current || {};
     const people = organization.participants || {};
-    if (Object.values(people).some(person => person?.normalizedName === normalized
-      || (face !== undefined && String(person?.face) === String(face)))) return;
+    // Um boneco já escolhido volta a entrar como a mesma pessoa, com o que já levava.
+    const existing = face !== undefined
+      && Object.keys(people).find(key => String(people[key]?.face) === String(face));
+    id = existing || newId;
+    if (Object.entries(people).some(([key, person]) => key !== id && person?.normalizedName === normalized)) return;
     return {
       ...organization,
       participants: { ...people, [id]: { name, normalizedName: normalized, ...(face !== undefined && { face }) } },
@@ -143,7 +147,7 @@ function requireItemName(value) {
 
 async function rename(db, person, name) {
   const normalizedName = normalizeName(name);
-  if (await getLegacyName(db, name)) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
+  if (await getLegacyName(db, name, person.face)) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
   const result = await transaction(db, 'organizacao/participants', current => {
     if (!current?.[person.id]) return;
     if (Object.entries(current).some(([id, other]) => id !== person.id && other?.normalizedName === normalizedName)) return;

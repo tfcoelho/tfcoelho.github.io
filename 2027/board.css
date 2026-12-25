@@ -14,9 +14,9 @@ a{color:inherit}
 #board-intro h1{font:400 clamp(28px,5vw,46px)/1.1 "Archivo Black",sans-serif;max-width:700px}
 #board-intro p{font-size:clamp(17px,2vw,20px);margin-top:12px}
 #hello{display:flex;align-items:center;gap:10px;margin-top:14px}
-#hello[hidden],#rename-button[hidden]{display:none}
+#hello[hidden],#rename-button[hidden],#switch-button[hidden]{display:none}
 #hello-name{font-size:16px}
-#rename-button{min-height:40px;padding:0 10px;color:#565b64;text-decoration:underline;text-underline-offset:3px;font-size:14px}
+#rename-button,#switch-button{min-height:40px;padding:0 10px;color:#565b64;text-decoration:underline;text-underline-offset:3px;font-size:14px}
 #board-status{max-width:900px;margin:0 auto 16px;padding:12px 14px;background:#e8f3e5}
 #board-status.erro{background:#fff1c9}
 #board-status[hidden]{display:none}
@@ -46,8 +46,8 @@ dialog::backdrop{background:#14161a9c;backdrop-filter:blur(2px)}
 dialog h2{font:400 25px/1.15 "Archivo Black",sans-serif}
 #name-dialog{position:relative}
 #name-dialog h2{padding-right:36px}
-#name-close{position:absolute;top:12px;right:12px;display:grid;width:40px;min-height:40px;place-items:center;padding:0;background:transparent;color:var(--ink);font:400 30px/1 Archivo,sans-serif}
-#name-close[hidden]{display:none}
+#name-close,#people-close{position:absolute;top:12px;right:12px;display:grid;width:40px;min-height:40px;place-items:center;padding:0;background:transparent;color:var(--ink);font:400 30px/1 Archivo,sans-serif}
+#name-close[hidden],#people-close[hidden]{display:none}
 dialog form{display:grid;gap:13px;margin-top:18px}
 dialog label{font-size:15px}
 dialog input{width:100%;height:52px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 1.5px #868c96;font-size:18px}

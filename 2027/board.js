@@ -195,6 +195,7 @@ function render() {
     $('#hello-name').textContent = `Olá, ${state.me.name}`;
   }
   $('#rename-button').hidden = !state.me;
+  $('#switch-button').hidden = !state.me;
   $('#add-button').disabled = !state.me || state.busy;
 }
 
@@ -238,6 +239,7 @@ function showPersonDialog() {
     return button;
   }));
   $('#person-error').hidden = true;
+  $('#people-close').hidden = !state.me;
   dialog.showModal();
 }
 
@@ -282,6 +284,7 @@ $('#name-form').addEventListener('submit', async event => {
     if (rename && state.me) {
       const profile = await request('/profile', { method: 'POST', body: { name }, token: state.me.token });
       state.me = { ...state.me, name: profile.name };
+      localSession(state.me);
     } else {
       try {
         localStorage.setItem(`${SESSION}-check`, '1');
@@ -306,6 +309,8 @@ $('#name-form').addEventListener('submit', async event => {
 });
 
 $('#rename-button').addEventListener('click', () => showNameDialog({ rename: true }));
+$('#switch-button').addEventListener('click', showPersonDialog);
+$('#people-close').addEventListener('click', () => $('#people-dialog').close());
 $('#name-close').addEventListener('click', () => $('#name-dialog').close());
 function setupDropdown(select, triggerId, labelId, menuId) {
   const wrapper = document.createElement('div');

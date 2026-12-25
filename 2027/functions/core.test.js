@@ -88,12 +88,13 @@ test('a selected paper-cutout identity retains its matching legacy commitments',
   const handler = makeHandler({ db });
   const api = client(handler);
   const first = await api.request('POST', '/register', { face: 4 });
-  const duplicate = await api.request('POST', '/register', { face: 4 });
+  const again = await api.request('POST', '/register', { face: 4 });
   const board = await api.request('GET', '/board');
   const legacyCard = board.data.cards.find(item => item.name === 'Bolo');
   assert.equal(first.data.name, 'Adri');
   assert.equal(first.data.face, 4);
-  assert.equal(duplicate.statusCode, 409);
+  assert.equal(again.statusCode, 201);
+  assert.equal(again.data.id, first.data.id);
   assert.equal(legacyCard.ownerId, first.data.id);
   assert.equal(legacyCard.ownerName, 'Adri');
   assert.deepEqual(db.data.festa.f4.items, ['Bolo']);
@@ -174,4 +175,22 @@ test('renaming enforces uniqueness and invalid categories are rejected', async (
   const two = (await api.request('POST', '/register', { name: 'Marta' })).data;
   assert.equal((await api.request('POST', '/profile', { name: 'LUIS' }, two.token)).statusCode, 409);
   assert.equal((await api.request('POST', '/items', { name: 'Extensão', category: 'Outra' }, one.token)).statusCode, 400);
+});
+
+test('a paper-cutout person can rename, go back, and re-enter without losing items', async () => {
+  const api = client(makeHandler({ db: new MemoryDb() }));
+  const first = (await api.request('POST', '/register', { face: 4 })).data;
+  await api.request('POST', '/claim/coisas-coluna', {}, first.token);
+  assert.equal((await api.request('POST', '/profile', { name: 'Adri 2' }, first.token)).statusCode, 200);
+  assert.equal((await api.request('POST', '/profile', { name: 'Adri' }, first.token)).statusCode, 200);
+  await api.request('POST', '/profile', { name: 'Adri 2' }, first.token);
+  const again = (await api.request('POST', '/register', { face: 4 })).data;
+  const board = (await api.request('GET', '/board')).data;
+  assert.equal(again.id, first.id);
+  assert.equal(board.participants[first.id], 'Adri');
+  assert.equal(Object.keys(board.participants).length, 1);
+  assert.equal(board.cards.find(item => item.id === 'coisas-coluna').ownerId, first.id);
+  assert.equal((await api.request('GET', '/me', null, first.token)).statusCode, 200);
+  const other = (await api.request('POST', '/register', { name: 'Rita' })).data;
+  assert.equal((await api.request('POST', '/profile', { name: 'Adri' }, other.token)).statusCode, 409);
 });
