@@ -29,3 +29,9 @@ export function foodType(name) {
   if (/prato|salada|quiche|arroz|massa/.test(normalized)) return 'prato';
   return 'outra comida';
 }
+
+/* só para o que foi escrito na lista antiga, que não dizia o que era */
+export function categoryOf(name) {
+  if (/jogo|cartas|\buno\b|monop[oó]l/i.test(name)) return 'Jogos';
+  return /petisco|entrada|prato|comida|sobremesa|bolo|doce|salad|quiche|tarte|pao|pão|queijo|fruta|rissol|croquete/i.test(name) ? 'Comida' : 'Coisas';
+}

@@ -1,11 +1,13 @@
 import { HEAD, foto, queixo, ransom } from './comum.js';
-import { CATALOG, FOOD_TYPES, PEOPLE, foodType } from './catalog.js?v=6';
+import { CATALOG, FOOD_TYPES, PEOPLE } from './catalog.js?v=7';
+import { MAX_NAME, lista } from './dados.js?v=1';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
-const API = LOCAL_API
-  ? `http://${location.hostname}:5001/pda-2627/europe-west1/festa`
-  : 'https://europe-west1-pda-2627.cloudfunctions.net/festa';
+/* ?emulator em localhost usa a base de dados de teste (lista-teste.mjs); tudo o resto usa a verdadeira. O endereço é público: são as regras que limitam o que se escreve */
+const db = lista(LOCAL_API
+  ? `http://${location.hostname}:5001`
+  : 'https://pda-2627-default-rtdb.europe-west1.firebasedatabase.app');
 const SESSION = 'pa2027-eu';
 const $ = selector => document.querySelector(selector);
 if (LOCAL_API) {
@@ -16,7 +18,7 @@ const fixedCards = CATALOG.map(item => ({ ...item, owners: [] }));
 
 function apiError(error, fallback) {
   if (error instanceof TypeError || error?.name === 'AbortError') {
-    return 'Não foi possível ligar à API da festa. Confirma que foi publicada no Firebase e tenta novamente.';
+    return 'Sem ligação à lista. Tenta outra vez.';
   }
   return error?.message || fallback;
 }
@@ -32,31 +34,11 @@ function chosenIdentity(value) {
   }
 }
 
-async function enter(identity) {
-  state.me = await request('/register', { method: 'POST', body: identity });
-  chosenIdentity(identity);
-}
-
-async function request(path, { method = 'GET', body, token } = {}) {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 9000);
-  try {
-    const response = await fetch(`${API}${path}`, {
-      method,
-      cache: 'no-store',
-      signal: controller.signal,
-      headers: {
-        ...(body && { 'Content-Type': 'application/json' }),
-        ...(token && { Authorization: `Bearer ${token}` })
-      },
-      ...(body && { body: JSON.stringify(body) })
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Não foi possível guardar. Tenta novamente.');
-    return result;
-  } finally {
-    clearTimeout(timeout);
-  }
+function enter(identity) {
+  const person = PEOPLE.find(({ face }) => face === Number(identity.face));
+  if (!person) throw new Error('Escolhe quem és.');
+  state.me = { ...person, id: `f${person.face}` };
+  chosenIdentity({ face: person.face });
 }
 
 function status(message = '', error = false) {
@@ -106,16 +88,18 @@ function slot(card, person) {
 }
 
 function leave(card) {
-  /* o que só eu juntei e só eu levo desaparece da lista; o resto fica para os outros */
-  const gone = card.creatorId === state.me.id && !card.suggestion && card.owners.length === 1;
+  /* o que só eu levo desaparece da lista; o que é da casa ou foi sugerido fica para os outros */
+  const gone = !card.fixed && !card.suggestion && card.owners.length === 1;
   if (gone && !confirm(`Tirar “${card.name}” da lista?`)) return;
-  doAction(card, gone ? send('DELETE', '/items') : send('POST', '/release'))();
+  doAction(card, item => db.leave(state.me.id, item))();
 }
 
 /* quem leva; ao lado (ou sozinha, se ainda é de ninguém), a minha cara pequena e meio transparente: um toque e levo */
 function people(card) {
   const box = el('div', 'quem');
-  box.append(...card.owners.map(person => slot(card, person)));
+  /* eu fico sempre no fim, no sítio onde estava a cara transparente */
+  const last = person => person.id === state.me?.id;
+  box.append(...[...card.owners].sort((a, b) => last(a) - last(b)).map(person => slot(card, person)));
   if (state.me?.face && !isMine(card)) {
     const ghost = el('button', 'pessoa talvez');
     ghost.type = 'button';
@@ -136,9 +120,8 @@ async function join(card, ghost) {
   ghost.querySelector('.mais').replaceWith(el('span', 'etiqueta', state.me.name));
   ghost.classList.add('vai');
   try {
-    await Promise.all([send('POST', chosen(card) ? '/join' : '/claim')(card), new Promise(done => setTimeout(done, 480))]);
-    const board = await request('/board');
-    state.cards = board.cards;
+    await Promise.all([db.join(state.me, card), new Promise(done => setTimeout(done, 480))]);
+    state.cards = await db.cards();
     status();
   } catch (error) {
     status(apiError(error, 'Não foi possível guardar. Tenta novamente.'), true);
@@ -177,12 +160,6 @@ function doAction(card, action) {
   };
 }
 
-const send = (method, path, extra) => card => request(`${path}/${encodeURIComponent(card.id)}`, {
-  method,
-  body: { ...extra, ...(state.manage && { manage: true }) },
-  token: state.me.token
-});
-
 function askDelete(card) {
   state.deleting = card.id;
   window.setTimeout(() => {
@@ -194,8 +171,8 @@ function askDelete(card) {
 }
 
 function renameCard(card) {
-  const name = (prompt('Mudar para:', card.name) || '').trim().replace(/\s+/g, ' ').slice(0, 40);
-  if (name && name !== card.name) doAction(card, send('POST', '/rename', { name }))();
+  const name = (prompt('Mudar para:', card.name) || '').trim();
+  if (name && name !== card.name) doAction(card, item => db.rename(item, name))();
 }
 
 const isMine = card => !!state.me && !!card.owners?.some(owner => owner.id === state.me.id);
@@ -208,13 +185,14 @@ function cardNode(card) {
   if (card.category === 'Comida') text.append(el('p', 'tipo', capital(typeOf(card))));
 
   const actions = el('div', 'accoes');
-  const created = !card.fixed && !card.legacy && !!state.me && card.creatorId === state.me.id;
-  if (state.manage && chosen(card) && !mine) actions.append(actionButton(card, 'Já não leva', 'simples', doAction(card, send('POST', '/release'))));
+  const mySuggestion = card.suggestion && state.me?.face === 11 && !chosen(card);
+  const stays = card.fixed || card.suggestion || card.owners.length > 1;
+  if (state.manage && chosen(card) && !mine && stays) actions.append(actionButton(card, 'Já não leva', 'simples', doAction(card, item => db.leave(item.owners[0].id, item))));
   if (state.manage && !card.fixed) actions.append(actionButton(card, 'Mudar', 'simples', () => renameCard(card)));
-  if (!card.fixed && !card.legacy && (state.manage || (created && !chosen(card)))) {
+  if (!card.fixed && (state.manage || mySuggestion)) {
     const sure = state.deleting === card.id;
     actions.append(actionButton(card, sure ? 'Apagar mesmo' : 'Apagar', 'simples perigo', sure
-      ? doAction(card, send('DELETE', '/items'))
+      ? doAction(card, db.remove)
       : () => askDelete(card)));
   }
   if (actions.childElementCount) text.append(actions);
@@ -223,7 +201,7 @@ function cardNode(card) {
 }
 
 const plurals = { prato: 'pratos', entrada: 'entradas', petisco: 'petiscos', sobremesa: 'sobremesas' };
-const typeOf = card => FOOD_TYPES.includes(card.foodType) ? card.foodType : foodType(card.name);
+const typeOf = card => card.foodType;
 const capital = text => text[0].toUpperCase() + text.slice(1);
 const listed = parts => new Intl.ListFormat('pt-PT').format(parts);
 function foodSummary() {
@@ -263,10 +241,8 @@ function render() {
 }
 
 async function refresh() {
-  const board = await request('/board');
-  state.cards = board.cards;
+  state.cards = await db.cards();
   render();
-  return board;
 }
 
 function showPersonDialog() {
@@ -290,7 +266,7 @@ async function registerPerson(face, button) {
   button.disabled = true;
   $('#person-error').hidden = true;
   try {
-    await enter({ face });
+    enter({ face });
     $('#people-dialog').close();
     await refresh();
     status();
@@ -305,6 +281,7 @@ async function registerPerson(face, button) {
 
 /* ---------- adicionar: cada andar tem o seu botão; na comida escolhe-se primeiro o tipo ---------- */
 const form = $('#item-form');
+$('#item-name').maxLength = MAX_NAME;
 const questions = { prato: 'Que prato levas?', entrada: 'Que entrada levas?', petisco: 'Que petisco levas?', sobremesa: 'Que sobremesa levas?', 'outra comida': 'Que comida levas?', Jogos: 'Que jogo levas?', Coisas: 'Que coisa levas?' };
 let adding = {};
 function formError(message = '') {
@@ -350,15 +327,7 @@ form.addEventListener('submit', async event => {
   $('#save-item').disabled = true;
   formError();
   try {
-    await request('/items', {
-      method: 'POST',
-      body: {
-        ...adding,
-        name: $('#item-name').value.trim().replace(/\s+/g, ' '),
-        ...($('#suggestion-input').checked && { suggestion: true })
-      },
-      token: state.me.token
-    });
+    await db.add(state.me, { ...adding, name: $('#item-name').value, suggestion: $('#suggestion-input').checked });
     $('#item-dialog').close();
     await refresh();
     status();
@@ -427,7 +396,7 @@ async function start() {
 
 async function tryEnter(identity) {
   try {
-    await enter(identity);
+    enter(identity);
     await refresh();
     status();
   } catch (error) {
