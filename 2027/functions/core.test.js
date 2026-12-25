@@ -206,3 +206,34 @@ test('a typed guest from the old list keeps their items; typed names cannot take
   assert.equal(board.cards.find(item => item.name === 'Vinho').ownerId, guest.data.id);
   assert.equal((await api.request('POST', '/register', { name: 'Boa' })).statusCode, 409);
 });
+
+test('managing the list can release, rename and delete what others added; without it that is refused', async () => {
+  const db = new MemoryDb();
+  const api = client(makeHandler({ db }));
+  const ana = (await api.request('POST', '/register', { name: 'Ana' })).data;
+  const rui = (await api.request('POST', '/register', { name: 'Rui' })).data;
+  const item = (await api.request('POST', '/items', { name: 'Quiche', category: 'Comida', foodType: 'prato' }, ana.token)).data;
+  const cards = async () => (await api.request('GET', '/board')).data.cards;
+  assert.equal((await api.request('POST', `/release/${item.id}`, {}, rui.token)).statusCode, 403);
+  assert.equal((await api.request('POST', `/rename/${item.id}`, { name: 'Tarte' }, rui.token)).statusCode, 403);
+  assert.equal((await api.request('POST', `/rename/${item.id}`, { name: 'Bolo', manage: true }, rui.token)).statusCode, 409);
+  assert.equal((await api.request('POST', `/rename/${item.id}`, { name: 'Tarte', manage: true }, rui.token)).statusCode, 200);
+  assert.equal((await api.request('POST', `/release/${item.id}`, { manage: true }, rui.token)).statusCode, 200);
+  assert.equal((await cards()).find(card => card.id === item.id).ownerName, '');
+  assert.equal((await api.request('DELETE', `/items/${item.id}`, { manage: true }, rui.token)).statusCode, 200);
+  assert.equal((await cards()).some(card => card.id === item.id), false);
+});
+
+test('old-list items can be dropped by their owner or whoever manages the list', async () => {
+  const db = new MemoryDb();
+  db.data.festa.f4.items = ['Bolo', 'Vinho'];
+  const api = client(makeHandler({ db }));
+  const adri = (await api.request('POST', '/register', { face: 4 })).data;
+  const bea = (await api.request('POST', '/register', { face: 13 })).data;
+  const id = async name => (await api.request('GET', '/board')).data.cards.find(card => card.name === name).id;
+  assert.equal((await api.request('POST', `/release/${await id('Bolo')}`, {}, bea.token)).statusCode, 403);
+  assert.equal((await api.request('POST', `/release/${await id('Bolo')}`, {}, adri.token)).statusCode, 200);
+  assert.deepEqual(db.data.festa.f4.items, ['Vinho']);
+  assert.equal((await api.request('POST', `/rename/${await id('Vinho')}`, { name: 'Vinho verde', manage: true }, bea.token)).statusCode, 200);
+  assert.deepEqual(db.data.festa.f4.items, ['Vinho verde']);
+});

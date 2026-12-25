@@ -32,6 +32,19 @@ function legacyCategory(name) {
     : 'Coisas';
 }
 
+const legacyId = (personId, name) => `legacy_${createHash('sha256').update(`${personId}:${normalizeName(name)}`).digest('hex').slice(0, 24)}`;
+
+// Muda (ou tira, com name vazio) uma coisa da lista antiga, a pedido de quem a leva ou de quem gere.
+async function changeLegacy(db, person, id, manage, name) {
+  const festa = await read(db, 'festa');
+  const owner = legacyPeople(festa).find(entry => entry.items.some(item => legacyId(entry.id, item) === id));
+  if (!owner) throw new HttpError(404, 'Essa coisa já não está na lista.');
+  const own = person.face !== undefined ? owner.id === `f${person.face}` : normalizeName(owner.name) === normalizeName(person.name);
+  if (!own && !manage) throw new HttpError(403, 'Só quem leva esta coisa a pode retirar.');
+  await transaction(db, `festa/${owner.id}/items`, current => current && Object.values(current)
+    .map(item => legacyId(owner.id, cleanText(item)) === id ? name : item).filter(Boolean));
+}
+
 export function makeBoard(organization, festa) {
   const participants = organization?.participants || {};
   const storedItems = organization?.items || {};
@@ -48,7 +61,7 @@ export function makeBoard(organization, festa) {
       const normalized = normalizeName(name);
       if (usedNames.has(normalized)) continue;
       usedNames.add(normalized);
-      const id = `legacy_${createHash('sha256').update(`${person.id}:${normalized}`).digest('hex').slice(0, 24)}`;
+      const id = legacyId(person.id, name);
       cards.push({
         id,
         name,
@@ -200,6 +213,8 @@ export function makeHandler({ db }) {
       }
 
       const person = await identify(db, req);
+      // Cinco toques no 2027: não há palavra-passe, é uma festa entre amigos.
+      const manage = bodyOf(req).manage === true;
       if (req.method === 'POST' && route === '/profile') {
         return res.json(await rename(db, person, validateName(bodyOf(req).name)));
       }
@@ -243,8 +258,12 @@ export function makeHandler({ db }) {
 
       const release = route.match(/^\/release\/([a-zA-Z0-9_-]{6,80})$/);
       if (req.method === 'POST' && release) {
+        if (release[1].startsWith('legacy_')) {
+          await changeLegacy(db, person, release[1], manage, '');
+          return res.json({ ok: true });
+        }
         const result = await transaction(db, `organizacao/items/${release[1]}`, current => {
-          if (!current || current.claimedBy !== person.id) return;
+          if (!current || !current.claimedBy || (!manage && current.claimedBy !== person.id)) return;
           if (current.fixed) {
             const { claimedBy, ...item } = current;
             return item;
@@ -255,10 +274,31 @@ export function makeHandler({ db }) {
         return res.json({ ok: true });
       }
 
+      const renamed = route.match(/^\/rename\/([a-zA-Z0-9_-]{6,80})$/);
+      if (req.method === 'POST' && renamed) {
+        if (!manage) throw new HttpError(403, 'Só quem gere a lista pode mudar nomes.');
+        const id = renamed[1];
+        const itemName = requireItemName(bodyOf(req).name);
+        const board = makeBoard(await read(db, 'organizacao'), await read(db, 'festa'));
+        if (board.cards.some(card => card.id !== id && normalizeName(card.name) === normalizeName(itemName))) {
+          throw new HttpError(409, 'Já existe uma coisa com esse nome.');
+        }
+        if (id.startsWith('legacy_')) {
+          await changeLegacy(db, person, id, manage, itemName);
+          return res.json({ ok: true });
+        }
+        const result = await transaction(db, `organizacao/items/${id}`, current => {
+          if (!current || current.fixed) return;
+          return { ...current, name: itemName };
+        });
+        if (!result.committed) throw new HttpError(404, 'Essa coisa já não está na lista.');
+        return res.json({ ok: true });
+      }
+
       const remove = route.match(/^\/items\/([a-zA-Z0-9_-]{6,80})$/);
       if (req.method === 'DELETE' && remove) {
         const result = await transaction(db, `organizacao/items/${remove[1]}`, current => {
-          if (!current || current.fixed || current.createdBy !== person.id) return;
+          if (!current || current.fixed || (!manage && current.createdBy !== person.id)) return;
           return null;
         });
         if (!result.committed) throw new HttpError(403, 'Só quem juntou esta coisa a pode apagar.');

@@ -4,44 +4,50 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noimageindex">
-<meta name="theme-color" content="#fffaf0">
+<meta name="theme-color" content="#ffffff">
 <title>Quem leva o quê · Passagem de ano 2026-27</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=9">
+<link rel="stylesheet" href="board.css?v=12">
 </head>
 <body>
 <header id="top">
-  <a id="brand" href="index.html" aria-label="Página inicial">2027</a>
-  <a id="back-link" href="index.html">Página inicial</a>
+  <div id="ti" role="img" aria-label="2027"></div>
+  <a id="back-link" href="index.html"><span aria-hidden="true">←</span>Página inicial</a>
 </header>
 <main>
-  <section id="party-board" aria-labelledby="board-heading">
-    <div id="board-intro">
-      <h1 id="board-heading">Quem leva o quê</h1>
-      <p>Adiciona o que levas.</p>
-      <div id="hello" hidden><strong id="hello-name"></strong></div>
-    </div>
-    <p id="board-status" role="status" hidden></p>
-    <section class="board-category" aria-labelledby="food-heading">
-      <h2 id="food-heading">Comida</h2>
-      <p id="food-summary" class="food-summary" aria-live="polite">A carregar</p>
-      <div id="food-cards" class="board-grid"></div>
-    </section>
-    <section class="board-category" aria-labelledby="things-heading">
-      <h2 id="things-heading">Coisas</h2>
-      <div id="things-cards" class="board-grid"></div>
-    </section>
-    <p id="beverage"><strong>Bebida:</strong> cada um traz a sua. Não se preocupem com o gelo.</p>
-    <button id="add-button" type="button" disabled>Juntar uma coisa</button>
+  <section id="entrada" class="andar">
+    <h1 class="papel" id="board-heading">Quem leva o quê</h1>
+    <svg id="bandeiras" aria-hidden="true"></svg>
+    <div id="hello" hidden><div id="hello-face"></div><div><h2 id="hello-name"></h2><p id="hello-items"></p></div></div>
+    <p id="board-status" class="aviso" role="status" hidden></p>
+    <p id="gerir" class="aviso" hidden>Estás a gerir a lista. <button id="gerir-sair" class="simples" type="button">Sair</button></p>
+  </section>
+  <section id="comida" class="andar" aria-labelledby="food-heading">
+    <h2 id="food-heading">Comida</h2>
+    <p id="food-summary" aria-live="polite">A carregar…</p>
+    <div id="food-cards" class="linhas"></div>
+    <p id="beverage">Bebida: cada um traz a sua. Não se preocupem com o gelo.</p>
+  </section>
+  <section id="coisas" class="andar" aria-labelledby="things-heading">
+    <h2 id="things-heading">Coisas</h2>
+    <div id="things-cards" class="linhas"></div>
   </section>
 </main>
-<footer id="music">
-  <a href="https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl?si=572eff304b6448d8&amp;pt=38a5457b16ab966fdc5b8f4ad5a5d70a" target="_blank" rel="noopener">Abrir a playlist no Spotify</a>
-</footer>
-<dialog id="people-dialog" aria-labelledby="people-title"><h2 id="people-title">Quem és tu?</h2><div id="people-choices"></div><p id="person-error" role="alert" hidden></p></dialog>
-<dialog id="item-dialog" aria-labelledby="item-title"><h2 id="item-title">O que levas?</h2><form id="item-form"><label for="item-name">Nome da coisa</label><input id="item-name" maxlength="40" autocomplete="off" required><label id="category-label" for="category-trigger">Categoria</label><select id="item-category"><option>Comida</option><option>Coisas</option></select><div id="food-subcategory"><label id="food-type-label" for="food-type-trigger">Tipo de comida</label><select id="item-food-type" required><option value="sobremesa">Sobremesa</option><option value="petisco">Petisco</option><option value="entrada">Entrada</option><option value="prato">Prato</option><option value="outra comida">Outra comida</option></select></div><label id="suggestion-option" hidden><input id="suggestion-input" type="checkbox"> Sugestão para alguém levar</label><div id="dialog-actions"><button id="save-item" type="submit">Juntar</button><button id="cancel-item" type="button">Cancelar</button></div></form></dialog>
-<script type="module" src="board.js?v=10"></script>
+<section id="chao" class="andar" aria-label="Música">
+  <a id="spotify" href="https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl?si=572eff304b6448d8&amp;pt=38a5457b16ab966fdc5b8f4ad5a5d70a" target="_blank" rel="noopener">Juntar músicas no Spotify</a>
+</section>
+<div id="foot"><button id="add-button" class="preto" type="button" disabled>Juntar uma coisa</button></div>
+<dialog id="people-dialog" aria-labelledby="people-title"><h2 id="people-title" class="papel" tabindex="-1" autofocus>Quem és tu?</h2><div id="people-choices"></div><p id="person-error" role="alert" hidden></p></dialog>
+<dialog id="item-dialog" aria-labelledby="item-title"><h2 id="item-title">O que levas?</h2><form id="item-form">
+  <label>Nome<input id="item-name" maxlength="40" minlength="2" autocomplete="off" required></label>
+  <fieldset><legend>Tipo</legend><div class="opcoes"><label><input type="radio" name="category" value="Comida" checked>Comida</label><label><input type="radio" name="category" value="Coisas">Coisas</label></div></fieldset>
+  <fieldset id="food-subcategory"><legend>Que comida?</legend><div class="opcoes"><label><input type="radio" name="foodType" value="sobremesa" checked>Sobremesa</label><label><input type="radio" name="foodType" value="petisco">Petisco</label><label><input type="radio" name="foodType" value="entrada">Entrada</label><label><input type="radio" name="foodType" value="prato">Prato</label><label><input type="radio" name="foodType" value="outra comida">Outra</label></div></fieldset>
+  <label id="suggestion-option" hidden><input id="suggestion-input" type="checkbox">É só uma sugestão, para alguém levar</label>
+  <p id="item-error" role="alert" hidden></p>
+  <div id="dialog-actions"><button id="save-item" class="preto" type="submit">Juntar</button><button id="cancel-item" class="simples" type="button">Cancelar</button></div>
+</form></dialog>
+<script type="module" src="board.js?v=13"></script>
 </body>
 </html>
