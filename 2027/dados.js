@@ -6,6 +6,7 @@ import { CATALOG, PEOPLE, categoryOf, foodType } from './catalog.js?v=7';
 const KINDS = { p: ['Comida', 'prato'], e: ['Comida', 'entrada'], t: ['Comida', 'petisco'], s: ['Comida', 'sobremesa'], o: ['Comida', 'outra comida'], j: ['Jogos'], c: ['Coisas'] };
 const DELETED = '(apagado)'; /* as regras não deixam remover: quem tem este nome não aparece */
 const IDEAS = 'x0'; /* sugestões, que podem não ser de ninguém */
+const HIDDEN = ' #x'; /* em x0, 'Coluna #x' quer dizer que a Coluna do catálogo foi apagada ou mudou de nome */
 export const MAX_NAME = 37;
 
 export const normal = name => name.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-PT');
@@ -23,10 +24,12 @@ const same = (text, card) => normal(unpack(text).name) === normal(card.name);
 
 /* de uma lista por pessoa para um cartão por coisa */
 export function makeCards(festa) {
-  const cards = new Map(CATALOG.map(item => [normal(item.name), { ...item, owners: [] }]));
+  const hidden = itemsOf(festa?.[IDEAS]).filter(text => text.endsWith(HIDDEN)).map(text => normal(text.slice(0, -HIDDEN.length)));
+  const cards = new Map(CATALOG.filter(item => !hidden.includes(normal(item.name))).map(item => [normal(item.name), { ...item, owners: [] }]));
   const order = id => id[0] === 'f' ? +id.slice(1) : 1000;
   for (const id of Object.keys(festa || {}).sort((a, b) => order(a) - order(b))) {
     for (const text of itemsOf(festa[id])) {
+      if (id === IDEAS && text.endsWith(HIDDEN)) continue;
       const item = unpack(text), key = normal(item.name);
       if (!cards.has(key)) cards.set(key, { id: `n-${key}`, ...item, owners: [] });
       const card = cards.get(key);
@@ -80,7 +83,10 @@ export function lista(base) {
     cards: async () => makeCards(await read()),
     join: (me, card) => change(me.id, items => [...without(card)(items), pack(card)]),
     leave: (id, card) => change(id, without(card)),
-    remove: card => everyone(card, without(card)),
+    async remove(card) {
+      if (card.fixed) await change(IDEAS, items => [...items, card.name + HIDDEN]);
+      await everyone(card, without(card));
+    },
     async add(me, item) {
       const name = checked(item.name);
       await free(name);
@@ -89,6 +95,8 @@ export function lista(base) {
     async rename(card, value) {
       const name = checked(value);
       await free(name, card.name);
+      /* o que vem com o site passa a ser uma sugestão com o nome novo */
+      if (card.fixed) await change(IDEAS, items => [...items, card.name + HIDDEN, pack({ ...card, name })]);
       await everyone(card, items => items.map(item => same(item, card) ? pack({ ...card, name }) : item));
     }
   };

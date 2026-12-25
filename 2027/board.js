@@ -1,6 +1,6 @@
 import { HEAD, foto, queixo, ransom } from './comum.js';
 import { CATALOG, FOOD_TYPES, PEOPLE } from './catalog.js?v=7';
-import { MAX_NAME, lista } from './dados.js?v=1';
+import { MAX_NAME, lista } from './dados.js?v=2';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
@@ -188,8 +188,8 @@ function cardNode(card) {
   const mySuggestion = card.suggestion && state.me?.face === 11 && !chosen(card);
   const stays = card.fixed || card.suggestion || card.owners.length > 1;
   if (state.manage && chosen(card) && !mine && stays) actions.append(actionButton(card, 'Já não leva', 'simples', doAction(card, item => db.leave(item.owners[0].id, item))));
-  if (state.manage && !card.fixed) actions.append(actionButton(card, 'Mudar', 'simples', () => renameCard(card)));
-  if (!card.fixed && (state.manage || mySuggestion)) {
+  if (state.manage) actions.append(actionButton(card, 'Mudar', 'simples', () => renameCard(card)));
+  if (state.manage || mySuggestion) {
     const sure = state.deleting === card.id;
     actions.append(actionButton(card, sure ? 'Apagar mesmo' : 'Apagar', 'simples perigo', sure
       ? doAction(card, db.remove)

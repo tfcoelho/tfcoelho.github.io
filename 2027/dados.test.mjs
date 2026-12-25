@@ -56,6 +56,22 @@ test('uma sugestão fica na lista mesmo sem dono', async () => {
   await db.remove(await card('Copos'));
   assert.equal(await card('Copos'), undefined);
 });
+test('o que vem com o site também se muda e se apaga', async () => {
+  await db.join(who(5), await card('Projetor'));
+  await db.rename(await card('Projetor'), 'Projetor e tela');
+  assert.equal(await card('Projetor'), undefined);
+  assert.equal(await owners('Projetor e tela'), 'Ba');
+  await db.leave('f5', await card('Projetor e tela'));
+  assert.equal(await owners('Projetor e tela'), '');
+  await db.remove(await card('Projetor e tela'));
+  assert.equal(await card('Projetor e tela'), undefined);
+  await db.join(who(5), await card('Cadeiras extra'));
+  await db.remove(await card('Cadeiras extra'));
+  assert.equal(await card('Cadeiras extra'), undefined);
+  assert.equal((await db.cards()).some(entry => entry.name.includes('#')), false);
+  await db.add(who(11), { name: 'Cadeiras extra', category: 'Coisas', suggestion: true });
+  assert.equal(await owners('Cadeiras extra'), '');
+});
 test('mudar o nome muda para todos', async () => {
   await db.join(who(5), await card('Bolo'));
   await assert.rejects(db.rename(await card('Bolo'), 'Coluna'), /Já existe/);
