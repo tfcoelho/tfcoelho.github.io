@@ -1,4 +1,4 @@
-/* node --test PDA/dados.test.mjs */
+/* node --test pda/dados.test.mjs */
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
