@@ -3,7 +3,7 @@ export const FOOD_TYPES = ['prato', 'entrada', 'petisco', 'sobremesa', 'outra co
 
 export const PEOPLE = [
   [4, 'Adri', 'gente/41-r.webp'],
-  [5, 'Ba', 'gente/26-r.webp'],
+  [5, 'Bá', 'gente/26-r.webp'],
   [7, 'Patrão', 'gente/7-r.webp'],
   [9, 'Megui', 'gente/45-r.webp'],
   [11, 'Boa', 'gente/28-r.webp'],

@@ -1,6 +1,6 @@
 import { HEAD, foto, queixo, ransom } from './comum.js';
-import { CATALOG, FOOD_TYPES, PEOPLE } from './catalog.js?v=7';
-import { MAX_NAME, lista } from './dados.js?v=2';
+import { CATALOG, FOOD_TYPES, PEOPLE } from './catalog.js?v=8';
+import { MAX_NAME, lista } from './dados.js?v=3';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');

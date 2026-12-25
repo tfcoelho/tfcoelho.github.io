@@ -60,7 +60,7 @@ test('o que vem com o site também se muda e se apaga', async () => {
   await db.join(who(5), await card('Projetor'));
   await db.rename(await card('Projetor'), 'Projetor e tela');
   assert.equal(await card('Projetor'), undefined);
-  assert.equal(await owners('Projetor e tela'), 'Ba');
+  assert.equal(await owners('Projetor e tela'), 'Bá');
   await db.leave('f5', await card('Projetor e tela'));
   assert.equal(await owners('Projetor e tela'), '');
   await db.remove(await card('Projetor e tela'));
@@ -76,7 +76,7 @@ test('mudar o nome muda para todos', async () => {
   await db.join(who(5), await card('Bolo'));
   await assert.rejects(db.rename(await card('Bolo'), 'Coluna'), /Já existe/);
   await db.rename(await card('Bolo'), 'Bolo-rei');
-  assert.equal(await owners('Bolo-rei'), 'Adri,Ba');
+  assert.equal(await owners('Bolo-rei'), 'Adri,Bá');
   assert.equal(await card('Bolo'), undefined);
 });
 test('dois telemóveis da mesma pessoa ao mesmo tempo não perdem nada', async () => {

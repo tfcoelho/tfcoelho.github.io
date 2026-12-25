@@ -1,7 +1,7 @@
 /* O que as três versões partilham: pessoas, memória neste navegador, contagem e retícula. */
 export const FACES = [4, 5, 7, 9, 11, 13, 15, 17, 19];
 /* nomes já conhecidos, e a segunda expressão de quem tem duas fotografias */
-export const NAMES = { 4: 'Adri', 5: 'Ba', 7: 'Patrão', 9: 'Megui', 11: 'Boa', 13: 'Bea', 15: 'Teresa', 17: 'Tio', 19: 'Andreia' }, ALT = { 7: 8, 9: 10, 11: 12, 13: 14, 15: 16, 17: 18, 19: 20 };
+export const NAMES = { 4: 'Adri', 5: 'Bá', 7: 'Patrão', 9: 'Megui', 11: 'Boa', 13: 'Bea', 15: 'Teresa', 17: 'Tio', 19: 'Andreia' }, ALT = { 7: 8, 9: 10, 11: 12, 13: 14, 15: 16, 17: 18, 19: 20 };
 /* escala de cada corpo, para todos medirem o mesmo do ombro aos pés */
 export const CORPO = {7:.96,9:1.02,21:.968,34:1.012,23:.978,38:1.04,43:.975};
 /* cabeças: [largura, parte da imagem abaixo do queixo, tamanho do corpo, desvio do pescoço em relação ao meio da imagem (centésimos), quanto a cabeça desce (ombros nus, sem pescoço)] */

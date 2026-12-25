@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 
 const festa = {
-  f4: { name: 'Adri', items: ['Bolo'] }, f5: { name: 'Ba', items: ['Húmus e pão'] }, f7: { name: 'Patrão', items: ['Coluna', 'Jogos'] },
+  f4: { name: 'Adri', items: ['Bolo'] }, f5: { name: 'Bá', items: ['Húmus e pão'] }, f7: { name: 'Patrão', items: ['Coluna', 'Jogos'] },
   f9: { name: 'Megui', items: ['Salada'] }, f13: { name: 'Bea', items: ['Sobremesa'] }, f11: { name: 'Boa', items: ['Gelo'] }
 };
 const text = value => typeof value === 'string' && value.length <= 40;
