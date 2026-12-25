@@ -163,18 +163,22 @@ const uC = V(0, 0, 0), uL = V(0, 0, 0); let real = 0; const loop = () => {
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, busy = false;
-/* O scroll muda a luz e o céu; os convidados ficam no mesmo cenário. */
+/* O scroll muda a luz e o enquadramento; os convidados ficam no jardim. */
 let T0 = 0, Tt = 0, auto = false, vel = .2;
 function scrollScene() {
-  Tt = .28 * clamp(window.scrollY / Math.max(1, $('#stage').offsetHeight));
+  if (busy) return;
+  const scroll = $('#scene-scroll');
+  Tt = clamp((window.scrollY - scroll.offsetTop) / Math.max(1, scroll.offsetHeight - innerHeight));
   auto = false;
   suja = true;
 }
 addEventListener('scroll', scrollScene, { passive: true });
 function scrub(dt) {
   const antes = T0, max = (calm ? 99 : auto ? vel : 3.5) * dt; T0 += clamp((Tt - T0) * (1 - Math.exp(-(calm ? 30 : 14) * dt)), -max, max); if (Math.abs(Tt - T0) < 2e-4) T0 = Tt; const anda = T0 !== antes; if (anda) suja = true;
-  const n = clamp(T0 / .28);
-  if (n !== night) setNight(n);
+  if (T0 !== night) setNight(T0);
+  from = P.garden;
+  to = P.wide;
+  ck = suave(T0);
   u = 0;
   ppl.forEach(p => { p.en = 0; p.g.visible = true; p.anda = anda; });
 }
@@ -191,6 +195,8 @@ function walk(dt) {
 function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.2 + (i % 5) * .18, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
 const showAll = () => ppl.forEach(p => p.g.visible = true);
 const corre = (t, v = .2) => { auto = true; vel = v; Tt = t; };
+const boardLink = $('#board-nav');
+if (new URLSearchParams(location.search).has('emulator')) boardLink.search = '?emulator';
 /* ---------- percurso da cena, sem bloquear o quadro de organização ---------- */
 let indo = false;
 const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; };
@@ -201,11 +207,11 @@ const vao = (a, b, d) => { $('#v').hidden = false; return tw(d, k => recorte(Mat
 const ray = new T.Raycaster(); cv.onclick = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); const hit = ppl.filter(p => p.g.visible && ray.intersectObject(p.g, true).length), far = p => { const v = V(p.g.position.x, p.g.position.y + p.h.position.y + .9, p.g.position.z).project(cam); return Math.hypot(((v.x + 1) / 2 * r.width) - (e.clientX - r.left), ((1 - v.y) / 2 * r.height) - (e.clientY - r.top)); }, p = hit.sort((a, b) => far(a) - far(b))[0]; if (p) p.jump = 1; };
 async function midnight() {
   if (busy) return; busy = true; const id = run; $('#foot').inert = true; if (night < 1) { const n = night; tw(2.6, k => setNight(n + (1 - n) * k), t => t); }
-  titulo(''); inicio(); corre(.28, .45); showAll(); ppl.forEach((p, i) => setTimeout(() => p.jump = 1, i * 90)); await wait(1.4);
+  titulo(''); inicio(); corre(1, .45); showAll(); ppl.forEach((p, i) => setTimeout(() => p.jump = 1, i * 90)); await wait(1.4);
   for (let i = 10; i; i--) { if (id !== run) return; $('#n').replaceChildren(ransom(String(i), i * 77)); if (i < 4) ppl.forEach(p => p.jump = .7); await new Promise(r => setTimeout(r, 1000)); }
   party = 1; $('#n').className = 'w'; $('#n').replaceChildren(ransom('Feliz 2027', 21)); setDoor(0); const tall = cam.aspect < 1, R = tall ? 5 : 12;
   for (let i = 0; i < (calm ? 10 : 32); i++) { burst(rnd(-R, R), rnd(tall ? 11 : 8.500, tall ? 19 : 14), rnd(-24, -17), rnd(2.8, 5.4)); if (i === 7) { $('#n').replaceChildren(); } if (i % 3 === 0) ppl.forEach(p => { if (Math.random() < .6) p.jump = 1; }); if (i % 6 === 0) confetti(rnd(-4, 4), 7, 3, 60); await new Promise(r => setTimeout(r, calm ? 1100 : 430)); }
-  party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#foot').inert = false; busy = auto = false; T0 = Tt = .28; inicio();
+  party = 0; $('#n').replaceChildren(); $('#n').className = ''; $('#foot').inert = false; busy = auto = false; T0 = Tt = clamp(window.scrollY / Math.max(1, $('#scene-scroll').offsetHeight - innerHeight)); inicio();
 }
 /* contagem: cada algarismo é um recorte de revista, e só troca de papel e de letra quando muda */
 const PAPEL = [['#f7c600', '#14161a'], ['#14161a', '#fff'], ['#ffb9d6', '#a30d1f'], ['#a9dbe3', '#14161a'], ['#e4574a', '#fff']], LETRA = ['"Archivo Black"', '"Abril Fatface"', 'Anton', '"Courier Prime"'], conta = $('#t'), algs = []; let falta = '';

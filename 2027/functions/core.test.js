@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { foodType } from '../catalog.js';
 import { makeHandler, normalizeName } from './core.js';
 
 class MemoryDb {
@@ -50,6 +51,14 @@ function client(handler) {
 
 test('name comparison ignores accents, case, and repeated spaces', () => {
   assert.equal(normalizeName('  JoÃO   da   Sílva '), 'joao da silva');
+});
+
+test('food names are grouped into useful planning types', () => {
+  assert.equal(foodType('Bolo'), 'sobremesa');
+  assert.equal(foodType('Húmus e pão'), 'entrada');
+  assert.equal(foodType('Petiscos variados'), 'petisco');
+  assert.equal(foodType('Salada'), 'prato');
+  assert.equal(foodType('Comida especial'), 'outra comida');
 });
 
 test('legacy records remain intact and visible; old names cannot be registered twice', async () => {

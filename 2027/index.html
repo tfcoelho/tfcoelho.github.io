@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
-<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="./comum.js"><link rel="modulepreload" href="board.js">
+<link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="./comum.js">
 <style>
 *{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
 :root{--h:calc(58px + env(safe-area-inset-top));--f:calc(84px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
@@ -29,113 +29,32 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #ti{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 
 html,body{height:auto;min-height:100%}body{position:relative;inset:auto;overflow-x:hidden;overflow-y:auto;position:relative}body::before{display:none}
-#stage{position:relative;height:100svh;min-height:560px;overflow:hidden;background:#92c7ea}
+#scene-scroll{height:200svh;position:relative}
+#stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:#92c7ea}
 #c{top:var(--h);height:calc(100% - var(--h) - var(--f));}
 #v,#n,#q{position:absolute}
 #foot{position:absolute;left:0;right:0;bottom:0}
 #board-nav{position:absolute;z-index:4;left:50%;top:calc(var(--h) + 16px);transform:translateX(-50%) rotate(-2deg);min-height:50px;padding:0 21px;background:#ffe39a;box-shadow:3px 5px 0 #14161a,0 9px 20px #14161a44;text-decoration:none;display:flex;align-items:center;justify-content:center;font:700 clamp(18px,3vw,24px)/1 "Archivo Black",sans-serif;white-space:nowrap;pointer-events:auto}
 #top{z-index:8}
-#party-board{position:relative;z-index:1;background:#fffaf0;padding:clamp(28px,6vw,68px) max(18px,calc((100vw - 980px)/2)) 54px}
-#board-intro{max-width:900px;margin:0 auto 28px}
-#board-intro h2{font:400 clamp(28px,5vw,46px)/1.1 "Archivo Black",sans-serif;max-width:700px}
-#board-intro p{font-size:clamp(17px,2vw,20px);margin-top:12px}
-#hello{display:flex;align-items:center;gap:10px;margin-top:14px}
-#hello[hidden],#rename-button[hidden]{display:none}
-#hello-name{font-size:16px}
-#rename-button{min-height:40px;padding:0 10px;color:#565b64;text-decoration:underline;text-underline-offset:3px;font-size:14px}
-#board-status{max-width:900px;margin:0 auto 16px;padding:12px 14px;background:#e8f3e5}
-#board-status.erro{background:#fff1c9}
-#board-status[hidden]{display:none}
-#board-summary{max-width:900px;margin:0 auto 24px;padding:14px 18px;background:#c9e0f0;clip-path:polygon(1% 3%,99% 0,100% 95%,0 100%);display:flex;justify-content:space-between;gap:12px;align-items:center}
-#board-summary strong{font:700 clamp(18px,3vw,24px)/1.2 "Archivo Black",sans-serif}
-#board-summary span{font-size:16px}
-.board-category{max-width:900px;margin:28px auto 0}
-.board-category h3{font:700 clamp(21px,3vw,28px)/1.15 "Archivo Black",sans-serif;margin-bottom:12px}
-.board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.paper-card{position:relative;padding:16px 16px 13px;background:#fff;box-shadow:2px 5px 12px #14161a20;clip-path:polygon(1% 2%,99% 0,100% 96%,2% 100%,0 60%);min-height:118px}
-.paper-card:nth-child(4n+1){background:#fbeed3;rotate:-.25deg}.paper-card:nth-child(4n+2){background:#f9d5dc;rotate:.2deg}.paper-card:nth-child(4n+3){background:#d8ebf4;rotate:.15deg}.paper-card:nth-child(4n){background:#f4e9d2;rotate:-.15deg}
-.paper-card.meu{outline:3px solid #ff5fa2;outline-offset:-4px}
-.paper-card h4{font:700 19px/1.2 "Archivo Black",sans-serif}
-.card-state{margin-top:9px;font-size:15px;overflow-wrap:anywhere}
-.card-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
-.paper-button{min-height:44px;padding:0 15px;background:#fff;box-shadow:0 2px 5px #14161a22;text-align:center}
-.paper-button.primario{background:#14161a;color:#fff}
-.paper-button.apagar{color:#a30d1f}
-.paper-button:disabled{opacity:.55}
-.sem-cartoes{padding:10px 0;color:#565b64}
-#beverage{max-width:900px;margin:30px auto 0;padding:15px 18px;background:#f8dca0;clip-path:polygon(0 5%,99% 0,100% 93%,1% 100%)}
-#beverage strong{font-family:"Archivo Black",sans-serif}
-#add-button{display:block;min-height:54px;margin:26px auto 0;padding:0 24px;background:#ff5fa2;color:#14161a;font-size:18px;box-shadow:3px 4px 0 #14161a}
-#music{background:#c9e0f0;padding:26px 18px calc(26px + env(safe-area-inset-bottom));text-align:center}
-#music a{display:inline-flex;min-height:48px;align-items:center;padding:0 20px;background:#1ed760;color:#0b1a10;text-decoration:none;font-weight:700}
-#credits{display:block;margin-top:14px;font-size:14px}
-dialog{width:min(420px,calc(100% - 28px));border:0;padding:25px;background:#fffaf0;box-shadow:0 16px 50px #14161a55}
-dialog::backdrop{background:#14161a9c;backdrop-filter:blur(2px)}
-dialog h2{font:400 25px/1.15 "Archivo Black",sans-serif}
-dialog form{display:grid;gap:13px;margin-top:18px}
-dialog label{font-size:15px}
-dialog input,dialog select{width:100%;height:52px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 1.5px #868c96;font-size:18px}
-dialog button{min-height:50px;padding:0 16px;background:#14161a;color:#fff}
-dialog button:disabled{opacity:.6}
-#people-dialog{max-height:88svh;overflow-y:auto}
-#people-dialog>p{margin-top:7px;font-size:15px}
-#people-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin:17px 0}
-.person-choice{display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:7px;min-height:120px;padding:8px 5px;background:#fbeed3;color:#14161a;clip-path:polygon(2% 1%,100% 0,98% 100%,0 97%)}
-.person-choice:nth-child(3n+2){background:#f9d5dc}.person-choice:nth-child(3n){background:#d8ebf4}
-.person-choice img{width:100%;height:78px;object-fit:contain}
-.person-choice span{font-size:14px}
-#person-error{color:#a30d1f;font-size:14px}
-#person-error[hidden]{display:none}
-#other-person{width:100%;background:#14161a}
-#dialog-actions{display:flex;gap:9px}
-#dialog-actions button{flex:1}
-#name-error{color:#a30d1f;font-size:14px}
-#name-error[hidden]{display:none}
 @media(max-width:600px){
-  #stage{height:92svh;min-height:540px}
+  #stage{height:100svh;min-height:540px}
   #board-nav{min-height:48px;padding:0 18px;font-size:18px}
-  #party-board{padding:34px 16px 42px}
-  #board-summary{align-items:flex-start;flex-direction:column;gap:4px}
-  .board-grid{grid-template-columns:minmax(0,1fr);gap:11px}
-  .paper-card{min-height:112px;padding:16px}
-  .paper-button{min-height:48px}
-  #add-button{width:100%;min-height:56px}
 }
-@media(prefers-reduced-motion:reduce){.paper-card{rotate:0deg}}
 </style>
 </head>
 <body>
 <header id="top"><h1 id="ti" aria-label="2027"></h1><div id="t" role="timer"></div></header>
 <main>
+<div id="scene-scroll">
 <section id="stage" aria-label="Cena de Belém em papel recortado">
   <canvas id="c" role="img" aria-label="Belém e os convidados em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
-  <a id="board-nav" href="#party-board">O que levamos</a>
+  <a id="board-nav" href="board.html">O que levamos</a>
   <div id="n" aria-live="assertive"></div>
   <div id="foot"><div id="act"></div></div>
 </section>
-<section id="party-board" aria-labelledby="board-heading">
-  <div id="board-intro">
-    <h2 id="board-heading">Quem leva o quê</h2>
-    <p>Cada um traz qualquer coisa. Vê o que falta e diz o que levas.</p>
-    <div id="hello" hidden><strong id="hello-name"></strong><button id="rename-button" type="button" hidden>Mudar nome</button></div>
-  </div>
-  <p id="board-status" role="status" hidden></p>
-  <div id="board-summary" aria-live="polite"><strong id="summary-ready">A carregar</strong><span id="summary-missing"></span></div>
-  <section class="board-category" aria-labelledby="food-heading">
-    <h3 id="food-heading">Comida</h3><div id="food-cards" class="board-grid"></div>
-  </section>
-  <section class="board-category" aria-labelledby="things-heading">
-    <h3 id="things-heading">Coisas</h3><div id="things-cards" class="board-grid"></div>
-  </section>
-  <p id="beverage"><strong>Bebida:</strong> cada um traz a sua. Não se preocupem com o gelo.</p>
-  <button id="add-button" type="button" disabled>Juntar uma coisa</button>
-</section>
+</div>
 <footer id="music"><a href="https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl?si=572eff304b6448d8&amp;pt=38a5457b16ab966fdc5b8f4ad5a5d70a" target="_blank" rel="noopener">Abrir a playlist no Spotify</a><a id="credits" href="creditos.html">Créditos das fotografias</a></footer>
 </main>
-<dialog id="people-dialog" aria-labelledby="people-title"><h2 id="people-title">Quem és tu?</h2><div id="people-choices"></div><p id="person-error" role="alert" hidden></p><button id="other-person" type="button">Não estou aqui</button></dialog>
-<dialog id="name-dialog" aria-labelledby="name-title"><h2 id="name-title">Como te chamas?</h2><form id="name-form"><label for="name-input">Nome</label><input id="name-input" maxlength="40" autocomplete="name" required><p id="name-error" role="alert" hidden></p><button id="name-submit" type="submit">Entrar</button></form></dialog>
-<dialog id="item-dialog" aria-labelledby="item-title"><h2 id="item-title">O que levas?</h2><form id="item-form"><label for="item-name">Nome da coisa</label><input id="item-name" maxlength="40" autocomplete="off" required><label for="item-category">Categoria</label><select id="item-category"><option>Comida</option><option>Coisas</option></select><div id="dialog-actions"><button id="save-item" type="submit">Juntar</button><button id="cancel-item" type="button">Cancelar</button></div></form></dialog>
-<script type="module" src="board.js"></script>
-<script type="module" src="app.js?v=2"></script>
+<script type="module" src="app.js?v=3"></script>
 </body>
 </html>

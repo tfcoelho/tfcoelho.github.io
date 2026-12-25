@@ -1,4 +1,4 @@
-import { CATALOG, PEOPLE } from './catalog.js';
+import { CATALOG, PEOPLE, foodType } from './catalog.js?v=2';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
@@ -7,6 +7,10 @@ const API = LOCAL_API
   : 'https://europe-west1-pda-2627.cloudfunctions.net/festa';
 const SESSION = 'pa2027-organizer-v1';
 const $ = selector => document.querySelector(selector);
+if (LOCAL_API) {
+  $('#brand').search = '?emulator';
+  $('#back-link').search = '?emulator';
+}
 const state = { cards: [], me: null, error: '', busy: false, deleting: '' };
 const fixedCards = CATALOG.map(item => ({ ...item, ownerName: '' }));
 
@@ -165,6 +169,18 @@ function render() {
   $('#summary-missing').textContent = `${missing} ${missing === 1 ? 'ainda falta' : 'ainda faltam'}`;
   $('#food-cards').replaceChildren();
   $('#things-cards').replaceChildren();
+  const foodCounts = new Map();
+  for (const card of state.cards) {
+    if (card.category !== 'Comida' || !chosen(card)) continue;
+    const type = foodType(card.name);
+    foodCounts.set(type, (foodCounts.get(type) || 0) + 1);
+  }
+  const foodSummary = $('#food-summary');
+  const plurals = { sobremesa: 'sobremesas', petisco: 'petiscos', entrada: 'entradas', prato: 'pratos', 'outra comida': 'outras comidas' };
+  const countedFood = [...foodCounts].map(([type, count]) => `${count} ${count === 1 ? type : plurals[type]}`);
+  foodSummary.textContent = countedFood.length
+    ? `Já temos ${countedFood.join(' · ')}`
+    : 'Ainda não há comida garantida.';
   for (const [category, container] of groups) {
     const cards = state.cards.filter(item => item.category === category);
     if (!cards.length) {

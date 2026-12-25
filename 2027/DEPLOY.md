@@ -53,10 +53,12 @@ copiada, convertida ou apagada.
 ## Ficheiros do site
 
 Publica no alojamento estático todos os ficheiros de `2027/`: em particular
-`index.html`, `app.js`, `board.js`, `catalog.js`, `comum.js`, `papel.js`,
-`creditos.html`, e as pastas `gente/` e `lisboa/`. Os ficheiros de configuração
-e código da função (`firebase.json`, `.firebaserc`, `database.rules.json` e
-`functions/`) são para o Firebase, não para a pasta pública do alojamento.
+`index.html`, `board.html`, `board.css`, `app.js`, `board.js`, `catalog.js`,
+`comum.js`, `papel.js`, `creditos.html`, e as pastas `gente/` e `lisboa/`.
+`index.html` mantém a cena com o percurso controlado pelo scroll; o quadro
+“Quem leva o quê” abre em `board.html`. Os ficheiros de configuração e código
+da função (`firebase.json`, `.firebaserc`, `database.rules.json` e `functions/`)
+são para o Firebase, não para a pasta pública do alojamento.
 
 Para alterações futuras:
 

@@ -24,3 +24,12 @@ export const CATALOG = [
   ['coisas-cadeiras', 'Cadeiras extra', 'Coisas'],
   ['coisas-extensao', 'Extensão elétrica', 'Coisas']
 ].map(([id, name, category]) => ({ id, name, category, fixed: true }));
+
+export function foodType(name) {
+  const normalized = name.normalize('NFD').replace(/\p{M}/gu, '').toLocaleLowerCase('pt-PT');
+  if (/sobremesa|bolo|doce|mousse|tarte|fruta/.test(normalized)) return 'sobremesa';
+  if (/petisco/.test(normalized)) return 'petisco';
+  if (/entrada|hummus|humus|pao|queijo|rissol|croquete|azeitona/.test(normalized)) return 'entrada';
+  if (/prato|salada|quiche|arroz|massa/.test(normalized)) return 'prato';
+  return 'outra comida';
+}
