@@ -205,7 +205,7 @@ const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; };
 /* só há uma coisa a fazer, por isso o fundo não diz para onde se vai */
 function fundo() {
   if (noFundo) return; const b = botao('Faz scroll', () => { if (desce) pressa = true; if (desce || (free && !busy)) corre(1); }), s = document.createElement('span');
-  b.className = 'vai'; s.textContent = '↓'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); noFundo = true;
+  b.className = 'vai'; b.append(s); linha(b); noFundo = true;
 }
 const inicio = () => { fundo(); }, porta = () => { if (free && !busy) corre(1); };
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */

@@ -29,7 +29,7 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #foot::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:#ff5fa2;clip-path:polygon(0 60%,4% 30%,9% 55%,15% 20%,22% 50%,28% 25%,35% 60%,41% 30%,48% 45%,55% 15%,61% 50%,68% 28%,74% 58%,81% 22%,88% 48%,94% 18%,100% 50%,100% 100%,0 100%)}
 #act{width:min(580px,100%)}#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p>span{font-size:22px;line-height:1.1}
 
-#act .vai{background:none;color:#14161a;font-size:22px;padding:0 24px}#act .vai span{display:inline-block;margin-left:10px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:0 7px}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none!important}}
+#act .vai{background:none;color:#14161a;font-size:22px;padding:0 24px;display:flex;align-items:center;gap:10px}#act .vai span{width:14px;height:9px;margin-top:2px;background:currentColor;clip-path:polygon(0 0,100% 0,50% 100%);animation:v .7s ease-in-out infinite alternate}@keyframes v{from{translate:0 -2px}to{translate:0 2px}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none!important}}
 #ti{cursor:default;touch-action:manipulation;user-select:none;-webkit-user-select:none}
 
 </style>
@@ -39,6 +39,6 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 <canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
 <div id="n" aria-live="assertive"></div>
 <div id="foot"><div id="act"></div></div>
-<script type="module" src="app.js?v=8"></script>
+<script type="module" src="app.js?v=9"></script>
 </body>
 </html>
