@@ -41,7 +41,7 @@ a{color:inherit}
 #music{background:var(--blue);padding:26px 18px calc(26px + env(safe-area-inset-bottom));text-align:center}
 #music a{display:inline-flex;min-height:48px;align-items:center;padding:0 20px;background:#1ed760;color:#0b1a10;text-decoration:none;font-weight:700}
 #music #credits{display:block;width:max-content;min-height:auto;margin:10px auto 0;padding:0;background:none;color:#65717a;font-size:12px;font-weight:500;text-decoration:underline;text-underline-offset:2px}
-dialog{width:min(420px,calc(100% - 28px));max-height:88svh;overflow-y:auto;border:0;padding:25px;background:var(--paper);box-shadow:0 16px 50px #14161a55}
+dialog{width:min(420px,calc(100% - 28px));max-height:88svh;margin:auto;overflow-y:auto;border:0;padding:25px;background:var(--paper);box-shadow:0 16px 50px #14161a55}
 dialog::backdrop{background:#14161a9c;backdrop-filter:blur(2px)}
 dialog h2{font:400 25px/1.15 "Archivo Black",sans-serif}
 dialog form{display:grid;gap:13px;margin-top:18px}

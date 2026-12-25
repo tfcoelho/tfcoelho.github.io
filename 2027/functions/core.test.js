@@ -104,11 +104,25 @@ test('custom items are claimed immediately; only their creator can delete them',
   const api = client(handler);
   const owner = (await api.request('POST', '/register', { name: 'Rita' })).data;
   const other = (await api.request('POST', '/register', { name: 'Mário' })).data;
-  const created = await api.request('POST', '/items', { name: 'Quiche', category: 'Comida' }, owner.token);
+  const created = await api.request('POST', '/items', { name: 'Quiche', category: 'Comida', foodType: 'prato' }, owner.token);
   assert.equal(created.statusCode, 201);
   assert.equal(created.data.claimedBy, owner.id);
   assert.equal((await api.request('DELETE', `/items/${created.data.id}`, null, other.token)).statusCode, 403);
   assert.equal((await api.request('DELETE', `/items/${created.data.id}`, null, owner.token)).statusCode, 200);
+});
+
+test('custom food items require and retain a valid subcategory', async () => {
+  const db = new MemoryDb();
+  const handler = makeHandler({ db });
+  const api = client(handler);
+  const owner = (await api.request('POST', '/register', { name: 'Rita' })).data;
+  const invalid = await api.request('POST', '/items', { name: 'Tarte', category: 'Comida', foodType: 'festa' }, owner.token);
+  assert.equal(invalid.statusCode, 400);
+  const created = await api.request('POST', '/items', { name: 'Tarte', category: 'Comida', foodType: 'entrada' }, owner.token);
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.data.foodType, 'entrada');
+  const board = await api.request('GET', '/board', null, owner.token);
+  assert.equal(board.data.cards.find(item => item.name === 'Tarte')?.foodType, 'entrada');
 });
 
 test('built-in items can be claimed and released only by their owner', async () => {

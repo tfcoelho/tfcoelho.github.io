@@ -1,4 +1,5 @@
 export const CATEGORIES = ['Comida', 'Coisas'];
+export const FOOD_TYPES = ['sobremesa', 'petisco', 'entrada', 'prato', 'outra comida'];
 
 export const PEOPLE = [
   [4, 'Adri', 'gente/41-r.webp'],

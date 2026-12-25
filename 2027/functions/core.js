@@ -1,7 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto';
-import { CATEGORIES, CATALOG, PEOPLE } from '../catalog.js';
+import { CATEGORIES, CATALOG, FOOD_TYPES, PEOPLE } from '../catalog.js';
 
-export { CATEGORIES, CATALOG, PEOPLE };
+export { CATEGORIES, CATALOG, FOOD_TYPES, PEOPLE };
 export const DB_URL = 'https://pda-2627-default-rtdb.europe-west1.firebasedatabase.app';
 
 export const normalizeName = value => typeof value === 'string'
@@ -76,6 +76,7 @@ export function makeBoard(organization, festa) {
       id,
       name,
       category: item.category,
+      ...(FOOD_TYPES.includes(item.foodType) && { foodType: item.foodType }),
       ownerId: item.claimedBy || '',
       ownerName: names[item.claimedBy] || '',
       creatorId: item.createdBy || '',
@@ -193,11 +194,12 @@ export function makeHandler({ db }) {
         return res.json(await rename(db, person, validateName(bodyOf(req).name)));
       }
       if (req.method === 'POST' && route === '/items') {
-        const { name, category } = bodyOf(req);
+        const { name, category, foodType } = bodyOf(req);
         const itemName = requireItemName(name);
         if (!CATEGORIES.includes(category)) throw new HttpError(400, 'Escolhe uma categoria válida.');
+        if (category === 'Comida' && !FOOD_TYPES.includes(foodType)) throw new HttpError(400, 'Escolhe um tipo de comida válido.');
         const id = randomBytes(16).toString('hex');
-        const item = { name: itemName, category, createdBy: person.id, claimedBy: person.id };
+        const item = { name: itemName, category, ...(category === 'Comida' && { foodType }), createdBy: person.id, claimedBy: person.id };
         const result = await transaction(db, 'organizacao/items', current => {
           const items = current || {};
           if (Object.values(items).some(saved => normalizeName(saved?.name) === normalizeName(itemName))

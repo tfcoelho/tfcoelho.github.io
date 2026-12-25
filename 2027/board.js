@@ -1,4 +1,4 @@
-import { CATALOG, PEOPLE, foodType } from './catalog.js?v=2';
+import { CATALOG, FOOD_TYPES, PEOPLE, foodType } from './catalog.js?v=3';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
@@ -168,7 +168,7 @@ function render() {
   const foodCounts = new Map();
   for (const card of state.cards) {
     if (card.category !== 'Comida' || !chosen(card)) continue;
-    const type = foodType(card.name);
+    const type = FOOD_TYPES.includes(card.foodType) ? card.foodType : foodType(card.name);
     foodCounts.set(type, (foodCounts.get(type) || 0) + 1);
   }
   const foodSummary = $('#food-summary');
@@ -303,17 +303,33 @@ $('#name-form').addEventListener('submit', async event => {
 });
 
 $('#rename-button').addEventListener('click', () => showNameDialog({ rename: true }));
-$('#add-button').addEventListener('click', () => $('#item-dialog').showModal());
+function updateFoodSubcategory() {
+  const isFood = $('#item-category').value === 'Comida';
+  $('#food-subcategory').hidden = !isFood;
+  $('#item-food-type').required = isFood;
+}
+$('#add-button').addEventListener('click', () => {
+  $('#item-form').reset();
+  updateFoodSubcategory();
+  $('#item-dialog').showModal();
+});
 $('#cancel-item').addEventListener('click', () => $('#item-dialog').close());
+$('#item-category').addEventListener('change', updateFoodSubcategory);
 $('#item-form').addEventListener('submit', async event => {
   event.preventDefault();
   if (!state.me) return;
   const name = $('#item-name').value.trim().replace(/\s+/g, ' ');
   const category = $('#item-category').value;
+  const itemFoodType = $('#item-food-type').value;
+  if (category === 'Comida' && !FOOD_TYPES.includes(itemFoodType)) {
+    status('Escolhe um tipo de comida válido.', true);
+    return;
+  }
   $('#save-item').disabled = true;
   try {
-    await request('/items', { method: 'POST', body: { name, category }, token: state.me.token });
+    await request('/items', { method: 'POST', body: { name, category, ...(category === 'Comida' && { foodType: itemFoodType }) }, token: state.me.token });
     $('#item-form').reset();
+    updateFoodSubcategory();
     $('#item-dialog').close();
     await refresh();
     status();
