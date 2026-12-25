@@ -12,11 +12,12 @@
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="./comum.js">
+<link rel="prefetch" href="board.html"><link rel="prefetch" href="board.css?v=8">
 <style>
-*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}html{scroll-behavior:smooth}
+*{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
 :root{--h:calc(58px + env(safe-area-inset-top));--f:calc(84px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
 body::before{content:"";position:absolute;inset:var(--h) 0 var(--f);background:#92c7ea}
-#c{position:absolute;left:0;top:var(--h);width:100%;height:calc(100% - var(--h) - var(--f));touch-action:pan-y;opacity:0;transition:opacity .35s}.ok #c{opacity:1}
+#c{position:absolute;left:0;top:var(--h);width:100%;height:calc(100% - var(--h) - var(--f));touch-action:none;opacity:0;transition:opacity .35s}.ok #c{opacity:1}
 button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0}button{cursor:pointer}a{color:inherit}:focus-visible{outline:3px solid #14161a;outline-offset:3px}
 #top{position:fixed;z-index:6;left:0;right:0;top:0;height:var(--h);padding:env(safe-area-inset-top) 16px 0;display:flex;align-items:center;gap:12px;background:#fff;box-shadow:0 2px 14px #14161a38}
 #ti{font-size:25px;line-height:1;margin-right:auto;white-space:nowrap}#t{display:flex;gap:9px;line-height:1}#t span{display:grid;justify-items:center;gap:3px}#t b{display:flex;gap:1px}#t i{display:grid;place-items:center;width:18px;height:25px;font-style:normal;font-weight:700;font-size:19px;line-height:1}#t small{font-size:11px;font-weight:700}#t.fim{font-size:18px}@media(max-width:379px){#top{padding-left:10px;gap:6px}#ti{font-size:20px}#t{gap:5px}#t i{width:16px;font-size:17px}}@media(min-width:700px){#t{gap:14px}#t i{width:21px;height:28px;font-size:22px}}
@@ -26,64 +27,17 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 #foot::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:16px;background:#ff5fa2;clip-path:polygon(0 60%,4% 30%,9% 55%,15% 20%,22% 50%,28% 25%,35% 60%,41% 30%,48% 45%,55% 15%,61% 50%,68% 28%,74% 58%,81% 22%,88% 48%,94% 18%,100% 50%,100% 100%,0 100%)}
 #act{width:min(580px,100%)}#act form,#act p{display:flex;gap:10px;align-items:center;min-height:54px;justify-content:center}#act input{flex:1;height:54px;background:#fff;padding:0 15px;font-size:20px}#act input::placeholder{color:#666}#act button{background:#14161a;color:#fff;height:54px;padding:0 20px;flex:none}#act p span{flex:1;font-size:20px;line-height:1.1}
 
+#ctx{position:absolute;z-index:3;left:16px;right:16px;bottom:calc(var(--f) + 22px);display:flex;gap:10px;pointer-events:none}#ctx button{pointer-events:auto;background:#fff;min-height:44px;padding:0 16px;box-shadow:0 2px 8px #0003}#ctx>[hidden]{display:none}
+#act .vai{background:none;color:#14161a;font-size:22px;padding:0 24px}#act .vai span{display:inline-block;margin-left:10px;animation:v 1s steps(5) infinite alternate}@keyframes v{to{translate:0 7px}}@media(prefers-reduced-motion:reduce){#act .vai span{animation:none!important}}
 #ti{touch-action:manipulation;user-select:none;-webkit-user-select:none}
 
-html,body{height:auto;min-height:100%}body{position:relative;inset:auto;overflow-x:hidden;overflow-y:auto;position:relative}body::before{display:none}
-#scene-scroll{height:230svh;position:relative}
-#stage{position:sticky;top:0;height:100svh;min-height:560px;overflow:hidden;background:#92c7ea}
-#c{top:var(--h);height:calc(100% - var(--h) - var(--f));}
-#v,#n,#q{position:absolute}
-#foot{position:absolute;left:0;right:0;bottom:0}
-#scroll-cue{position:absolute;z-index:5;left:50%;top:25px;translate:-50% 0;width:48px;height:34px;text-decoration:none}
-#scroll-cue::before,#scroll-cue::after{content:"";position:absolute;top:4px;width:4px;height:21px;border-radius:2px;background:#14161a;transition:rotate .16s ease}
-#scroll-cue::before{left:14px;rotate:-45deg}
-#scroll-cue::after{right:14px;rotate:45deg}
-#scroll-cue.subir::before{rotate:45deg}
-#scroll-cue.subir::after{rotate:-45deg}
-#scroll-cue:focus-visible{outline:2px solid #fffaf0;outline-offset:2px}
-#music{position:relative;isolation:isolate;min-height:290px;padding:76px 18px 34px;background:#c9e0f0;display:grid;place-items:start center}
-#music::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:22px;background:#c9e0f0;clip-path:polygon(0 55%,5% 25%,12% 60%,18% 20%,25% 50%,32% 15%,39% 55%,46% 28%,53% 60%,61% 18%,68% 52%,75% 22%,83% 58%,90% 20%,96% 50%,100% 30%,100% 100%,0 100%)}
-#music-card{width:min(540px,100%);padding:22px;background:#fffaf0;box-shadow:4px 6px 0 #14161a;clip-path:polygon(1% 2%,99% 0,100% 96%,2% 100%,0 60%)}
-#music-title{font:700 clamp(21px,4vw,28px)/1.1 "Archivo Black",sans-serif}
-#music-card p{margin-top:7px;color:#50545b;font-size:15px;font-weight:500}
-#spotify-link{display:flex;min-height:58px;align-items:center;justify-content:center;gap:11px;margin-top:17px;padding:0 17px;background:#1ed760;color:#0b1a10;text-decoration:none;box-shadow:2px 3px 0 #14161a;font-size:16px;white-space:nowrap}
-#spotify-mark{width:28px;height:28px;flex:none;display:grid;place-items:center;border:2px solid currentColor;border-radius:50%}
-#spotify-mark::before{content:"";margin-left:2px;border-top:6px solid transparent;border-bottom:6px solid transparent;border-left:9px solid currentColor}
-#credits{display:block;margin-top:21px;font-size:13px;text-align:center}
-#music a:focus-visible{outline-offset:4px}
-#board-nav{position:absolute;z-index:4;left:50%;top:calc(var(--h) + 16px);transform:translateX(-50%) rotate(-2deg);min-height:50px;padding:0 21px;background:#ffe39a;box-shadow:3px 5px 0 #14161a,0 9px 20px #14161a44;text-decoration:none;display:flex;align-items:center;justify-content:center;font:700 clamp(18px,3vw,24px)/1 "Archivo Black",sans-serif;white-space:nowrap;pointer-events:auto}
-#top{z-index:8}
-@media(max-width:600px){
-  #stage{height:100svh;min-height:540px}
-  #board-nav{min-height:48px;padding:0 18px;font-size:18px}
-  #scene-scroll{height:230svh}
-  #music{min-height:270px;padding:67px 18px 28px}
-  #music-card{padding:19px}
-  #scroll-cue{width:44px}
-}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
 <header id="top"><h1 id="ti" aria-label="2027"></h1><div id="t" role="timer"></div></header>
-<main>
-<div id="scene-scroll">
-<section id="stage" aria-label="Cena de Belém em papel recortado">
-  <canvas id="c" role="img" aria-label="Belém e os convidados em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
-  <a id="board-nav" href="board.html">O que levamos</a>
-  <div id="n" aria-live="assertive"></div>
-  <div id="foot"><a id="scroll-cue" href="#music" aria-label="Descer para a playlist"></a><div id="act"></div></div>
-</section>
-</div>
-</main>
-<footer id="music">
-  <div id="music-card">
-    <h2 id="music-title">Playlist da festa</h2>
-    <p>Adiciona as músicas que queres ouvir.</p>
-    <a id="spotify-link" href="https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl?si=572eff304b6448d8&amp;pt=38a5457b16ab966fdc5b8f4ad5a5d70a" target="_blank" rel="noopener"><span id="spotify-mark" aria-hidden="true"></span><span>Abrir no Spotify</span></a>
-    <a id="credits" href="creditos.html">Créditos das fotografias</a>
-  </div>
-</footer>
-<script type="module" src="app.js?v=5"></script>
+<canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
+<div id="n" aria-live="assertive"></div><div id="ctx"><button id="tr" hidden>Voltar</button></div>
+<div id="foot"><div id="act"></div></div>
+<script type="module" src="app.js?v=6"></script>
 </body>
 </html>

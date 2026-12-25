@@ -72,14 +72,15 @@ test('legacy records remain intact and visible; old names cannot be registered t
   assert.match(duplicate.data.error, /Já há alguém registado/);
 });
 
-test('registration prevents accent/case duplicates and issues a private owner token', async () => {
+test('the same typed name, ignoring accents and case, re-enters as the same person', async () => {
   const handler = makeHandler({ db: new MemoryDb() });
   const api = client(handler);
   const first = await api.request('POST', '/register', { name: 'José' });
   const second = await api.request('POST', '/register', { name: 'JOSE' });
   assert.equal(first.statusCode, 201);
   assert.ok(first.data.token);
-  assert.equal(second.statusCode, 409);
+  assert.equal(second.statusCode, 201);
+  assert.equal(second.data.id, first.data.id);
   assert.equal((await api.request('GET', '/me', null, first.data.token)).data.name, 'José');
 });
 
@@ -193,4 +194,15 @@ test('a paper-cutout person can rename, go back, and re-enter without losing ite
   assert.equal((await api.request('GET', '/me', null, first.token)).statusCode, 200);
   const other = (await api.request('POST', '/register', { name: 'Rita' })).data;
   assert.equal((await api.request('POST', '/profile', { name: 'Adri' }, other.token)).statusCode, 409);
+});
+
+test('a typed guest from the old list keeps their items; typed names cannot take a paper-cutout person', async () => {
+  const db = new MemoryDb();
+  db.data.festa.x1 = { name: 'Zé', items: ['Vinho'] };
+  const api = client(makeHandler({ db }));
+  const guest = await api.request('POST', '/register', { name: 'ze' });
+  assert.equal(guest.statusCode, 201);
+  const board = (await api.request('GET', '/board')).data;
+  assert.equal(board.cards.find(item => item.name === 'Vinho').ownerId, guest.data.id);
+  assert.equal((await api.request('POST', '/register', { name: 'Boa' })).statusCode, 409);
 });

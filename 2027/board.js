@@ -5,7 +5,7 @@ const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
 const API = LOCAL_API
   ? `http://${location.hostname}:5001/pda-2627/europe-west1/festa`
   : 'https://europe-west1-pda-2627.cloudfunctions.net/festa';
-const SESSION = 'pa2027-organizer-v1';
+const SESSION = 'pa2027-eu';
 const $ = selector => document.querySelector(selector);
 if (LOCAL_API) {
   $('#brand').search = '?emulator';
@@ -21,22 +21,20 @@ function apiError(error, fallback) {
   return error?.message || fallback;
 }
 
-function localSession(value) {
+/* Quem és vem da página inicial e só dura enquanto o separador estiver aberto: a visita seguinte começa sempre do princípio. */
+function chosenIdentity(value) {
   try {
-    if (value) localStorage.setItem(SESSION, JSON.stringify(value));
-    else localStorage.removeItem(SESSION);
-  } catch {
-    throw new Error('Este navegador não permite guardar a sessão. Ativa o armazenamento e tenta novamente.');
-  }
-}
-
-function savedSession() {
-  try {
-    const value = JSON.parse(localStorage.getItem(SESSION));
-    return value && typeof value.token === 'string' && typeof value.name === 'string' ? value : null;
+    if (value) sessionStorage.setItem(SESSION, JSON.stringify(value));
+    const saved = JSON.parse(sessionStorage.getItem(SESSION));
+    return saved && (saved.face || typeof saved.name === 'string') ? saved : null;
   } catch {
     return null;
   }
+}
+
+async function enter(identity) {
+  state.me = await request('/register', { method: 'POST', body: identity });
+  chosenIdentity(identity);
 }
 
 async function request(path, { method = 'GET', body, token } = {}) {
@@ -194,8 +192,7 @@ function render() {
   if (state.me) {
     $('#hello-name').textContent = `Olá, ${state.me.name}`;
   }
-  $('#rename-button').hidden = !state.me;
-  $('#switch-button').hidden = !state.me;
+  $('#rename-button').hidden = !state.me || state.me.face !== undefined;
   $('#add-button').disabled = !state.me || state.busy;
 }
 
@@ -239,7 +236,6 @@ function showPersonDialog() {
     return button;
   }));
   $('#person-error').hidden = true;
-  $('#people-close').hidden = !state.me;
   dialog.showModal();
 }
 
@@ -248,9 +244,7 @@ async function registerPerson(face, button) {
   button.disabled = true;
   $('#person-error').hidden = true;
   try {
-    const session = await request('/register', { method: 'POST', body: { face } });
-    localSession(session);
-    state.me = session;
+    await enter({ face });
     $('#people-dialog').close();
     await refresh();
     status();
@@ -284,17 +278,9 @@ $('#name-form').addEventListener('submit', async event => {
     if (rename && state.me) {
       const profile = await request('/profile', { method: 'POST', body: { name }, token: state.me.token });
       state.me = { ...state.me, name: profile.name };
-      localSession(state.me);
+      chosenIdentity({ name: profile.name });
     } else {
-      try {
-        localStorage.setItem(`${SESSION}-check`, '1');
-        localStorage.removeItem(`${SESSION}-check`);
-      } catch {
-        throw new Error('Este navegador não permite guardar a sessão. Ativa o armazenamento e tenta novamente.');
-      }
-      const session = await request('/register', { method: 'POST', body: { name } });
-      localSession(session);
-      state.me = session;
+      await enter({ name });
     }
     $('#name-dialog').close();
     await refresh();
@@ -309,8 +295,6 @@ $('#name-form').addEventListener('submit', async event => {
 });
 
 $('#rename-button').addEventListener('click', () => showNameDialog({ rename: true }));
-$('#switch-button').addEventListener('click', showPersonDialog);
-$('#people-close').addEventListener('click', () => $('#people-dialog').close());
 $('#name-close').addEventListener('click', () => $('#name-dialog').close());
 function setupDropdown(select, triggerId, labelId, menuId) {
   const wrapper = document.createElement('div');
@@ -461,23 +445,27 @@ async function start() {
     status('Não foi possível atualizar a lista. Tenta novamente daqui a pouco.', true);
   }
 
-  const session = savedSession();
-  if (session) {
-    try {
-      const profile = await request('/me', { token: session.token });
-      state.me = { ...session, name: profile.name, id: profile.id, face: profile.face };
-      localSession(state.me);
-      render();
-    } catch {
-      state.me = null;
-    }
+  const identity = chosenIdentity();
+  if (!identity) return showPersonDialog();
+  await tryEnter(identity);
+}
+
+async function tryEnter(identity) {
+  try {
+    await enter(identity);
+    await refresh();
+    status();
+  } catch (error) {
+    status(apiError(error, 'Não foi possível entrar. Vou tentar novamente.'), true);
   }
-  if (!state.me) showPersonDialog();
 }
 
 start();
 window.setInterval(() => {
-  if (!document.hidden && !state.busy) refresh().catch(() => status('Sem ligação à lista. Vou tentar novamente.', true));
+  if (document.hidden || state.busy) return;
+  const identity = chosenIdentity();
+  if (!state.me && identity && !document.querySelector('dialog[open]')) return void tryEnter(identity);
+  refresh().catch(() => status('Sem ligação à lista. Vou tentar novamente.', true));
 }, 7000);
 document.addEventListener('visibilitychange', () => {
   if (!document.hidden) refresh().catch(() => status('Sem ligação à lista. Vou tentar novamente.', true));

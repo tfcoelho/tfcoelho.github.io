@@ -41,7 +41,9 @@ export function makeBoard(organization, festa) {
 
   for (const person of legacyPeople(festa)) {
     const face = /^f(\d+)$/.exec(person.id)?.[1];
-    const claimedIdentity = face && Object.entries(participants).find(([, profile]) => String(profile?.face) === face);
+    const claimedIdentity = Object.entries(participants).find(([, profile]) => face
+      ? String(profile?.face) === face
+      : profile?.face === undefined && profile?.normalizedName === normalizeName(person.name));
     for (const name of person.items) {
       const normalized = normalizeName(name);
       if (usedNames.has(normalized)) continue;
@@ -88,10 +90,12 @@ export function makeBoard(organization, festa) {
   return { cards, participants: names };
 }
 
-const getLegacyName = async (db, name, ownFace) => {
+// Nomes que pertencem a um boneco: quem escreve o nome à mão não entra por eles.
+const isFaceName = async (db, name) => {
   const wanted = normalizeName(name);
+  if (PEOPLE.some(person => normalizeName(person.name) === wanted)) return true;
   const people = legacyPeople(await read(db, 'festa'));
-  return people.some(person => person.id !== `f${ownFace}` && normalizeName(person.name) === wanted);
+  return people.some(person => person.id.startsWith('f') && normalizeName(person.name) === wanted);
 };
 
 async function identify(db, req) {
@@ -109,7 +113,7 @@ const transaction = (db, path, update) => db.ref(path).transaction(update, undef
 
 async function register(db, { name, face }) {
   const normalized = normalizeName(name);
-  if (face === undefined && await getLegacyName(db, name)) {
+  if (face === undefined && await isFaceName(db, name)) {
     throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
   }
   const newId = randomBytes(16).toString('hex');
@@ -118,10 +122,12 @@ async function register(db, { name, face }) {
   const result = await transaction(db, 'organizacao', current => {
     const organization = current || {};
     const people = organization.participants || {};
-    // Um boneco já escolhido volta a entrar como a mesma pessoa, com o que já levava.
-    const existing = face !== undefined
-      && Object.keys(people).find(key => String(people[key]?.face) === String(face));
+    // O site nunca se lembra de quem és: o mesmo boneco ou o mesmo nome é a mesma pessoa, com o que já levava.
+    const existing = Object.keys(people).find(key => face !== undefined
+      ? String(people[key]?.face) === String(face)
+      : people[key]?.face === undefined && people[key]?.normalizedName === normalized);
     id = existing || newId;
+    if (existing && face === undefined) name = people[existing].name || name;
     if (Object.entries(people).some(([key, person]) => key !== id && person?.normalizedName === normalized)) return;
     return {
       ...organization,
@@ -147,7 +153,7 @@ function requireItemName(value) {
 
 async function rename(db, person, name) {
   const normalizedName = normalizeName(name);
-  if (await getLegacyName(db, name, person.face)) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
+  if (person.face === undefined && await isFaceName(db, name)) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
   const result = await transaction(db, 'organizacao/participants', current => {
     if (!current?.[person.id]) return;
     if (Object.entries(current).some(([id, other]) => id !== person.id && other?.normalizedName === normalizedName)) return;
