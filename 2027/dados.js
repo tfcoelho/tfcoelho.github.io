@@ -5,7 +5,7 @@ import { CATALOG, PEOPLE, categoryOf, foodType } from './catalog.js?v=7';
 
 const KINDS = { p: ['Comida', 'prato'], e: ['Comida', 'entrada'], t: ['Comida', 'petisco'], s: ['Comida', 'sobremesa'], o: ['Comida', 'outra comida'], j: ['Jogos'], c: ['Coisas'] };
 const DELETED = '(apagado)'; /* as regras não deixam remover: quem tem este nome não aparece */
-const IDEAS = 'x0'; /* coisas que a Boa sugeriu e que podem não ser de ninguém */
+const IDEAS = 'x0'; /* sugestões, que podem não ser de ninguém */
 export const MAX_NAME = 37;
 
 export const normal = name => name.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-PT');

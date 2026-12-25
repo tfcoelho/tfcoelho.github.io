@@ -2,6 +2,8 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
+<script>/* quem já disse quem é vai direto à lista; "Página inicial" traz #inicio e mostra sempre o percurso */
+try { if (location.hash !== '#inicio' && JSON.parse(localStorage.getItem('pa2027-eu')).face) location.replace('board.html' + location.search); } catch (e) { /* primeira visita */ }</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noimageindex">
 <meta name="theme-color" id="tc" content="#ffffff">
@@ -12,7 +14,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"}}</script>
 <link rel="modulepreload" href="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js"><link rel="modulepreload" href="papel.js"><link rel="modulepreload" href="./comum.js">
-<link rel="prefetch" href="board.html"><link rel="prefetch" href="board.css?v=24">
+<link rel="prefetch" href="board.html"><link rel="prefetch" href="board.css?v=25">
 <style>
 *{box-sizing:border-box;margin:0;min-width:0}html,body{height:100%}
 :root{--h:calc(58px + env(safe-area-inset-top));--f:calc(84px + env(safe-area-inset-bottom))}html{background:#fff}body{background:#fff;color:#14161a;font:700 17px/1.25 Archivo,system-ui,sans-serif;overflow:hidden;position:fixed;inset:0;-webkit-tap-highlight-color:transparent}
@@ -37,6 +39,6 @@ button,input{font:inherit;color:inherit;border:0;background:none;border-radius:0
 <canvas id="c" role="img" aria-label="Belém em papel recortado"></canvas><div id="v" hidden></div><p id="q" aria-live="polite" hidden></p>
 <div id="n" aria-live="assertive"></div>
 <div id="foot"><div id="act"></div></div>
-<script type="module" src="app.js?v=7"></script>
+<script type="module" src="app.js?v=8"></script>
 </body>
 </html>

@@ -23,11 +23,11 @@ function apiError(error, fallback) {
   return error?.message || fallback;
 }
 
-/* Quem és vem da página inicial e só dura enquanto o separador estiver aberto: a visita seguinte começa sempre do princípio. */
+/* Quem és fica guardado neste navegador: a visita seguinte entra logo na lista. Na página inicial escolhe-se outra vez. */
 function chosenIdentity(value) {
   try {
-    if (value) sessionStorage.setItem(SESSION, JSON.stringify(value));
-    const saved = JSON.parse(sessionStorage.getItem(SESSION));
+    if (value) localStorage.setItem(SESSION, JSON.stringify(value));
+    const saved = JSON.parse(localStorage.getItem(SESSION));
     return saved?.face ? saved : null;
   } catch {
     return null;
@@ -237,7 +237,10 @@ function render() {
     $('#hello-items').textContent = mine.length ? `Levas: ${mine.join(', ')}.` : '';
     if (!$('#hello-face').childElementCount && state.me.face) $('#hello-face').append(head(state.me.face));
   }
-  for (const button of addButtons) button.disabled = !state.me || state.busy;
+  for (const button of addButtons) {
+    button.disabled = !state.me || state.busy;
+    button.querySelector('.verbo').textContent = state.manage ? 'Sugerir' : 'Adicionar';
+  }
 }
 
 async function refresh() {
@@ -290,7 +293,7 @@ function formError(message = '') {
 }
 function askType() {
   adding = { category: 'Comida' };
-  $('#item-title').textContent = 'O que levas?';
+  $('#item-title').textContent = state.manage ? 'O que sugeres?' : 'O que levas?';
   $('#kinds').hidden = false;
   form.hidden = true;
   $('#cancel-item').textContent = 'Cancelar';
@@ -301,10 +304,12 @@ function askName(item) {
   adding = item;
   form.reset();
   formError();
-  $('#item-title').textContent = questions[item.foodType || item.category];
+  /* a gerir, o que se junta é uma sugestão: fica na lista sem ninguém, para alguém levar */
+  $('#item-title').textContent = questions[item.foodType || item.category].replace('levas', state.manage ? 'sugeres' : 'levas');
+  $('#save-item').textContent = state.manage ? 'Sugerir' : 'Adicionar';
   $('#kinds').hidden = true;
   form.hidden = false;
-  $('#suggestion-option').hidden = state.me?.face !== 11;
+  $('#suggestion-option').hidden = state.manage || state.me?.face !== 11;
   $('#cancel-item').textContent = item.foodType ? 'Voltar' : 'Cancelar';
   if (!$('#item-dialog').open) $('#item-dialog').showModal();
   $('#item-name').focus();
@@ -327,7 +332,7 @@ form.addEventListener('submit', async event => {
   $('#save-item').disabled = true;
   formError();
   try {
-    await db.add(state.me, { ...adding, name: $('#item-name').value, suggestion: $('#suggestion-input').checked });
+    await db.add(state.me, { ...adding, name: $('#item-name').value, suggestion: state.manage || $('#suggestion-input').checked });
     $('#item-dialog').close();
     await refresh();
     status();

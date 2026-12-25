@@ -213,13 +213,13 @@ const recorte = q => { const w = q * 54, t = 58 - q * 62, e = 58 + q * 46; $('#v
 const vao = (a, b, d) => { $('#v').hidden = false; return tw(d, k => recorte(Math.round((a + (b - a) * k) * 12) / 12)).then(() => { if (b) $('#v').hidden = true; }); };
 function quem() { titulo('Quem és tu?'); const s = document.createElement('span'); s.textContent = 'Toca em ti.'; linha(s); picking = f => { picking = null; eu(f); }; }
 const EU = 'pa2027-eu';
-try { sessionStorage.removeItem(EU); } catch { /* sem armazenamento */ } addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); /* voltar atrás no navegador também recomeça */
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); /* voltar atrás no navegador também recomeça */
 async function eu(f) {
   free = false; T0 = Tt = 1; fling = 0; $('#v').hidden = true;
   const id = ++vez, ainda = () => id === vez && sala, p = ppl.find(p => p.f === f);
   sel = p; size(); p.jump = 1; tw(.6, k => { if (sel === p) p.sel = k; }); go('foco', .8); vazio();
   titulo('Olá, ' + NAMES[f] + '!'); vazio(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1); if (!ainda()) return;
-  try { sessionStorage.setItem(EU, JSON.stringify({ face: f })); } catch { /* o quadro pergunta outra vez */ }
+  try { localStorage.setItem(EU, JSON.stringify({ face: f })); history.replaceState(null, '', '#inicio'); /* voltar atrás no navegador mostra o percurso, em vez de saltar outra vez para a lista */ } catch { /* o quadro pergunta outra vez */ }
   location.href = 'board.html' + (pede.has('emulator') ? '?emulator' : '');
 }
 /* à meia-noite, quem estava a escolher-se volta para junto dos outros */

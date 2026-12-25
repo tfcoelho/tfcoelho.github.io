@@ -9,12 +9,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Anton&family=Archivo+Black&family=Archivo:wght@500;700&family=Courier+Prime:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="board.css?v=24">
+<link rel="stylesheet" href="board.css?v=25">
 </head>
 <body>
 <header id="top">
   <div id="ti" role="img" aria-label="2027"></div>
-  <a id="back-link" href="index.html"><span aria-hidden="true">←</span>Página inicial</a>
+  <a id="back-link" href="index.html#inicio"><span aria-hidden="true">←</span>Página inicial</a>
 </header>
 <main>
   <section id="entrada" class="andar">
@@ -25,17 +25,17 @@
     <p id="gerir" class="aviso" hidden>Estás a gerir a lista. <button id="gerir-sair" class="simples" type="button">Sair</button></p>
   </section>
   <section id="comida" class="andar" aria-labelledby="food-heading">
-    <div class="titulo"><h2 id="food-heading">Comida</h2><button class="juntar" type="button" data-add="Comida" disabled><span class="mais" aria-hidden="true">+</span>Adicionar comida</button></div>
+    <div class="titulo"><h2 id="food-heading">Comida</h2><button class="juntar" type="button" data-add="Comida" disabled><span class="mais" aria-hidden="true">+</span><span class="verbo">Adicionar</span> comida</button></div>
     <p id="food-summary" aria-live="polite"></p>
     <div id="food-cards" class="linhas"></div>
     <p id="beverage">Bebida: cada um traz a sua.</p>
   </section>
   <section id="jogos" class="andar" aria-labelledby="games-heading">
-    <div class="titulo"><h2 id="games-heading">Jogos</h2><button class="juntar" type="button" data-add="Jogos" disabled><span class="mais" aria-hidden="true">+</span>Adicionar jogo</button></div>
+    <div class="titulo"><h2 id="games-heading">Jogos</h2><button class="juntar" type="button" data-add="Jogos" disabled><span class="mais" aria-hidden="true">+</span><span class="verbo">Adicionar</span> jogo</button></div>
     <div id="games-cards" class="linhas"></div>
   </section>
   <section id="coisas" class="andar" aria-labelledby="things-heading">
-    <div class="titulo"><h2 id="things-heading">Coisas</h2><button class="juntar" type="button" data-add="Coisas" disabled><span class="mais" aria-hidden="true">+</span>Adicionar coisa</button></div>
+    <div class="titulo"><h2 id="things-heading">Coisas</h2><button class="juntar" type="button" data-add="Coisas" disabled><span class="mais" aria-hidden="true">+</span><span class="verbo">Adicionar</span> coisa</button></div>
     <div id="things-cards" class="linhas"></div>
   </section>
 </main>
@@ -53,6 +53,6 @@
   <button id="save-item" class="preto" type="submit">Adicionar</button>
 </form>
 <button id="cancel-item" class="simples" type="button">Cancelar</button></dialog>
-<script type="module" src="board.js?v=22"></script>
+<script type="module" src="board.js?v=23"></script>
 </body>
 </html>
