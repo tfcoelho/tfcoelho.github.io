@@ -175,10 +175,11 @@ function scrollScene() {
 addEventListener('scroll', scrollScene, { passive: true });
 function scrub(dt) {
   const antes = T0, max = (calm ? 99 : auto ? vel : 3.5) * dt; T0 += clamp((Tt - T0) * (1 - Math.exp(-(calm ? 30 : 14) * dt)), -max, max); if (Math.abs(Tt - T0) < 2e-4) T0 = Tt; const anda = T0 !== antes; if (anda) suja = true;
-  if (T0 !== night) setNight(T0);
+  const light = suave(clamp(T0 / .85));
+  if (light !== night) setNight(light);
   from = P.garden;
   to = P.wide;
-  ck = suave(T0);
+  ck = suave(clamp((T0 - .08) / .92));
   u = 0;
   ppl.forEach(p => { p.en = 0; p.g.visible = true; p.anda = anda; });
 }
