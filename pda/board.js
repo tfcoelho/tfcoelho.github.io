@@ -94,14 +94,14 @@ function leave(card) {
   doAction(card, item => db.leave(state.me.id, item))();
 }
 
-/* quem leva; ao lado (ou sozinha, se ainda é de ninguém), a minha cara pequena e meio transparente: um toque e levo */
+/* quem leva fica ao meio; a minha cara, meio transparente, vai para o canto (ou para o meio, se ainda é de ninguém): um toque e levo */
 function people(card) {
   const box = el('div', 'quem');
   /* eu fico sempre no fim, no sítio onde estava a cara transparente */
   const last = person => person.id === state.me?.id;
   box.append(...[...card.owners].sort((a, b) => last(a) - last(b)).map(person => slot(card, person)));
   if (state.me?.face && !isMine(card)) {
-    const ghost = el('button', 'pessoa talvez');
+    const ghost = el('button', `pessoa talvez${chosen(card) ? ' canto' : ''}`);
     ghost.type = 'button';
     ghost.disabled = state.busy;
     ghost.setAttribute('aria-label', `${chosen(card) ? 'Também' : 'Eu'} levo: ${card.name}`);
@@ -109,8 +109,8 @@ function people(card) {
     ghost.addEventListener('click', () => join(card, ghost));
     box.append(ghost);
   }
-  box.dataset.n = Math.min(box.childElementCount, 4);
-  if (box.childElementCount > 3) box.append(el('span', 'nomes', listed(card.owners.map(person => person.name))));
+  box.dataset.n = Math.min(card.owners.length || 1, 4);
+  if (card.owners.length > 3) box.append(el('span', 'nomes', listed(card.owners.map(person => person.name))));
   return box;
 }
 
