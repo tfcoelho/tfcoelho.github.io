@@ -1,6 +1,5 @@
 import * as T from 'three';
-import { $, foto, corpo, FACES, NAMES, ALT, HEAD, CORPO, me, setMe, image, clock, wait, calm, ask, ransom } from './comum.js';
-import { abre, fecha, aberta, registo, novoId } from './lista.js';
+import { $, foto, corpo, FACES, NAMES, ALT, HEAD, CORPO, image, clock, wait, calm, ransom } from './comum.js';
 import { folhas, rnd, pick, canvas, tex, mat, card, sheet, plain, band, person, dance } from './papel.js';
 
 /* relógio próprio: se o telemóvel engasga, a animação espera em vez de saltar */
@@ -156,7 +155,7 @@ function stop8() { /* tudo o que é papel mexe a 8 imagens por segundo */
 const uC = V(0, 0, 0), uL = V(0, 0, 0); let real = 0; const loop = () => {
   const rt = performance.now() / 1000, bruto = rt - (real || rt), dt = Math.min(.045, bruto); real = rt; clk += dt * (pressa && !free ? 4 : 1); const t = clk; for (const q of [...tws]) { const k = Math.min(1, (t - q.s) / q.d); q.f(q.e(k)); if (k === 1) { tws.delete(q); q.r(); } } const passo = t - lt > (calm ? .5 : .125), anima = tws.size > 0; if (passo) { lt = t; stop8(); }
   walk(dt); { const k = 1 - Math.exp(-dt * (touch ? 6 : 3)); ptr.sx += (ptr.x - ptr.sx) * k; ptr.sy += (ptr.y - ptr.sy) * k; } base.lerpVectors(from[0], to[0], ck); look.lerpVectors(from[1], to[1], ck); cam.position.copy(base); { const z = clamp((base.z - 1) / 22); cam.position.x += ptr.sx * (touch ? 4.5 : 2.4) * z; cam.position.y = Math.max(Math.min(2.5, base.y), cam.position.y - ptr.sy * (touch ? 3 : 1) * z); } cam.lookAt(look);
-  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11, baixo = clamp((cam.aspect - .54) * 24, 0, 3.4); /* ecrãs baixos: o sol e a lua descem para não ficarem atrás do cabeçalho */ const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 + baixo : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 + baixo : 3), -28); const mexe = suja || passo || anima || ppl.some(p => Math.abs(p.v) > .002), olhar = uL.distanceToSquared(look) > 1e-7; if (mexe || olhar || uC.distanceToSquared(cam.position) > 1e-7) { gl.shadowMap.needsUpdate = passo || (!touch && (mexe || olhar)); suja = false; if (!aberta) { uC.copy(cam.position); uL.copy(look); gl.render(scene, cam); } }
+  sun.position.set(look.x + 7, 26, 26); /* longe: a ponte e o Cristo Rei acompanham a câmara e parecem parados */ gB.position.x = base.x + 3; gC.position.x = base.x + (cam.aspect < 1 ? 5.6 : 20); sun.target.position.set(look.x, 0, 0); const X = look.x, tall = cam.aspect < 1, sx = tall ? 3.6 : 11, baixo = clamp((cam.aspect - .54) * 24, 0, 3.4); /* ecrãs baixos: o sol e a lua descem para não ficarem atrás do cabeçalho */ const dn = suave(clamp(1 - u)) * (free || at === 'garden' ? (free ? 1 : ck) : 0); sunCard.position.set(X + (tall ? -sx : sx), 20.5 - night * 34 - (tall ? 1 : 3.5) - dn * (tall ? 8 + baixo : 3.8), -27); moon.position.set(X - sx * (tall ? 1 : .9), -12 + Math.max(0, night - .35) / .65 * (tall ? 32 : 28.500) - dn * (tall ? 7 + baixo : 3), -28); const mexe = suja || passo || anima || ppl.some(p => Math.abs(p.v) > .002), olhar = uL.distanceToSquared(look) > 1e-7; if (mexe || olhar || uC.distanceToSquared(cam.position) > 1e-7) { gl.shadowMap.needsUpdate = passo || (!touch && (mexe || olhar)); suja = false; uC.copy(cam.position); uL.copy(look); gl.render(scene, cam); }
   /* telemóvel que não acompanha: menos píxeis em vez de menos fluidez */ if (free || indo) { lento = clamp(lento + (bruto > .026 && bruto < .2 ? 1 : -1), 0, 60); if (lento > 24 && dens > 1.25) { dens -= .25; lento = 0; size(); } }
 };
 
@@ -164,11 +163,10 @@ const uC = V(0, 0, 0), uL = V(0, 0, 0); let real = 0; const loop = () => {
 
 /* ---------- fluxo ---------- */
 const A = $('#act'); let run = 0, picking = null, busy = false;
-const mineP = () => me?.face ? ppl.find(p => p.f === me.face) : ppl[ppl.length - 1];
 /* passeio: o scroll puxa a câmara e cada pessoa segue-a com a sua inércia */
-/* há um só percurso, igual para quem chega e para quem volta: uma linha de tempo presa ao scroll, que anda para a frente e para trás.
+/* há um só percurso, sempre igual (o site nunca se lembra de quem és): uma linha de tempo presa ao scroll, que anda para a frente e para trás.
    0–.28 cai a noite · .28–.62 caminho até casa · .62–.84 entram pela porta · .84–1 a sala */
-let desce = false, T0 = 0, Tt = 0, auto = false, vel = .2, pronto = false, frente = true, zona = '';
+let desce = false, T0 = 0, Tt = 0, auto = false, vel = .2, pronto = false, frente = true;
 function scrub(dt) {
   if (Math.abs(fling) > .001 && !drag && !busy) { Tt = clamp(Tt + fling * .5 * dt); fling *= Math.exp(-3.2 * dt); }
   if (frente && !drag && !busy && !auto && Math.abs(fling) < .05 && Tt > .93) Tt = 1;
@@ -178,8 +176,8 @@ function scrub(dt) {
   if (la !== sala) { sala = la; setNight(night); ppl.forEach(p => { p.off = 0; p.en = 0; p.g.visible = true; p.g.scale.setScalar(1); }); if (!la) $('#v').hidden = true; }
   if (sala) { from = P.sala0; to = P.sala; ck = suave(r); const q = clamp(r / .6); $('#v').hidden = q >= 1; if (q < 1) recorte(q); ppl.forEach((p, i) => { const k = clamp((r - .12 - (i % 4) * .07) / .5); p.off = (lugar[i].x < 0 ? -1 : 1) * 16 * (1 - k) ** 2; p.anda = anda; }); }
   else { setDoor(suave(clamp(e * 3.5))); if (e > 0) { from = P.house; to = P.porta; ck = suave(clamp((e - .3) / .7)); } else { from = P.garden; to = P.house; ck = suave(u); } ppl.forEach(p => { p.en = clamp((e - .1 - .5 * p.vez / n) / .28); p.g.visible = p.en < 1; p.anda = anda; }); }
-  if (!busy && !pronto && T0 > .985) { pronto = true; me ? eu(me.face) : quem(); } else if (pronto && T0 < .97) { pronto = false; picking = null; titulo(''); menu(); }
-  if (!busy && !pronto) fundo(T0 < .3 ? 'patio' : 'meio');
+  if (!busy && !pronto && T0 > .985) { pronto = true; quem(); } else if (pronto && T0 < .97) { pronto = false; picking = null; titulo(''); }
+  if (!busy && !pronto) fundo();
 }
 const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), suave = k => k * k * (3 - 2 * k);
 function walk(dt) {
@@ -191,7 +189,7 @@ function walk(dt) {
     p.sp = Math.abs(sp) + (p.off ? 9 : 0); p.g.rotation.z = clamp(-sp * .014, -.24, .24); p.g.rotation.y = clamp(sp * .03, -.5, .5); if (p.en) { /* primeiro até ao meio, depois porta dentro: ninguém atravessa os degraus */ p.g.position.x += (HX - p.g.position.x) * suave(clamp(p.en / .6)); p.g.position.z += (.7 - p.g.position.z) * suave(clamp((p.en - .45) / .55)); p.by *= 1 - clamp((p.en - .35) / .3); p.sp = p.anda === false ? 0 : 9; p.g.scale.setScalar(1 - p.en * .35); } else p.g.scale.setScalar(1); });
 }
 let drag = null, moved = 0, toque = null; /* no telemóvel é o dedo que muda o ponto de vista: os planos mexem enquanto arrasta e voltam ao sítio ao largar */ let pressa = false; /* quem arrasta durante a descida não espera: ela acelera e o gesto conta */
-const push = d => { if (aberta) return; if (!free && at !== 'garden' && at !== 'sky') return; if (!free && desce) { pressa = true; frente = true; Tt = clamp(Tt + Math.max(0, d) * .62, 0, .5); return; } if (!free || busy) return; auto = false; frente = d > 0; Tt = clamp(Tt + d * .62); };
+const push = d => { if (!free && at !== 'garden' && at !== 'sky') return; if (!free && desce) { pressa = true; frente = true; Tt = clamp(Tt + Math.max(0, d) * .62, 0, .5); return; } if (!free || busy) return; auto = false; frente = d > 0; Tt = clamp(Tt + d * .62); };
 addEventListener('wheel', e => { const d = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY; push(clamp(d * (e.deltaMode ? 24 : 1), -160, 160) * .0007); }, { passive: true });
 cv.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; toque = { x: e.clientX, y: e.clientY }; moved = 0; fling = 0; cv.setPointerCapture(e.pointerId); });
 cv.addEventListener('pointermove', e => { if (!drag) return; const dx = drag.x - e.clientX, dy = drag.y - e.clientY, d = (Math.abs(dx) > Math.abs(dy) ? dx : dy) / Math.min(cv.clientWidth, 700) * .85, dt = Math.max(8, e.timeStamp - drag.t) / 1000; moved += Math.hypot(dx, dy); if (e.pointerType !== 'mouse' && !calm) { ptr.x = clamp((toque.x - e.clientX) / 170, -1, 1); ptr.y = clamp((toque.y - e.clientY) / 220, -1, 1); } if (moved > 8) { push(d); fling = fling * .6 + clamp(d / dt, -2.4, 2.4) * .4; } drag = { x: e.clientX, y: e.clientY, t: e.timeStamp }; });
@@ -200,40 +198,38 @@ addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if 
 /* entram aos saltos, dos dois lados */
 function arrive() { ppl.forEach((p, i) => { p.g.visible = true; const x = (spots[i].x < 0 ? -1 : 1) * (cam.aspect < 1 ? 9 : 17); p.off = x; tw(1.2 + (i % 5) * .18, k => { p.off = x * (1 - k); }, t => 1 - (1 - t) ** 2); }); }
 const showAll = () => ppl.forEach(p => p.g.visible = true);
-const nomes = () => namePerson(mineP(), me.name), corre = (t, v = .2) => { fling = 0; auto = true; vel = v; frente = t > T0; Tt = t; };
+const corre = (t, v = .2) => { fling = 0; auto = true; vel = v; frente = t > T0; Tt = t; };
 /* ---------- começar: entram todos em casa, alinham-se na sala e cada um diz quem é ---------- */
-let indo = false, vez = 0; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); zona = ''; }, vazio = () => { A.replaceChildren(); zona = ''; };
-const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; }, menu = (...on) => { for (const k of ['tr']) $('#' + k).hidden = !on.includes(k); };
-/* o fundo diz sempre para onde se pode ir: no pátio só a casa, na sala só o pátio, a meio os dois */
-const vai = (t, seta, fn) => { const b = botao(t, fn), s = document.createElement('span'); b.className = 'vai'; s.textContent = seta; s.setAttribute('aria-hidden', 'true'); seta === '→' ? b.append(s) : b.prepend(s); if (seta === '←') b.classList.add('volta'); return b; };
-function fundo(z) {
-  if (z === zona) return; const foco = A.contains(document.activeElement), gesto = touch ? 'Arrasta para ir ' : 'Faz scroll para ir ';
-  const casa = t => vai(t, '→', () => { if (desce) pressa = true; if (desce || (free && !busy)) corre(1); }), patio = t => vai(t, '←', () => { if (free && !busy) corre(.28); });
-  if (z === 'patio') linha(casa(gesto + 'até à casa')); else if (z === 'meio') linha(patio('Até ao pátio'), casa('Até à casa')); else linha(patio(gesto + 'até ao pátio'), botao('Ver a lista', () => { if (free && !busy && me) eu(me.face); }));
-  A.firstChild.className = z; zona = z; if (foco) A.querySelector('button').focus({ preventScroll: true });
+let indo = false, vez = 0, noFundo = false; const botao = (t, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = fn; return b; }, linha = (...x) => { const p = document.createElement('p'); p.append(...x); A.replaceChildren(p); noFundo = false; }, vazio = () => { A.replaceChildren(); noFundo = false; };
+const titulo = t => { $('#q').textContent = t; $('#q').hidden = !t; };
+/* só há uma coisa a fazer, por isso o fundo não diz para onde se vai */
+function fundo() {
+  if (noFundo) return; const b = botao('Faz scroll', () => { if (desce) pressa = true; if (desce || (free && !busy)) corre(1); }), s = document.createElement('span');
+  b.className = 'vai'; s.textContent = '↓'; s.setAttribute('aria-hidden', 'true'); b.append(s); linha(b); noFundo = true;
 }
-const inicio = () => { menu(); fundo('patio'); }, porta = () => { if (free && !busy) corre(1); };
+const inicio = () => { fundo(); }, porta = () => { if (free && !busy) corre(1); };
 /* papel amarelo com uma porta recortada, que cresce ou encolhe */
 const recorte = q => { const w = q * 54, t = 58 - q * 62, e = 58 + q * 46; $('#v').style.clipPath = `polygon(evenodd,0 0,100% 0,100% 100%,0 100%,0 0,${50 - w}% ${t}%,${50 + w}% ${t + q}%,${50 + w}% ${e}%,${50 - w}% ${e}%,${50 - w}% ${t}%)`; };
 const vao = (a, b, d) => { $('#v').hidden = false; return tw(d, k => recorte(Math.round((a + (b - a) * k) * 12) / 12)).then(() => { if (b) $('#v').hidden = true; }); };
-function quem() { titulo('Quem és tu?'); menu(); const s = document.createElement('span'); s.textContent = 'Toca em ti.'; linha(s, botao('Não estou aqui', () => picking?.(0))); picking = f => { picking = null; eu(f); }; }
-const escreve = (q, ph, b, n) => new Promise(r => { titulo(q); ask(A, ph, b, n, r); });
+function quem() { titulo('Quem és tu?'); const s = document.createElement('span'); s.textContent = 'Toca em ti.'; linha(s); picking = f => { picking = null; eu(f); }; }
+const EU = 'pa2027-eu';
+addEventListener('pageshow', e => { if (e.persisted) location.reload(); }); /* voltar atrás no navegador também recomeça */
 async function eu(f) {
   free = false; T0 = Tt = 1; fling = 0; $('#v').hidden = true;
-  const id = ++vez, ainda = () => id === vez && sala; let p = ppl.find(p => p.f === f); if (!p) { p = addPerson(0); p.off = 12; p.g.visible = true; tw(.9, k => p.off = 12 * (1 - k)); }
-  sel = p; size(); p.jump = 1; tw(.9, k => { if (sel === p) p.sel = k; }); go('foco', 1.3); menu('tr'); vazio();
-  const meu = me && me.face === f ? me : null, nome = meu?.name || NAMES[f] || (f && registo(f)?.name) || await escreve('Como te chamas?', 'O teu nome', 'Sou eu', 18); if (!ainda()) return; const r = f && registo(f); if (!meu) setMe({ id: novoId(f), name: nome, face: f, items: r?.items || [] }); nomes(); titulo('Olá, ' + nome + '!'); vazio(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1.3); if (!ainda()) return;
-  menu(); titulo(''); abre(sair, $('#tr').onclick);
+  const id = ++vez, ainda = () => id === vez && sala, p = ppl.find(p => p.f === f);
+  sel = p; size(); p.jump = 1; tw(.6, k => { if (sel === p) p.sel = k; }); go('foco', .8); vazio();
+  titulo('Olá, ' + NAMES[f] + '!'); vazio(); confetti(RX + lugar[ppl.indexOf(p)].x, 3.6, 5.2); await wait(1); if (!ainda()) return;
+  try { localStorage.setItem(EU, JSON.stringify({ face: f })); history.replaceState(null, '', '#inicio'); /* voltar atrás no navegador mostra o percurso, em vez de saltar outra vez para a lista */ } catch { /* o quadro pergunta outra vez */ }
+  location.href = 'board.html' + (pede.has('emulator') ? '?emulator' : '');
 }
-$('#tr').onclick = () => { if (!sel) return; vez++; const p = sel, i = ppl.indexOf(p), f = p.f; sel = null; setMe(null); if (!f) { scene.remove(p.g); ppl.splice(i, 1); } else { if (!NAMES[f] && p.nm) { p.g.remove(p.nm); p.nm = null; } const a = p.sel; tw(.6, k => p.sel = a * (1 - k)); } size(); quem(); const id = vez; go('sala', 1).then(() => { if (id === vez && sala) { T0 = Tt = 1; pronto = true; free = true; } }); };
-/* ver a festa: fecha a lista e fica na sala, com todos alinhados; daí o scroll leva ao pátio */
+/* à meia-noite, quem estava a escolher-se volta para junto dos outros */
 async function sair() {
-  vez++; indo = true; free = false; picking = null; vazio(); menu(); titulo(''); const p = sel, a = p?.sel || 0; sel = null; if (p) tw(.6, k => p.sel = a * (1 - k)); size();
-  await go('sala', .8); T0 = 1; pronto = true; free = true; indo = auto = false; Tt = 1; fling = 0; fundo('sala');
+  vez++; indo = true; free = false; picking = null; vazio(); titulo(''); const p = sel, a = p?.sel || 0; sel = null; if (p) tw(.6, k => p.sel = a * (1 - k)); size();
+  await go('sala', .8); T0 = 1; pronto = true; free = true; indo = auto = false; Tt = 1; fling = 0;
 }
 const ray = new T.Raycaster(); cv.onclick = e => { const r = cv.getBoundingClientRect(); ray.setFromCamera(new T.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); if (moved > 8) return; { const hit = ppl.filter(p => p.g.visible && ray.intersectObject(p.g, true).length), far = p => { const v = V(p.g.position.x, p.g.position.y + p.h.position.y + .9, p.g.position.z).project(cam); return Math.hypot(((v.x + 1) / 2 * r.width) - (e.clientX - r.left), ((1 - v.y) / 2 * r.height) - (e.clientY - r.top)); }, p = hit.sort((a, b) => far(a) - far(b))[0]; if (p) return picking ? picking(p.f) : void (p.jump = 1); } const h = ray.intersectObjects(targets, false)[0]?.object.userData; if (!h) return; if (h.door && u > .85) return porta(); };
 async function midnight() {
-  fecha();  if (sala && !free && !indo) await sair(); if (busy) return; busy = true; const id = run; $('#foot').inert = true; if (night < 1) { const n = night; tw(2.6, k => setNight(n + (1 - n) * k), t => t); }
+  if (sala && !free && !indo) await sair(); if (busy) return; busy = true; const id = run; $('#foot').inert = true; if (night < 1) { const n = night; tw(2.6, k => setNight(n + (1 - n) * k), t => t); }
   picking = null; titulo(''); inicio(); const far = u > .08; corre(Math.min(Tt, T0, .28), .45); showAll(); /* voltam todos a correr para o jardim */
   while (u > .012) await wait(.1); if (far) await wait(.8); ppl.forEach((p, i) => setTimeout(() => p.jump = 1, i * 90)); await wait(1.4);
   for (let i = 10; i; i--) { if (id !== run) return; $('#n').replaceChildren(ransom(String(i), i * 77)); if (i < 4) ppl.forEach(p => p.jump = .7); await new Promise(r => setTimeout(r, 1000)); }
@@ -253,7 +249,7 @@ function contagem(c) {
 }
 clock(contagem, async () => { while (indo) await wait(.1); midnight(); });
 setNight(0);
-const pede = new URLSearchParams(location.search); if (pede.has('ok')) history.replaceState(null, '', location.pathname); if (pede.has('novo')) { setMe(null); history.replaceState(null, '', location.pathname); } if (me && !me.id && !me.vem) setMe(null); /* respostas de uma versão antiga */ if (me && !me.face) { addPerson(0); size(); } if (me) nomes();
+const pede = new URLSearchParams(location.search);
 /* aquece tudo antes de começar: as imagens passam para a placa gráfica com a câmara já no jardim */
 showAll(); from = to = P.garden; ck = 1; busy = true; loop(); gl.compile(scene, cam); scene.traverse(o => { for (const m of [].concat(o.material || [])) for (const k of ['map', 'emissiveMap']) if (m[k]) gl.initTexture(m[k]); });
 /* já estão na placa gráfica: as cópias em memória podem ir embora. Se o telemóvel perder a placa em segundo plano, recarrega */
