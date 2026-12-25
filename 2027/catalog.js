@@ -1,5 +1,5 @@
-export const CATEGORIES = ['Comida', 'Coisas'];
-export const FOOD_TYPES = ['sobremesa', 'petisco', 'entrada', 'prato', 'outra comida'];
+export const CATEGORIES = ['Comida', 'Jogos', 'Coisas'];
+export const FOOD_TYPES = ['prato', 'entrada', 'petisco', 'sobremesa', 'outra comida'];
 
 export const PEOPLE = [
   [4, 'Adri', 'gente/41-r.webp'],
@@ -14,14 +14,9 @@ export const PEOPLE = [
 ].map(([face, name, image]) => ({ face, name, image }));
 
 export const CATALOG = [
-  ['comida-petiscos', 'Petiscos variados', 'Comida'],
-  ['comida-entradas', 'Entradas', 'Comida'],
-  ['comida-prato', 'Um prato', 'Comida'],
-  ['comida-sobremesa', 'Sobremesa', 'Comida'],
   ['coisas-coluna', 'Coluna', 'Coisas'],
   ['coisas-projetor', 'Projetor', 'Coisas'],
   ['coisas-luzes', 'Luzes', 'Coisas'],
-  ['coisas-jogos', 'Jogos', 'Coisas'],
   ['coisas-cadeiras', 'Cadeiras extra', 'Coisas'],
   ['coisas-extensao', 'Extensão elétrica', 'Coisas']
 ].map(([id, name, category]) => ({ id, name, category, fixed: true }));

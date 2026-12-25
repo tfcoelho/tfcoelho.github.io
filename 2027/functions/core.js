@@ -27,6 +27,7 @@ function legacyPeople(festa) {
 }
 
 function legacyCategory(name) {
+  if (/jogo|cartas|\buno\b|monop[oó]l/i.test(name)) return 'Jogos';
   return /petisco|entrada|prato|comida|sobremesa|bolo|doce|salad|quiche|tarte|pao|pão|queijo|fruta|rissol|croquete/i.test(name)
     ? 'Comida'
     : 'Coisas';
@@ -40,9 +41,38 @@ async function changeLegacy(db, person, id, manage, name) {
   const owner = legacyPeople(festa).find(entry => entry.items.some(item => legacyId(entry.id, item) === id));
   if (!owner) throw new HttpError(404, 'Essa coisa já não está na lista.');
   const own = person.face !== undefined ? owner.id === `f${person.face}` : normalizeName(owner.name) === normalizeName(person.name);
+  const extra = (await read(db, 'organizacao/items'))[id];
+  const others = othersOf(extra);
+  if (!name && !own && others.includes(person.id)) {
+    await transaction(db, `organizacao/items/${id}`, current => {
+      if (!current?.others) return current;
+      const { [person.id]: gone, ...rest } = current.others;
+      return { ...current, others: rest };
+    });
+    return;
+  }
   if (!own && !manage) throw new HttpError(403, 'Só quem leva esta coisa a pode retirar.');
+  const oldName = owner.items.find(item => legacyId(owner.id, item) === id);
   await transaction(db, `festa/${owner.id}/items`, current => current && Object.values(current)
     .map(item => legacyId(owner.id, cleanText(item)) === id ? name : item).filter(Boolean));
+  if (!others.length) return;
+  // Quem também levava continua a levar: com o nome novo, ou já sem a pessoa que saiu.
+  if (name) await db.ref(`organizacao/items/${legacyId(owner.id, name)}`).set({ others: extra.others });
+  else {
+    await db.ref(`organizacao/items/${randomBytes(16).toString('hex')}`).set(withoutPerson({
+      name: oldName, category: legacyCategory(oldName), createdBy: others[0], others: extra.others
+    }, ''));
+  }
+  await db.ref(`organizacao/items/${id}`).set(null);
+}
+
+// Quem mais leva uma coisa, além de claimedBy: { idDaPessoa: true }.
+const othersOf = item => Object.keys(item?.others || {}).filter(id => id !== item?.claimedBy);
+// Sai uma pessoa; se era a principal, a seguinte fica no lugar dela.
+function withoutPerson(item, id) {
+  const [claimedBy = '', ...rest] = [item.claimedBy, ...othersOf(item)].filter(other => other && other !== id);
+  const { others, ...plain } = item;
+  return { ...plain, claimedBy, ...(rest.length && { others: Object.fromEntries(rest.map(other => [other, true])) }) };
 }
 
 export function makeBoard(organization, festa) {
@@ -50,6 +80,8 @@ export function makeBoard(organization, festa) {
   const storedItems = organization?.items || {};
   const names = Object.fromEntries(Object.entries(participants).map(([id, person]) => [id, cleanText(person?.name) || 'Convidado']));
   const cards = [];
+  const owners = (item, main) => [main, ...othersOf(item).map(id => ({ id, name: names[id] }))].filter(owner => owner?.name);
+  const stored = item => owners(item, item?.claimedBy && { id: item.claimedBy, name: names[item.claimedBy] });
   const usedNames = new Set();
 
   for (const person of legacyPeople(festa)) {
@@ -68,6 +100,9 @@ export function makeBoard(organization, festa) {
         category: legacyCategory(name),
         ownerId: claimedIdentity?.[0] || '',
         ownerName: claimedIdentity ? names[claimedIdentity[0]] : person.name,
+        owners: owners(storedItems[id] && { ...storedItems[id], claimedBy: claimedIdentity?.[0] }, claimedIdentity
+          ? { id: claimedIdentity[0], name: names[claimedIdentity[0]] }
+          : { id: '', name: person.name }),
         legacy: true
       });
     }
@@ -78,7 +113,8 @@ export function makeBoard(organization, festa) {
     if (!usedNames.has(normalizeName(item.name))) cards.push({
       ...item,
       ownerId: saved.claimedBy || '',
-      ownerName: names[saved.claimedBy] || ''
+      ownerName: names[saved.claimedBy] || '',
+      owners: stored(saved)
     });
     usedNames.add(normalizeName(item.name));
   }
@@ -95,6 +131,7 @@ export function makeBoard(organization, festa) {
       ...(item.suggestion === true && { suggestion: true }),
       ownerId: item.claimedBy || '',
       ownerName: names[item.claimedBy] || '',
+      owners: stored(item),
       creatorId: item.createdBy || '',
       fixed: !!item.fixed
     });
@@ -256,6 +293,18 @@ export function makeHandler({ db }) {
         return res.json({ ok: true });
       }
 
+      const join = route.match(/^\/join\/([a-zA-Z0-9_-]{6,80})$/);
+      if (req.method === 'POST' && join) {
+        const id = join[1];
+        const card = makeBoard(await read(db, 'organizacao'), await read(db, 'festa')).cards.find(entry => entry.id === id);
+        if (!card?.ownerName) throw new HttpError(404, 'Essa coisa já não está na lista.');
+        if (card.owners.some(owner => owner.id === person.id)) return res.json({ ok: true });
+        await transaction(db, `organizacao/items/${id}`, current => ({
+          ...current, others: { ...current?.others, [person.id]: true }
+        }));
+        return res.json({ ok: true });
+      }
+
       const release = route.match(/^\/release\/([a-zA-Z0-9_-]{6,80})$/);
       if (req.method === 'POST' && release) {
         if (release[1].startsWith('legacy_')) {
@@ -263,12 +312,10 @@ export function makeHandler({ db }) {
           return res.json({ ok: true });
         }
         const result = await transaction(db, `organizacao/items/${release[1]}`, current => {
-          if (!current || !current.claimedBy || (!manage && current.claimedBy !== person.id)) return;
-          if (current.fixed) {
-            const { claimedBy, ...item } = current;
-            return item;
-          }
-          return { ...current, claimedBy: '' };
+          if (!current || !current.claimedBy) return;
+          const mine = current.claimedBy === person.id || othersOf(current).includes(person.id);
+          if (!mine && !manage) return;
+          return withoutPerson(current, mine ? person.id : current.claimedBy);
         });
         if (!result.committed) throw new HttpError(403, 'Só quem leva esta coisa a pode retirar.');
         return res.json({ ok: true });

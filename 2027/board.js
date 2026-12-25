@@ -1,5 +1,5 @@
 import { HEAD, foto, queixo, ransom } from './comum.js';
-import { CATALOG, FOOD_TYPES, PEOPLE, foodType } from './catalog.js?v=4';
+import { CATALOG, FOOD_TYPES, PEOPLE, foodType } from './catalog.js?v=6';
 
 const LOCAL_API = ['localhost', '127.0.0.1'].includes(location.hostname)
   && new URLSearchParams(location.search).has('emulator');
@@ -11,8 +11,8 @@ const $ = selector => document.querySelector(selector);
 if (LOCAL_API) {
   $('#back-link').search = '?emulator';
 }
-const state = { cards: [], me: null, busy: false, deleting: '', manage: false };
-const fixedCards = CATALOG.map(item => ({ ...item, ownerName: '' }));
+const state = { cards: [], me: null, busy: false, deleting: '', manage: false, arrived: '' };
+const fixedCards = CATALOG.map(item => ({ ...item, owners: [] }));
 
 function apiError(error, fallback) {
   if (error instanceof TypeError || error?.name === 'AbortError') {
@@ -67,7 +67,7 @@ function status(message = '', error = false) {
 }
 
 function chosen(card) {
-  return !!card.ownerName || !!card.ownerId;
+  return card.owners?.length > 0;
 }
 
 const el = (tag, className = '', text = '') => {
@@ -89,12 +89,64 @@ function head(face) {
   return box;
 }
 
-function owner(name) {
-  const box = el('div', 'quem');
-  const face = faceOf(name);
+function slot(card, person) {
+  const me = !!state.me && person.id === state.me.id;
+  const box = el(me ? 'button' : 'span', `pessoa${me && state.arrived === card.id ? ' chegou' : ''}`);
+  const face = faceOf(person.name);
   if (face) box.append(head(face));
-  box.append(el('span', 'etiqueta', name));
+  box.append(el('span', 'etiqueta', person.name));
+  if (!me) return box;
+  /* a minha cara tem um ×: um toque e já não levo */
+  box.type = 'button';
+  box.disabled = state.busy;
+  box.setAttribute('aria-label', `Já não levo: ${card.name}`);
+  box.append(el('span', 'menos', '×'));
+  box.addEventListener('click', () => leave(card));
   return box;
+}
+
+function leave(card) {
+  /* o que só eu juntei e só eu levo desaparece da lista; o resto fica para os outros */
+  const gone = card.creatorId === state.me.id && !card.suggestion && card.owners.length === 1;
+  if (gone && !confirm(`Tirar “${card.name}” da lista?`)) return;
+  doAction(card, gone ? send('DELETE', '/items') : send('POST', '/release'))();
+}
+
+/* quem leva; ao lado, a minha cara pequena e meio transparente: um toque e também levo */
+function people(card) {
+  const box = el('div', 'quem');
+  box.append(...card.owners.map(person => slot(card, person)));
+  if (state.me?.face && !isMine(card)) {
+    const ghost = el('button', 'pessoa talvez');
+    ghost.type = 'button';
+    ghost.disabled = state.busy;
+    ghost.setAttribute('aria-label', `Também levo: ${card.name}`);
+    ghost.append(head(state.me.face), el('span', 'mais', '+'));
+    ghost.addEventListener('click', () => join(card, ghost));
+    box.append(ghost);
+  }
+  box.dataset.n = Math.min(box.childElementCount, 4);
+  if (box.childElementCount > 3) box.append(el('span', 'nomes', listed(card.owners.map(person => person.name))));
+  return box;
+}
+
+async function join(card, ghost) {
+  if (!state.me || state.busy) return;
+  state.busy = true; /* sem redesenhar: a cara está a crescer */
+  ghost.querySelector('.mais').replaceWith(el('span', 'etiqueta', state.me.name));
+  ghost.classList.add('vai');
+  try {
+    await Promise.all([send('POST', '/join')(card), new Promise(done => setTimeout(done, 480))]);
+    const board = await request('/board');
+    state.cards = board.cards;
+    status();
+  } catch (error) {
+    status(apiError(error, 'Não foi possível guardar. Tenta novamente.'), true);
+  } finally {
+    state.busy = false;
+    drawn = '';
+    render();
+  }
 }
 
 function actionButton(card, label, className, action) {
@@ -146,43 +198,48 @@ function renameCard(card) {
   if (name && name !== card.name) doAction(card, send('POST', '/rename', { name }))();
 }
 
-const isMine = card => !!state.me && card.ownerId === state.me.id;
+const isMine = card => !!state.me && !!card.owners?.some(owner => owner.id === state.me.id);
 
 function cardNode(card) {
   const mine = isMine(card);
   const row = el('article', `coisa${mine ? ' meu' : ''}`);
   const text = el('div');
   text.append(el('h4', '', card.name));
+  if (card.category === 'Comida') text.append(el('p', 'tipo', capital(typeOf(card))));
 
   const actions = el('div', 'accoes');
-  if (chosen(card) && (mine || state.manage)) {
-    actions.append(actionButton(card, mine ? 'Já não levo' : 'Já não leva', 'simples', doAction(card, send('POST', '/release'))));
-  }
+  const created = !card.fixed && !card.legacy && !!state.me && card.creatorId === state.me.id;
+  if (state.manage && chosen(card) && !mine) actions.append(actionButton(card, 'Já não leva', 'simples', doAction(card, send('POST', '/release'))));
   if (state.manage && !card.fixed) actions.append(actionButton(card, 'Mudar', 'simples', () => renameCard(card)));
-  if (!card.fixed && !card.legacy && (state.manage || (state.me && card.creatorId === state.me.id))) {
+  if (!card.fixed && !card.legacy && (state.manage || (created && !chosen(card)))) {
     const sure = state.deleting === card.id;
     actions.append(actionButton(card, sure ? 'Apagar mesmo' : 'Apagar', 'simples perigo', sure
       ? doAction(card, send('DELETE', '/items'))
       : () => askDelete(card)));
   }
   if (actions.childElementCount) text.append(actions);
-  row.append(text, chosen(card)
-    ? owner(card.ownerName)
-    : actionButton(card, 'Eu levo', 'preto', doAction(card, send('POST', '/claim'))));
+  if (chosen(card)) row.append(people(card), text);
+  else row.append(text, actionButton(card, 'Eu levo', 'preto', doAction(card, async item => {
+    await send('POST', '/claim')(item);
+    state.arrived = item.id;
+  })));
   return row;
 }
 
-const plurals = { sobremesa: 'sobremesas', petisco: 'petiscos', entrada: 'entradas', prato: 'pratos', 'outra comida': 'outras comidas' };
+const plurals = { prato: 'pratos', entrada: 'entradas', petisco: 'petiscos', sobremesa: 'sobremesas' };
+const typeOf = card => FOOD_TYPES.includes(card.foodType) ? card.foodType : foodType(card.name);
+const capital = text => text[0].toUpperCase() + text.slice(1);
+const listed = parts => new Intl.ListFormat('pt-PT').format(parts);
 function foodSummary() {
-  const counts = new Map();
-  for (const card of state.cards) {
-    if (card.category !== 'Comida' || !chosen(card)) continue;
-    const type = FOOD_TYPES.includes(card.foodType) ? card.foodType : foodType(card.name);
-    counts.set(type, (counts.get(type) || 0) + 1);
-  }
-  const parts = [...counts].map(([type, count]) => `${count} ${count === 1 ? type : plurals[type]}`);
-  return parts.length ? `Já temos ${new Intl.ListFormat('pt-PT').format(parts)}.` : 'Ainda não há comida garantida.';
+  const has = type => state.cards.some(card => card.category === 'Comida' && chosen(card) && typeOf(card) === type);
+  const missing = FOOD_TYPES.filter(type => type !== 'outra comida' && !has(type)).map(type => plurals[type]);
+  return missing.length ? `Faltam ${listed(missing)}.` : '';
 }
+/* a comida aparece arrumada por tipo */
+const cardsOf = category => {
+  const cards = state.cards.filter(card => card.category === category);
+  return category === 'Comida' ? cards.sort((a, b) => FOOD_TYPES.indexOf(typeOf(a)) - FOOD_TYPES.indexOf(typeOf(b))) : cards;
+};
 
 let drawn = '';
 function render() {
@@ -190,19 +247,21 @@ function render() {
   if (now === drawn) return; /* a lista é lida de poucos em poucos segundos: só se redesenha quando muda */
   drawn = now;
   const focused = document.activeElement?.getAttribute?.('aria-label');
-  for (const [category, container] of [['Comida', $('#food-cards')], ['Coisas', $('#things-cards')]]) {
-    container.replaceChildren(...state.cards.filter(card => card.category === category).map(cardNode));
+  for (const [category, container] of [['Comida', $('#food-cards')], ['Jogos', $('#games-cards')], ['Coisas', $('#things-cards')]]) {
+    container.replaceChildren(...cardsOf(category).map(cardNode));
   }
   if (focused && document.activeElement === document.body) {
     [...document.querySelectorAll('.coisa button')].find(button => button.getAttribute('aria-label') === focused)?.focus({ preventScroll: true });
   }
+  if (!state.busy) state.arrived = '';
+  $('#jogos').hidden = !cardsOf('Jogos').length;
   $('#food-summary').textContent = foodSummary();
   $('#gerir').hidden = !state.manage;
   $('#hello').hidden = !state.me;
   if (state.me) {
     const mine = state.cards.filter(isMine).map(card => card.name);
     $('#hello-name').textContent = `Olá, ${state.me.name}!`;
-    $('#hello-items').textContent = mine.length ? `Levas: ${mine.join(', ')}.` : 'Ainda não disseste o que levas.';
+    $('#hello-items').textContent = mine.length ? `Levas: ${mine.join(', ')}.` : '';
     if (!$('#hello-face').childElementCount && state.me.face) $('#hello-face').append(head(state.me.face));
   }
   $('#add-button').disabled = !state.me || state.busy;
@@ -249,35 +308,63 @@ async function registerPerson(face, button) {
   }
 }
 
-/* ---------- juntar uma coisa ---------- */
+/* ---------- adicionar: primeiro o que é, depois é só escrever ---------- */
 const form = $('#item-form');
+const food = (foodType, question) => ({ label: capital(foodType), question, item: { category: 'Comida', foodType } });
+const KINDS = [
+  food('prato', 'Que prato levas?'),
+  food('entrada', 'Que entrada levas?'),
+  food('petisco', 'Que petisco levas?'),
+  food('sobremesa', 'Que sobremesa levas?'),
+  { ...food('outra comida', 'Que comida levas?'), style: 'larga' },
+  { label: 'Jogo', question: 'Que jogo levas?', item: { category: 'Jogos' }, style: 'jogos' },
+  { label: 'Outra coisa', question: 'Que coisa levas?', item: { category: 'Coisas' }, style: 'coisas' }
+];
+let adding = null;
 function formError(message = '') {
   $('#item-error').textContent = message;
   $('#item-error').hidden = !message;
 }
-const updateFood = () => { $('#food-subcategory').hidden = form.elements.category.value !== 'Comida'; };
-$('#add-button').addEventListener('click', () => {
+function askKind() {
+  adding = null;
+  $('#item-title').textContent = 'O que levas?';
+  $('#kinds').hidden = false;
+  form.hidden = true;
+  $('#cancel-item').textContent = 'Cancelar';
+  if (!$('#item-dialog').open) $('#item-dialog').showModal();
+  $('#item-title').focus();
+}
+function askName(kind) {
+  adding = kind.item;
   form.reset();
-  updateFood();
   formError();
+  $('#item-title').textContent = kind.question;
+  $('#kinds').hidden = true;
+  form.hidden = false;
   $('#suggestion-option').hidden = state.me?.face !== 11;
-  $('#item-dialog').showModal();
-});
-$('#cancel-item').addEventListener('click', () => $('#item-dialog').close());
-form.addEventListener('change', updateFood);
+  $('#cancel-item').textContent = 'Voltar';
+  $('#item-name').focus();
+}
+$('#kinds').append(...KINDS.map(kind => {
+  const button = el('button', kind.style, kind.label);
+  button.type = 'button';
+  button.addEventListener('click', () => askName(kind));
+  return button;
+}));
+$('#add-button').addEventListener('click', askKind);
+$('#item-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
+$('#cancel-item').addEventListener('click', () => adding ? askKind() : $('#item-dialog').close());
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!state.me) return;
-  const category = form.elements.category.value;
   $('#save-item').disabled = true;
   formError();
   try {
     await request('/items', {
       method: 'POST',
       body: {
+        ...adding,
         name: $('#item-name').value.trim().replace(/\s+/g, ' '),
-        category,
-        ...(category === 'Comida' && { foodType: form.elements.foodType.value }),
         ...($('#suggestion-input').checked && { suggestion: true })
       },
       token: state.me.token
@@ -286,11 +373,23 @@ form.addEventListener('submit', async event => {
     await refresh();
     status();
   } catch (error) {
-    formError(apiError(error, 'Não foi possível juntar esta coisa.'));
+    formError(apiError(error, 'Não foi possível adicionar.'));
   } finally {
     $('#save-item').disabled = false;
   }
 });
+
+/* ---------- música: a API pública do Spotify dá o nome e a capa de agora; se falhar, fica a que vem com o site ---------- */
+fetch('https://open.spotify.com/oembed?url=https://open.spotify.com/playlist/35NBoysdtI2hMxzUn3z7yl')
+  .then(response => response.json())
+  .then(({ title, thumbnail_url: cover }) => {
+    if (title) $('#playlist-name').textContent = title;
+    if (!cover?.startsWith('https://')) return;
+    const image = new Image();
+    image.onload = () => { $('#playlist-cover').src = cover; };
+    image.src = cover;
+  })
+  .catch(() => {});
 
 /* ---------- o 2027 e as bandeirinhas, iguais aos da página inicial ---------- */
 $('#ti').append(ransom('2027', 8));

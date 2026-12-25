@@ -237,3 +237,44 @@ test('old-list items can be dropped by their owner or whoever manages the list',
   assert.equal((await api.request('POST', `/rename/${await id('Vinho')}`, { name: 'Vinho verde', manage: true }, bea.token)).statusCode, 200);
   assert.deepEqual(db.data.festa.f4.items, ['Vinho verde']);
 });
+
+test('games have their own category, also for old-list items', async () => {
+  const db = new MemoryDb();
+  db.data.festa.f9 = { name: 'Megui', items: ['Jogos de tabuleiro', 'Projetor'] };
+  const api = client(makeHandler({ db }));
+  const bea = (await api.request('POST', '/register', { face: 13 })).data;
+  assert.equal((await api.request('POST', '/items', { name: 'Uno', category: 'Jogos' }, bea.token)).statusCode, 201);
+  const cards = (await api.request('GET', '/board')).data.cards;
+  assert.deepEqual(cards.filter(card => card.category === 'Jogos').map(card => card.name).sort(), ['Jogos de tabuleiro', 'Uno']);
+  assert.equal(cards.find(card => card.name === 'Projetor').category, 'Coisas');
+});
+
+test('several people can take the same thing; when one leaves the others keep it', async () => {
+  const db = new MemoryDb();
+  const api = client(makeHandler({ db }));
+  const adri = (await api.request('POST', '/register', { face: 4 })).data;
+  const bea = (await api.request('POST', '/register', { face: 13 })).data;
+  const tio = (await api.request('POST', '/register', { face: 17 })).data;
+  const card = async name => (await api.request('GET', '/board')).data.cards.find(entry => entry.name === name);
+  const names = async name => (await card(name)).owners.map(owner => owner.name);
+
+  const item = (await api.request('POST', '/items', { name: 'Vinho', category: 'Coisas' }, bea.token)).data;
+  assert.equal((await api.request('POST', `/join/${item.id}`, {}, tio.token)).statusCode, 200);
+  assert.equal((await api.request('POST', `/join/${item.id}`, {}, tio.token)).statusCode, 200);
+  assert.deepEqual(await names('Vinho'), ['Bea', 'Tio']);
+  assert.equal((await api.request('POST', `/release/${item.id}`, {}, adri.token)).statusCode, 403);
+  assert.equal((await api.request('POST', `/release/${item.id}`, {}, bea.token)).statusCode, 200);
+  assert.deepEqual(await names('Vinho'), ['Tio']);
+
+  const legacy = await card('Bolo');
+  await api.request('POST', `/join/${legacy.id}`, {}, bea.token);
+  await api.request('POST', `/join/${legacy.id}`, {}, tio.token);
+  assert.deepEqual(await names('Bolo'), ['Adri', 'Bea', 'Tio']);
+  await api.request('POST', `/release/${legacy.id}`, {}, tio.token);
+  assert.deepEqual(await names('Bolo'), ['Adri', 'Bea']);
+  await api.request('POST', `/rename/${legacy.id}`, { name: 'Bolo-rei', manage: true }, tio.token);
+  assert.deepEqual(await names('Bolo-rei'), ['Adri', 'Bea']);
+  await api.request('POST', `/release/${(await card('Bolo-rei')).id}`, {}, adri.token);
+  assert.deepEqual(await names('Bolo-rei'), ['Bea']);
+  assert.equal((await api.request('POST', '/join/coisas-luzes', {}, tio.token)).statusCode, 404);
+});
