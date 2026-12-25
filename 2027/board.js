@@ -241,6 +241,7 @@ const cardsOf = category => {
   return category === 'Comida' ? cards.sort((a, b) => FOOD_TYPES.indexOf(typeOf(a)) - FOOD_TYPES.indexOf(typeOf(b))) : cards;
 };
 
+const addButtons = document.querySelectorAll('[data-add]');
 let drawn = '';
 function render() {
   const now = JSON.stringify([state.cards, state.me?.id, state.busy, state.deleting, state.manage]);
@@ -254,7 +255,6 @@ function render() {
     [...document.querySelectorAll('.coisa button')].find(button => button.getAttribute('aria-label') === focused)?.focus({ preventScroll: true });
   }
   if (!state.busy) state.arrived = '';
-  $('#jogos').hidden = !cardsOf('Jogos').length;
   $('#food-summary').textContent = foodSummary();
   $('#gerir').hidden = !state.manage;
   $('#hello').hidden = !state.me;
@@ -264,7 +264,7 @@ function render() {
     $('#hello-items').textContent = mine.length ? `Levas: ${mine.join(', ')}.` : '';
     if (!$('#hello-face').childElementCount && state.me.face) $('#hello-face').append(head(state.me.face));
   }
-  $('#add-button').disabled = !state.me || state.busy;
+  for (const button of addButtons) button.disabled = !state.me || state.busy;
 }
 
 async function refresh() {
@@ -308,25 +308,16 @@ async function registerPerson(face, button) {
   }
 }
 
-/* ---------- adicionar: primeiro o que é, depois é só escrever ---------- */
+/* ---------- adicionar: cada andar tem o seu botão; na comida escolhe-se primeiro o tipo ---------- */
 const form = $('#item-form');
-const food = (foodType, question) => ({ label: capital(foodType), question, item: { category: 'Comida', foodType } });
-const KINDS = [
-  food('prato', 'Que prato levas?'),
-  food('entrada', 'Que entrada levas?'),
-  food('petisco', 'Que petisco levas?'),
-  food('sobremesa', 'Que sobremesa levas?'),
-  { ...food('outra comida', 'Que comida levas?'), style: 'larga' },
-  { label: 'Jogo', question: 'Que jogo levas?', item: { category: 'Jogos' }, style: 'jogos' },
-  { label: 'Outra coisa', question: 'Que coisa levas?', item: { category: 'Coisas' }, style: 'coisas' }
-];
-let adding = null;
+const questions = { prato: 'Que prato levas?', entrada: 'Que entrada levas?', petisco: 'Que petisco levas?', sobremesa: 'Que sobremesa levas?', 'outra comida': 'Que comida levas?', Jogos: 'Que jogo levas?', Coisas: 'Que coisa levas?' };
+let adding = {};
 function formError(message = '') {
   $('#item-error').textContent = message;
   $('#item-error').hidden = !message;
 }
-function askKind() {
-  adding = null;
+function askType() {
+  adding = { category: 'Comida' };
   $('#item-title').textContent = 'O que levas?';
   $('#kinds').hidden = false;
   form.hidden = true;
@@ -334,26 +325,30 @@ function askKind() {
   if (!$('#item-dialog').open) $('#item-dialog').showModal();
   $('#item-title').focus();
 }
-function askName(kind) {
-  adding = kind.item;
+function askName(item) {
+  adding = item;
   form.reset();
   formError();
-  $('#item-title').textContent = kind.question;
+  $('#item-title').textContent = questions[item.foodType || item.category];
   $('#kinds').hidden = true;
   form.hidden = false;
   $('#suggestion-option').hidden = state.me?.face !== 11;
-  $('#cancel-item').textContent = 'Voltar';
+  $('#cancel-item').textContent = item.foodType ? 'Voltar' : 'Cancelar';
+  if (!$('#item-dialog').open) $('#item-dialog').showModal();
   $('#item-name').focus();
 }
-$('#kinds').append(...KINDS.map(kind => {
-  const button = el('button', kind.style, kind.label);
+$('#kinds').append(...FOOD_TYPES.map(type => {
+  const button = el('button', type === 'outra comida' ? 'larga' : '', capital(type));
   button.type = 'button';
-  button.addEventListener('click', () => askName(kind));
+  button.addEventListener('click', () => askName({ category: 'Comida', foodType: type }));
   return button;
 }));
-$('#add-button').addEventListener('click', askKind);
+for (const button of addButtons) {
+  const category = button.dataset.add;
+  button.addEventListener('click', () => category === 'Comida' ? askType() : askName({ category }));
+}
+$('#cancel-item').addEventListener('click', () => adding.foodType ? askType() : $('#item-dialog').close());
 $('#item-dialog').addEventListener('click', event => { if (event.target === event.currentTarget) event.currentTarget.close(); });
-$('#cancel-item').addEventListener('click', () => adding ? askKind() : $('#item-dialog').close());
 form.addEventListener('submit', async event => {
   event.preventDefault();
   if (!state.me) return;
@@ -414,7 +409,7 @@ function hangFlags() {
   const width = flags.clientWidth, step = 50, count = Math.ceil(width / step / 2), colors = ['#ff9cc0', '#fffaf0', '#8dcbd5', '#ffe39a'];
   let shapes = '';
   for (let i = -count; i <= count; i++) {
-    const side = ((i % 8) + 8) % 8 / 4 - 1, x = width / 2 + i * step, y = 9 + (1 - side * side) * 13;
+    const side = ((i % 8) + 8) % 8 / 4 - 1, x = width / 2 + i * step, y = 5 + (1 - side * side) * 13;
     shapes += `<path fill="${colors[((i % 4) + 4) % 4]}" transform="translate(${x} ${y}) rotate(${-side * 14})" d="M-20 0H20L0 27Z"/>`;
   }
   flags.innerHTML = shapes;
