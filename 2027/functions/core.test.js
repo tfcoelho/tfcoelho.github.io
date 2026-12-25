@@ -1,0 +1,123 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { makeHandler, normalizeName } from './core.js';
+
+class MemoryDb {
+  data = { festa: { f4: { name: 'Adri', items: ['Bolo'] } }, organizacao: {} };
+  ref(path) {
+    const parts = path.split('/');
+    const get = () => parts.reduce((value, key) => value?.[key], this.data) ?? null;
+    const set = value => {
+      let parent = this.data;
+      for (const key of parts.slice(0, -1)) parent = parent[key] ||= {};
+      if (value === null) delete parent[parts.at(-1)];
+      else parent[parts.at(-1)] = structuredClone(value);
+    };
+    return {
+      once: async () => ({ val: get }),
+      set: async value => set(value),
+      transaction: async update => {
+        const before = get();
+        const after = update(structuredClone(before));
+        if (after === undefined) return { committed: false };
+        set(after);
+        return { committed: true, snapshot: { val: () => after } };
+      }
+    };
+  }
+}
+
+function client(handler) {
+  const headers = {};
+  return {
+    headers,
+    request: async (method, path, body, token) => {
+      const response = {
+        statusCode: 200, headers: {},
+        status(code) { this.statusCode = code; return this; },
+        set(key, value) { this.headers[key] = value; return this; },
+        json(value) { this.data = value; return this; },
+        send(value) { this.data = value; return this; }
+      };
+      await handler({
+        method, path, body,
+        get(key) { return key.toLowerCase() === 'authorization' && token ? `Bearer ${token}` : ''; }
+      }, response);
+      return response;
+    }
+  };
+}
+
+test('name comparison ignores accents, case, and repeated spaces', () => {
+  assert.equal(normalizeName('  JoÃO   da   Sílva '), 'joao da silva');
+});
+
+test('legacy records remain intact and visible; old names cannot be registered twice', async () => {
+  const db = new MemoryDb();
+  const handler = makeHandler({ db });
+  const result = await client(handler).request('GET', '/board');
+  assert.equal(result.data.cards.find(item => item.name === 'Bolo')?.ownerName, 'Adri');
+  assert.deepEqual(db.data.festa.f4.items, ['Bolo']);
+  const duplicate = await client(handler).request('POST', '/register', { name: 'ÁDRI' });
+  assert.equal(duplicate.statusCode, 409);
+  assert.match(duplicate.data.error, /Já há alguém registado/);
+});
+
+test('registration prevents accent/case duplicates and issues a private owner token', async () => {
+  const handler = makeHandler({ db: new MemoryDb() });
+  const api = client(handler);
+  const first = await api.request('POST', '/register', { name: 'José' });
+  const second = await api.request('POST', '/register', { name: 'JOSE' });
+  assert.equal(first.statusCode, 201);
+  assert.ok(first.data.token);
+  assert.equal(second.statusCode, 409);
+  assert.equal((await api.request('GET', '/me', null, first.data.token)).data.name, 'José');
+});
+
+test('a selected paper-cutout identity retains its matching legacy commitments', async () => {
+  const db = new MemoryDb();
+  const handler = makeHandler({ db });
+  const api = client(handler);
+  const first = await api.request('POST', '/register', { face: 4 });
+  const duplicate = await api.request('POST', '/register', { face: 4 });
+  const board = await api.request('GET', '/board');
+  const legacyCard = board.data.cards.find(item => item.name === 'Bolo');
+  assert.equal(first.data.name, 'Adri');
+  assert.equal(first.data.face, 4);
+  assert.equal(duplicate.statusCode, 409);
+  assert.equal(legacyCard.ownerId, first.data.id);
+  assert.equal(legacyCard.ownerName, 'Adri');
+  assert.deepEqual(db.data.festa.f4.items, ['Bolo']);
+});
+
+test('custom items are claimed immediately; only their creator can delete them', async () => {
+  const handler = makeHandler({ db: new MemoryDb() });
+  const api = client(handler);
+  const owner = (await api.request('POST', '/register', { name: 'Rita' })).data;
+  const other = (await api.request('POST', '/register', { name: 'Mário' })).data;
+  const created = await api.request('POST', '/items', { name: 'Quiche', category: 'Comida' }, owner.token);
+  assert.equal(created.statusCode, 201);
+  assert.equal(created.data.claimedBy, owner.id);
+  assert.equal((await api.request('DELETE', `/items/${created.data.id}`, null, other.token)).statusCode, 403);
+  assert.equal((await api.request('DELETE', `/items/${created.data.id}`, null, owner.token)).statusCode, 200);
+});
+
+test('built-in items can be claimed and released only by their owner', async () => {
+  const handler = makeHandler({ db: new MemoryDb() });
+  const api = client(handler);
+  const owner = (await api.request('POST', '/register', { name: 'Ana' })).data;
+  const other = (await api.request('POST', '/register', { name: 'Inês' })).data;
+  assert.equal((await api.request('POST', '/claim/coisas-coluna', {}, owner.token)).statusCode, 200);
+  assert.equal((await api.request('POST', '/claim/coisas-coluna', {}, other.token)).statusCode, 409);
+  assert.equal((await api.request('POST', '/release/coisas-coluna', {}, other.token)).statusCode, 403);
+  assert.equal((await api.request('POST', '/release/coisas-coluna', {}, owner.token)).statusCode, 200);
+});
+
+test('renaming enforces uniqueness and invalid categories are rejected', async () => {
+  const handler = makeHandler({ db: new MemoryDb() });
+  const api = client(handler);
+  const one = (await api.request('POST', '/register', { name: 'Luís' })).data;
+  const two = (await api.request('POST', '/register', { name: 'Marta' })).data;
+  assert.equal((await api.request('POST', '/profile', { name: 'LUIS' }, two.token)).statusCode, 409);
+  assert.equal((await api.request('POST', '/items', { name: 'Extensão', category: 'Outra' }, one.token)).statusCode, 400);
+});

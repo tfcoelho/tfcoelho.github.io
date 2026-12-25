@@ -1,0 +1,254 @@
+import { createHash, randomBytes } from 'node:crypto';
+import { CATEGORIES, CATALOG, PEOPLE } from '../catalog.js';
+
+export { CATEGORIES, CATALOG, PEOPLE };
+export const DB_URL = 'https://pda-2627-default-rtdb.europe-west1.firebasedatabase.app';
+
+export const normalizeName = value => typeof value === 'string'
+  ? value.normalize('NFD').replace(/\p{M}/gu, '').trim().replace(/\s+/g, ' ').toLocaleLowerCase('pt-PT')
+  : '';
+
+const tokenHash = token => createHash('sha256').update(token).digest('hex');
+const cleanText = (value, max = 40) => typeof value === 'string'
+  ? value.normalize('NFC').trim().replace(/\s+/g, ' ').slice(0, max)
+  : '';
+const idOk = value => typeof value === 'string' && /^[a-zA-Z0-9_-]{6,80}$/.test(value);
+
+export class HttpError extends Error {
+  constructor(status, message) { super(message); this.status = status; }
+}
+
+const read = async (db, path) => (await db.ref(path).once('value')).val() || {};
+
+function legacyPeople(festa) {
+  return Object.entries(festa || {})
+    .map(([id, person]) => ({ id, name: cleanText(person?.name), items: Object.values(person?.items || {}).map(item => cleanText(item)).filter(Boolean) }))
+    .filter(person => person.name && person.name !== '(apagado)');
+}
+
+function legacyCategory(name) {
+  return /petisco|entrada|prato|comida|sobremesa|bolo|doce|salad|quiche|tarte|pao|pão|queijo|fruta|rissol|croquete/i.test(name)
+    ? 'Comida'
+    : 'Coisas';
+}
+
+export function makeBoard(organization, festa) {
+  const participants = organization?.participants || {};
+  const storedItems = organization?.items || {};
+  const names = Object.fromEntries(Object.entries(participants).map(([id, person]) => [id, cleanText(person?.name) || 'Convidado']));
+  const cards = [];
+  const usedNames = new Set();
+
+  for (const person of legacyPeople(festa)) {
+    const face = /^f(\d+)$/.exec(person.id)?.[1];
+    const claimedIdentity = face && Object.entries(participants).find(([, profile]) => String(profile?.face) === face);
+    for (const name of person.items) {
+      const normalized = normalizeName(name);
+      if (usedNames.has(normalized)) continue;
+      usedNames.add(normalized);
+      const id = `legacy_${createHash('sha256').update(`${person.id}:${normalized}`).digest('hex').slice(0, 24)}`;
+      cards.push({
+        id,
+        name,
+        category: legacyCategory(name),
+        ownerId: claimedIdentity?.[0] || '',
+        ownerName: claimedIdentity ? names[claimedIdentity[0]] : person.name,
+        legacy: true
+      });
+    }
+  }
+
+  for (const item of CATALOG) {
+    const saved = storedItems[item.id] || {};
+    if (!usedNames.has(normalizeName(item.name))) cards.push({
+      ...item,
+      ownerId: saved.claimedBy || '',
+      ownerName: names[saved.claimedBy] || ''
+    });
+    usedNames.add(normalizeName(item.name));
+  }
+
+  for (const [id, item] of Object.entries(storedItems)) {
+    if (CATALOG.some(entry => entry.id === id)) continue;
+    const name = cleanText(item?.name);
+    if (!name || !CATEGORIES.includes(item.category)) continue;
+    cards.push({
+      id,
+      name,
+      category: item.category,
+      ownerId: item.claimedBy || '',
+      ownerName: names[item.claimedBy] || '',
+      creatorId: item.createdBy || '',
+      fixed: !!item.fixed
+    });
+  }
+
+  return { cards, participants: names };
+}
+
+const getLegacyName = async (db, name) => {
+  const wanted = normalizeName(name);
+  const people = legacyPeople(await read(db, 'festa'));
+  return people.some(person => normalizeName(person.name) === wanted);
+};
+
+async function identify(db, req) {
+  const token = req.get?.('authorization')?.replace(/^Bearer\s+/i, '') || '';
+  if (token.length < 40) throw new HttpError(401, 'Entra com o teu nome para continuar.');
+  const id = await read(db, `organizacao/tokens/${tokenHash(token)}`);
+  if (typeof id !== 'string' || !id) throw new HttpError(401, 'A sessão expirou. Entra novamente.');
+  const person = await read(db, `organizacao/participants/${id}`);
+  if (!person?.name) throw new HttpError(401, 'A sessão expirou. Entra novamente.');
+  return { id, name: person.name, token };
+}
+
+const bodyOf = req => req.body && typeof req.body === 'object' && !Array.isArray(req.body) ? req.body : {};
+const transaction = (db, path, update) => db.ref(path).transaction(update, undefined, false);
+
+async function register(db, { name, face }) {
+  const normalized = normalizeName(name);
+  if (face === undefined && await getLegacyName(db, name)) {
+    throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
+  }
+  const id = randomBytes(16).toString('hex');
+  const token = randomBytes(32).toString('base64url');
+  const result = await transaction(db, 'organizacao', current => {
+    const organization = current || {};
+    const people = organization.participants || {};
+    if (Object.values(people).some(person => person?.normalizedName === normalized
+      || (face !== undefined && String(person?.face) === String(face)))) return;
+    return {
+      ...organization,
+      participants: { ...people, [id]: { name, normalizedName: normalized, ...(face !== undefined && { face }) } },
+      tokens: { ...(organization.tokens || {}), [tokenHash(token)]: id }
+    };
+  });
+  if (!result.committed) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
+  return { id, token, name, ...(face !== undefined && { face }) };
+}
+
+function validateName(value) {
+  const name = cleanText(value, 40);
+  if ([...name].length < 1 || !normalizeName(name)) throw new HttpError(400, 'Escreve o teu nome.');
+  return name;
+}
+
+function requireItemName(value) {
+  const name = cleanText(value, 40);
+  if ([...name].length < 2) throw new HttpError(400, 'Escreve o nome da coisa.');
+  return name;
+}
+
+async function rename(db, person, name) {
+  const normalizedName = normalizeName(name);
+  if (await getLegacyName(db, name)) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
+  const result = await transaction(db, 'organizacao/participants', current => {
+    if (!current?.[person.id]) return;
+    if (Object.entries(current).some(([id, other]) => id !== person.id && other?.normalizedName === normalizedName)) return;
+    return { ...current, [person.id]: { ...current[person.id], name, normalizedName } };
+  });
+  if (!result.committed) throw new HttpError(409, 'Já há alguém registado com esse nome. Escolhe outro.');
+  return { id: person.id, name };
+}
+
+export function makeHandler({ db }) {
+  return async (req, res) => {
+    const origin = req.get?.('origin') || '';
+    const allowedOrigins = new Set([
+      'https://tfcoelho.com', 'https://www.tfcoelho.com',
+      'http://localhost:8000', 'http://127.0.0.1:8000',
+      'http://localhost:4173', 'http://127.0.0.1:4173'
+    ]);
+    if (origin && !allowedOrigins.has(origin)) return res.status(403).json({ error: 'Origem não autorizada.' });
+    if (origin) res.set('Access-Control-Allow-Origin', origin);
+    res.set('Vary', 'Origin');
+    res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.set('Access-Control-Allow-Methods', 'GET, POST, DELETE, OPTIONS');
+    if (req.method === 'OPTIONS') return res.status(204).send('');
+
+    const route = (req.path || '/').replace(/\/+$/, '') || '/';
+    try {
+      if (req.method === 'GET' && route === '/board') {
+        const [organization, festa] = await Promise.all([read(db, 'organizacao'), read(db, 'festa')]);
+        return res.json(makeBoard(organization, festa));
+      }
+      if (req.method === 'POST' && route === '/register') {
+        const request = bodyOf(req);
+        if (request.face !== undefined) {
+          const selected = PEOPLE.find(person => person.face === Number(request.face));
+          if (!selected) throw new HttpError(400, 'Escolhe um boneco válido.');
+          return res.status(201).json(await register(db, { name: selected.name, face: selected.face }));
+        }
+        const name = validateName(request.name);
+        return res.status(201).json(await register(db, { name }));
+      }
+      if (req.method === 'GET' && route === '/me') {
+        const person = await identify(db, req);
+        const profile = await read(db, `organizacao/participants/${person.id}`);
+        return res.json({ id: person.id, name: person.name, ...(profile.face !== undefined && { face: profile.face }) });
+      }
+
+      const person = await identify(db, req);
+      if (req.method === 'POST' && route === '/profile') {
+        return res.json(await rename(db, person, validateName(bodyOf(req).name)));
+      }
+      if (req.method === 'POST' && route === '/items') {
+        const { name, category } = bodyOf(req);
+        const itemName = requireItemName(name);
+        if (!CATEGORIES.includes(category)) throw new HttpError(400, 'Escolhe uma categoria válida.');
+        const id = randomBytes(16).toString('hex');
+        const item = { name: itemName, category, createdBy: person.id, claimedBy: person.id };
+        const result = await transaction(db, 'organizacao/items', current => {
+          const items = current || {};
+          if (Object.values(items).some(saved => normalizeName(saved?.name) === normalizeName(itemName))
+            || CATALOG.some(fixed => normalizeName(fixed.name) === normalizeName(itemName))) return;
+          return { ...items, [id]: item };
+        });
+        if (!result.committed) throw new HttpError(409, 'Já existe uma coisa com esse nome.');
+        return res.status(201).json({ id, ...item, ownerName: person.name });
+      }
+
+      const claim = route.match(/^\/claim\/([a-zA-Z0-9_-]{6,80})$/);
+      if (req.method === 'POST' && claim) {
+        const id = claim[1];
+        const fixed = CATALOG.find(item => item.id === id);
+        const result = await transaction(db, `organizacao/items/${id}`, current => {
+          const item = current || (fixed ? { name: fixed.name, category: fixed.category, fixed: true } : null);
+          if (!item || !CATEGORIES.includes(item.category) || (item.claimedBy && item.claimedBy !== person.id)) return;
+          return { ...item, claimedBy: person.id };
+        });
+        if (!result.committed) throw new HttpError(409, 'Alguém já escolheu esta coisa.');
+        return res.json({ ok: true });
+      }
+
+      const release = route.match(/^\/release\/([a-zA-Z0-9_-]{6,80})$/);
+      if (req.method === 'POST' && release) {
+        const result = await transaction(db, `organizacao/items/${release[1]}`, current => {
+          if (!current || current.claimedBy !== person.id) return;
+          if (current.fixed) {
+            const { claimedBy, ...item } = current;
+            return item;
+          }
+          return { ...current, claimedBy: '' };
+        });
+        if (!result.committed) throw new HttpError(403, 'Só quem leva esta coisa a pode retirar.');
+        return res.json({ ok: true });
+      }
+
+      const remove = route.match(/^\/items\/([a-zA-Z0-9_-]{6,80})$/);
+      if (req.method === 'DELETE' && remove) {
+        const result = await transaction(db, `organizacao/items/${remove[1]}`, current => {
+          if (!current || current.fixed || current.createdBy !== person.id) return;
+          return null;
+        });
+        if (!result.committed) throw new HttpError(403, 'Só quem juntou esta coisa a pode apagar.');
+        return res.json({ ok: true });
+      }
+      throw new HttpError(404, 'Pedido não encontrado.');
+    } catch (error) {
+      if (error instanceof HttpError) return res.status(error.status).json({ error: error.message });
+      console.error('Erro na API da festa:', error);
+      return res.status(500).json({ error: 'Não foi possível guardar. Tenta novamente.' });
+    }
+  };
+}
