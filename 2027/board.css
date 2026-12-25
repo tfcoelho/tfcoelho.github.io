@@ -46,11 +46,17 @@ dialog::backdrop{background:#14161a9c;backdrop-filter:blur(2px)}
 dialog h2{font:400 25px/1.15 "Archivo Black",sans-serif}
 dialog form{display:grid;gap:13px;margin-top:18px}
 dialog label{font-size:15px}
-dialog input,dialog select{width:100%;height:52px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 1.5px #868c96;font-size:18px}
-dialog select{appearance:none;padding:0 42px 0 14px;background-color:#fbeed3;background-image:linear-gradient(45deg,transparent 50%,var(--ink) 50%),linear-gradient(135deg,var(--ink) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat;box-shadow:3px 4px 0 var(--ink);font:700 16px/1 Archivo,sans-serif;cursor:pointer}
-#item-category{background-color:#f9d5dc}
-#item-food-type{background-color:#d8ebf4}
-dialog select option{background:var(--paper);color:var(--ink);font-weight:700}
+dialog input{width:100%;height:52px;padding:0 12px;background:#fff;box-shadow:inset 0 0 0 1.5px #868c96;font-size:18px}
+.paper-dropdown{position:relative}
+.paper-dropdown-trigger{position:relative;display:flex;width:100%;height:52px;align-items:center;justify-content:space-between;padding:0 16px;background:#f9d5dc;color:var(--ink);box-shadow:3px 4px 0 var(--ink);font:700 16px/1 Archivo,sans-serif;text-align:left}
+.paper-dropdown-trigger::after{content:"";width:9px;height:9px;flex:none;margin:-5px 2px 0 12px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);rotate:45deg}
+#food-subcategory .paper-dropdown-trigger{background:#d8ebf4}
+.paper-dropdown-menu{position:relative;z-index:2;max-height:min(220px,32svh);overflow-y:auto;margin-top:5px;padding:5px;background:var(--paper);box-shadow:3px 4px 0 var(--ink)}
+.paper-dropdown-menu[hidden]{display:none}
+.paper-dropdown-option{display:block;width:100%;min-height:42px;padding:8px 11px;background:transparent;color:var(--ink);font:700 16px/1.2 Archivo,sans-serif;text-align:left}
+.paper-dropdown-option[aria-selected=true]{background:#ffe39a}
+.paper-dropdown-option:hover,.paper-dropdown-option:focus-visible{background:#f9d5dc;outline:0}
+.paper-dropdown-native{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important;opacity:0!important}
 #suggestion-option{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;background:#fbeed3;box-shadow:3px 4px 0 var(--ink);cursor:pointer}
 #suggestion-option[hidden]{display:none}
 #suggestion-input{width:22px;height:22px;flex:none;margin:0;padding:0;accent-color:var(--pink);box-shadow:none}

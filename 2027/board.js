@@ -305,14 +305,113 @@ $('#name-form').addEventListener('submit', async event => {
 });
 
 $('#rename-button').addEventListener('click', () => showNameDialog({ rename: true }));
+function setupDropdown(select, triggerId, labelId, menuId) {
+  const wrapper = document.createElement('div');
+  wrapper.className = 'paper-dropdown';
+  const trigger = document.createElement('button');
+  trigger.type = 'button';
+  trigger.id = triggerId;
+  trigger.className = 'paper-dropdown-trigger';
+  trigger.setAttribute('aria-haspopup', 'listbox');
+  trigger.setAttribute('aria-expanded', 'false');
+  trigger.setAttribute('aria-labelledby', `${labelId} ${triggerId}-value`);
+  trigger.setAttribute('aria-controls', menuId);
+  const value = document.createElement('span');
+  value.id = `${triggerId}-value`;
+  trigger.append(value);
+
+  const menu = document.createElement('div');
+  menu.id = menuId;
+  menu.className = 'paper-dropdown-menu';
+  menu.hidden = true;
+  menu.setAttribute('role', 'listbox');
+  menu.setAttribute('aria-labelledby', labelId);
+  const update = () => {
+    value.textContent = select.selectedOptions[0].textContent;
+    for (const option of menu.children) {
+      option.setAttribute('aria-selected', String(option.dataset.value === select.value));
+    }
+  };
+  const close = (restoreFocus = false) => {
+    menu.hidden = true;
+    trigger.setAttribute('aria-expanded', 'false');
+    if (restoreFocus) trigger.focus();
+  };
+  const open = () => {
+    menu.hidden = false;
+    trigger.setAttribute('aria-expanded', 'true');
+    menu.querySelector(`[data-value="${CSS.escape(select.value)}"]`)?.focus();
+  };
+
+  for (const selectOption of select.options) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'paper-dropdown-option';
+    option.setAttribute('role', 'option');
+    option.setAttribute('aria-selected', 'false');
+    option.dataset.value = selectOption.value;
+    option.textContent = selectOption.textContent;
+    option.tabIndex = -1;
+    option.addEventListener('click', () => {
+      select.value = selectOption.value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+      update();
+      close(true);
+    });
+    menu.append(option);
+  }
+
+  trigger.addEventListener('click', () => menu.hidden ? open() : close());
+  trigger.addEventListener('keydown', event => {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      open();
+    }
+  });
+  menu.addEventListener('keydown', event => {
+    const options = [...menu.children];
+    const index = options.indexOf(document.activeElement);
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      close(true);
+    } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+      event.preventDefault();
+      options[(index + (event.key === 'ArrowDown' ? 1 : options.length - 1)) % options.length].focus();
+    } else if (event.key === 'Home' || event.key === 'End') {
+      event.preventDefault();
+      options[event.key === 'Home' ? 0 : options.length - 1].focus();
+    } else if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      document.activeElement.click();
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (!wrapper.contains(event.target) && !menu.hidden) close();
+  });
+  select.addEventListener('change', update);
+  select.tabIndex = -1;
+  select.setAttribute('aria-hidden', 'true');
+  select.classList.add('paper-dropdown-native');
+  select.replaceWith(wrapper);
+  wrapper.append(select, trigger, menu);
+  update();
+  return { close, update };
+}
+const categoryDropdown = setupDropdown($('#item-category'), 'category-trigger', 'category-label', 'category-menu');
+const foodTypeDropdown = setupDropdown($('#item-food-type'), 'food-type-trigger', 'food-type-label', 'food-type-menu');
 function updateFoodSubcategory() {
   const isFood = $('#item-category').value === 'Comida';
   $('#food-subcategory').hidden = !isFood;
   $('#item-food-type').required = isFood;
+  if (!isFood) foodTypeDropdown.close();
 }
 $('#add-button').addEventListener('click', () => {
   $('#item-form').reset();
+  categoryDropdown.update();
+  foodTypeDropdown.update();
   updateFoodSubcategory();
+  categoryDropdown.close();
+  foodTypeDropdown.close();
   $('#suggestion-option').hidden = state.me?.face !== 11;
   $('#item-dialog').showModal();
 });
@@ -333,6 +432,8 @@ $('#item-form').addEventListener('submit', async event => {
   try {
     await request('/items', { method: 'POST', body: { name, category, ...(category === 'Comida' && { foodType: itemFoodType }), ...(suggestion && { suggestion }) }, token: state.me.token });
     $('#item-form').reset();
+    categoryDropdown.update();
+    foodTypeDropdown.update();
     updateFoodSubcategory();
     $('#item-dialog').close();
     await refresh();
