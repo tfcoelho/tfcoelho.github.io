@@ -1,0 +1,17 @@
+{
+  "name": "Beanies",
+  "short_name": "Beanies",
+  "description": "A prototype of the Beanies board game: play against bots or with a friend, and see your stats.",
+  "lang": "en",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#27463f",
+  "theme_color": "#27463f",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

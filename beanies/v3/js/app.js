@@ -123,10 +123,10 @@ function human() {
   const kind = s[I.kind], p = s[I.who], os = options(s, R);
   return new Promise((resolve) => {
     const done = (o) => { clearPick(); render(); ask(''); resolve(o); };
-    const pickLand = (text, ids, go, back) => { pick = { kind: 'land', ids }; board.onPick = (l) => go(l); render(); ask(text, back ? [{ label: 'Back', cls: 'quiet', go: back }] : []); };
+    const pickLand = (text, ids, go, back) => { pick = { kind: 'land', ids }; board.onPick = (l) => go(l); render(); ask(text, [...ids.map((l) => ({ label: `${wool(l)} ${LANDS[l].name}`, note: notes[l] || '', go: () => go(l) })), ...(back ? [{ label: 'Back', cls: 'quiet', go: back }] : [])]); };
     if (kind === K.SETUP) {
       banner('Where will your sheep graze?');
-      return pickLand('<b>Place a sheep.</b> Click a land. A land others share gets shorn more often, but it also draws raiders.', os, done);
+      return pickLand('<b>Place a sheep.</b> Choose a land here or on the board. A land others share gets shorn more often, but it also draws raiders.', os, done);
     }
     if (kind === K.PAY) {
       const why = s[I.x + 1] === -2 ? `You hold too much wool. Drop ${s[I.x]}.` : `Pay ${s[I.x]} more wool. Which colour?`;
@@ -155,7 +155,15 @@ function human() {
         { id: 'shear', label: 'Shear a land', off: !shears.length, go: () => { for (const l of shears) { const g = preview(l), o = g.reduce((a, b) => a + b, 0) - g[p]; notes[l] = `you ${g[p]}, others ${o}`; } pickLand('<b>Which land do you shear?</b> The labels show how much wool you and the others would get.', shears, (l) => done(code(A.SHEAR, l)), menu); } },
         { id: 'sheep', label: 'Add a sheep', note: '2 wool', off: !sheepL.length, go: () => pickLand('<b>Where does the new sheep go?</b>', sheepL, (l) => done(code(A.SHEEP, l)), menu) },
         { id: 'knit', label: 'Knit a hat', note: `${R.hatCost} of one colour`, off: !knits.length, go: () => (knits.length === 1 ? done(code(A.KNIT, knits[0])) : ask('<b>Which hat?</b>', knits.map((c) => ({ label: `${hat(c)} ${LANDS[c].name}`, go: () => done(code(A.KNIT, c)) })).concat({ label: 'Back', cls: 'quiet', go: menu }))) },
-        { id: 'pawn', label: 'Place your figure', note: 'guard, raid, fair', go: () => { pick = { kind: 'spot', ids: args(A.PAWN).map(([, a, b]) => a * 5 + b) }; board.onPick = (q) => done(code(A.PAWN, Math.floor(q / 5), q % 5)); render(); ask('<b>Where does your figure go?</b> The shield guards your sheep, the paw raids the others, and the fair swaps wool with the bank.', [{ label: 'Back', cls: 'quiet', go: menu }]); } },
+        { id: 'pawn', label: 'Place your figure', note: 'guard, raid, fair', go: () => {
+          const free = args(A.PAWN).map(([, a, b]) => a * 5 + b), go = (q) => done(code(A.PAWN, Math.floor(q / 5), q % 5));
+          pick = { kind: 'spot', ids: free }; board.onPick = go; render();
+          const box = ask('<b>Where does your figure go?</b> Guarding keeps your sheep safe there, raiding takes wool from the others, and the fair swaps wool with the bank.', [{ label: 'Back', cls: 'quiet', go: menu }]);
+          const cell = (q) => { const o = standing(s, q); return free.includes(q) ? `<button class="act" data-spot="${q}">${q < 5 ? 'Guard' : 'Raid'}</button>` : `<span class="who">${o === p ? 'you' : o >= 0 ? nm(o) : ''}</span>`; };
+          const d = document.createElement('div'); d.className = 'spots';
+          d.innerHTML = LANDS.map((L, l) => `<span>${wool(l)} ${L.name}</span>${cell(l)}${cell(5 + l)}`).join('') + (free.includes(FAIR) ? `<span>The fair</span><button class="act" data-spot="${FAIR}" style="grid-column:2/4">Go to the fair</button>` : '');
+          box.prepend(d); for (const e of d.querySelectorAll('[data-spot]')) e.onclick = () => go(+e.dataset.spot);
+        } },
         { id: 'draw', label: 'Draw 2 cards', note: '1 wool', off: !by(A.DRAW).length, go: () => done(code(A.DRAW)) },
       ] : [];
       const canTrade = by(A.OFFER).length || by(A.FAIR).length;
@@ -298,4 +306,11 @@ const room = new URLSearchParams(location.search).get('join');
 if (room) { $('#net-box').hidden = false; $('#host-btn').hidden = true; $('#join-btn').hidden = false; $('#start .row').hidden = true; $('#count').parentElement.hidden = true; $('#level').parentElement.hidden = true; $('#start .lede').textContent = 'A friend invited you to a game of Beanies: the two of you and some bots.'; $('#join-btn').onclick = () => join(room); }
 s = create(7, { ...RULES }); names = ['Ana', 'Bruno', 'Carla', 'Duarte', 'Eva']; for (let i = 0; i < 10; i++) apply(s, choose(s, W0, RULES), RULES); render(); // a board to look at behind the start screen
 retry();
+{
+  const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone, touch = matchMedia('(pointer: coarse)').matches, el = $('#install');
+  if (!standalone && touch) {
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) { el.hidden = false; el.innerHTML = 'On iPhone: tap <b>Share</b>, then <b>Add to Home Screen</b>, to play it like an app.'; }
+    addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); el.hidden = false; el.innerHTML = '<button id="install-btn">Install the app</button>Plays full screen, from your home screen.'; $('#install-btn').onclick = () => { e.prompt(); el.hidden = true; }; });
+  }
+}
 window.__beanies = { get s() { return s; }, get me() { return me; }, SIZE };

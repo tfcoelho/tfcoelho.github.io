@@ -8,13 +8,13 @@ button { cursor: pointer; }
 :focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 [hidden] { display: none !important; }
 
-header { display: flex; align-items: center; gap: 10px; padding: 8px 14px; color: #fff; flex: none; }
+header { display: flex; align-items: center; gap: 10px; padding: max(8px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right)) 8px max(14px, env(safe-area-inset-left)); color: #fff; flex: none; }
 .logo { font-size: 21px; font-weight: 700; } .logo small { font-size: 14px; opacity: .75; }
 .grow { flex: 1; }
 .pill, .speed { background: var(--felt2); border: 0; border-radius: 99px; padding: 6px 13px; color: #fff; white-space: nowrap; }
 .speed { padding: 3px; display: flex; } .speed button { border: 0; background: none; color: #cfe0da; border-radius: 99px; padding: 3px 9px; } .speed .on { background: #fff; color: var(--ink); }
 
-main { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 330px; gap: 12px; padding: 0 12px 12px; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: 290px minmax(0, 1fr) 330px; gap: 12px; padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left)); }
 #left, #right { display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; }
 #middle { position: relative; display: flex; flex-direction: column; min-height: 0; }
 #board { flex: 1; min-height: 0; width: 100%; display: block; }
@@ -77,3 +77,8 @@ svg.i { width: 17px; height: 17px; vertical-align: -3px; }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation-duration: .01s !important; animation-iteration-count: 1 !important; } .float { animation: none; } }
 .gold i { font-style: normal; white-space: nowrap; }
 .saved { font-size: 14px; color: var(--mute); margin: 8px 0 0; } .saved a { color: #a12f20; font-weight: 800; }
+.spots { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px 8px; align-items: center; font-weight: 800; }
+.spots .act { min-height: 44px; padding: 6px 10px; display: flex; justify-content: center; } .spots .who { font-weight: 500; color: var(--mute); font-size: 13px; }
+.install button { border: 0; background: var(--go); color: #fff; border-radius: 99px; padding: 8px 16px; font-weight: 800; min-height: 44px; margin-right: 8px; }
+body { -webkit-tap-highlight-color: transparent; } button, .pick { touch-action: manipulation; }
+@media (max-width: 860px) { .overlay { padding: max(14px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); } }
