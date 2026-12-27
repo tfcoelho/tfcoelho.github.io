@@ -1,20 +1,21 @@
 // Beanies v3: the bots. The sensible bot looks one decision ahead: it tries every option, scores
 // the position for itself and for the others, and takes the best. Its weights are tuned by self-play.
-import { RULES, CARDS, K, A, I, FAIR, code, decode, options, apply, points, rand, sheepIn, standing, hatsOf, woolOf, flockOf, cardsOf } from './engine.js';
+import { RULES, CARDS, K, A, I, FAIR, code, decode, options, apply, points, openPoints, rand, sheepIn, standing, hatsOf, woolOf, flockOf, cardsOf } from './engine.js';
 
 const T = CARDS.length, HIDDEN = 6, SHIELD = 7, METOO = 8;
 
 // What a position is worth to a player, in points. Tuned by self-play (node lab.mjs tune)
 export const W0 = {
-  hatReady: 0.28, hatPart: 0.29, wool: 0.02, explorer: 5.95, local: 3.92, shepherd: 1.057, raider: 2.25, merchant: 1.77, sheep: 0.364, spread: 0.091, thick: 0.075,
-  guard: 0.07, raid: 0.04, fair: 0.142, opp: 0.237, lead: 0.7, myShear: 0.543, wolf: 0.25, spring: 0.05,
-  dye: 0.15, lamb: 0.11, winter: 0.27, adamastor: 1.93, hidden: 4.88, shield: 0.06, metoo: 0.534,
+  hatReady: 0.28, hatPart: 0.29, wool: 0.02, explorer: 5.987, local: 3.92, shepherd: 1.044, raider: 1.293, merchant: 2.47, sheep: 0.486, spread: 0.091, thick: 0.149,
+  guard: 0.049, raid: 0.023, fair: 0.082, opp: 0.237, lead: 0.351, myShear: 0.397, wolf: 0.227, spring: 0.05,
+  dye: 0.227, lamb: 0.189, winter: 0.27, adamastor: 1.869, hidden: 4.88, shield: 0.085, metoo: 0.527,
 };
 const CW = CARDS;
 
-export function value(s, p, W, R = RULES) {
+// `open`: seen by someone else, who knows how many cards p holds but not which ones
+export function value(s, p, W, R = RULES, open = false) {
   const w = I.wool + p * 5, h = I.hats + p * 5, f = I.sheep + p * 5, c = I.cards + p * T, n = s[I.n];
-  const pts = points(s, p, R); let v = pts, kinds = 0, most = 0, most2 = 0, flock = 0;
+  const pts = open ? openPoints(s, p, R) + cardsOf(s, p) * HIDDEN_SHARE : points(s, p, R); let v = pts, kinds = 0, most = 0, most2 = 0, flock = 0;
   for (let i = 0; i < 5; i++) { const x = s[h + i]; if (x) kinds++; if (x > most) most = x; flock += s[f + i]; }
   const left = Math.max(0.15, 1 - pts / R.target), G = R.gold;
   // wool: how close each colour is to a hat, and what that hat would bring
@@ -48,24 +49,26 @@ export function value(s, p, W, R = RULES) {
   if (spot === FAIR) v += W.fair * left;
   else if (spot >= 5) { let o = 0; const g = standing(s, spot - 5); for (let q = 0; q < n; q++) if (q !== p && q !== g && s[I.sheep + q * 5 + spot - 5]) o++; v += left * W.raid * o * (1 + 0.3 * s[I.thick + spot - 5]); }
   else if (spot >= 0 && s[f + spot]) v += left * W.guard * (1 + s[f + spot] * 0.3);
-  for (let t = 0; t < T; t++) if (t !== HIDDEN && s[c + t]) v += W[CW[t]] * (left * 0.7 + 0.3) * s[c + t] ** 0.8;
+  if (open) v += (W.cardAvg ?? AVG(W)) * (left * 0.7 + 0.3) * cardsOf(s, p) * (1 - HIDDEN_SHARE) ** 0.8;
+  else for (let t = 0; t < T; t++) if (t !== HIDDEN && s[c + t]) v += W[CW[t]] * (left * 0.7 + 0.3) * s[c + t] ** 0.8;
   return v;
 }
 
 export function score(s, p, W, R = RULES) {
   let o = 0, top = -1; const n = s[I.n];
   if (s[I.win] >= 0) return s[I.win] === p ? 100 : -100;
-  for (let q = 0; q < n; q++) if (q !== p) { const v = value(s, q, W, R); o += v; if (v > top) top = v; }
+  for (let q = 0; q < n; q++) if (q !== p) { const v = value(s, q, W, R, true); o += v; if (v > top) top = v; }
   return value(s, p, W, R) - W.opp * o / (n - 1) - W.lead * top;
 }
 
 const buf = new Int32Array(I.deals + 5);
 function after(s, o, p, W, R) { // score once this option and what it forces are done
-  buf.set(s); apply(buf, o, R);
+  buf.set(s); buf[I.rng] ^= 0x5bd1e995; // what chance does next is unknown: imagine it with other dice
+  apply(buf, o, R);
   for (let g = 0; g < 20 && buf[I.win] < 0 && buf[I.kind] !== K.MAIN; g++) {
     const k = buf[I.kind];
     if (k === K.PAY) apply(buf, cheapest(buf, buf[I.who], W, R), R);
-    else if (k === K.SHIELD) apply(buf, 1, R); else if (k === K.METOO) apply(buf, 0, R); else break;
+    else if (k === K.SHIELD) apply(buf, buf[I.who] === p ? 1 : 0, R); // nobody knows who holds a Shield else if (k === K.METOO) apply(buf, 0, R); else break;
   }
   return score(buf, p, W, R);
 }
@@ -78,14 +81,17 @@ function cheapest(s, p, W, R) { // the wool this player misses least
 }
 
 // Would this player say yes to giving `get` and receiving `give`? Returns how much they gain.
-export function tradeGain(s, q, from, give, get, W, R = RULES, b = value(s, q, W, R), m = value(s, from, W, R)) {
+export function tradeGain(s, q, from, give, get, W, R = RULES, b = value(s, q, W, R), m = value(s, from, W, R, true)) {
   const w = I.wool;
   tmp.set(s); tmp[w + q * 5 + give]++; tmp[w + q * 5 + get]--; tmp[w + from * 5 + give]--; tmp[w + from * 5 + get]++; tmp[I.deals + from]++;
-  const mine = value(tmp, q, W, R) - b, theirs = value(tmp, from, W, R) - m;
+  const mine = value(tmp, q, W, R) - b, theirs = value(tmp, from, W, R, true) - m;
   if (points(s, from, R) - s[I.cards + from * T + HIDDEN] >= R.target - 2) return -1; // nobody feeds a player about to win
   return mine - 0.35 * theirs - 0.02;
 }
 
+// A number from 0 to 1 that depends on the position, without moving the game's dice
+export const noise = (s, k = 0) => { let h = (s[I.rng] ^ Math.imul(k + 1, 0x9e3779b1) ^ Math.imul(s[I.step] + s[I.turns] * 7 + s[I.left] * 131 + s[I.offers] * 977, 0x85ebca6b)) >>> 0; h = Math.imul(h ^ (h >>> 16), 0x7feb352d); h = Math.imul(h ^ (h >>> 15), 0x846ca68b); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+const HIDDEN_SHARE = 4 / 41, AVG = (W) => (8 * W.wolf + 5 * W.spring + 6 * W.dye + 5 * W.lamb + 3 * W.winter + 2 * W.adamastor + 4 * W.shield + 4 * W.metoo) / 37;
 const DRAWN = (W) => (8 * W.wolf + 5 * W.spring + 6 * W.dye + 5 * W.lamb + 3 * W.winter + 2 * W.adamastor + 4 * W.hidden + 4 * W.shield + 4 * W.metoo) / 41;
 
 export function ranked(s, W, R = RULES) { // every option with its score, best first
@@ -93,7 +99,7 @@ export function ranked(s, W, R = RULES) { // every option with its score, best f
   if (kind === K.PAY) return [{ o: cheapest(s, p, W, R), x: 0 }];
   if (kind === K.TRADE) { const g = tradeGain(s, p, s[I.cur], s[I.x], s[I.x + 1], W, R); return g > 0 ? [{ o: 1, x: g }, { o: 0, x: 0 }] : [{ o: 0, x: 0 }, { o: 1, x: g }]; }
   if (kind === K.SETUP) {
-    for (const l of options(s, R)) list.push({ o: l, x: 0.4 * (5 - sheepIn(s, l)) + 0.3 * rand(s) + 0.1 * ((l - p + 5) % 5 === 0) });
+    for (const l of options(s, R)) list.push({ o: l, x: 0.4 * (5 - sheepIn(s, l)) + 0.3 * noise(s, l) + 0.1 * ((l - p + 5) % 5 === 0) });
     return list.sort((a, b) => b.x - a.x);
   }
   if (kind === K.SHIELD) return [{ o: 1, x: 1 }, { o: 0, x: 0 }];
@@ -124,6 +130,10 @@ const tmp2 = new Int32Array(I.deals + 5);
 export const choose = (s, W, R = RULES) => ranked(s, W, R)[0].o;
 
 // Beginner: does the first useful thing they see, now and then something random
+export function learner(s, W, R = RULES) {
+  const os = ranked(s, W, R); return noise(s, 99) < 1 / 3 && s[I.kind] === K.MAIN ? os[Math.floor(noise(s, 7) * os.length)].o : os[0].o;
+}
+
 export function casual(s, W, R, r) {
   const os = ranked(s, W, R); return r() < 1 / 3 ? os[Math.floor(r() * os.length)].o : os[0].o;
 }

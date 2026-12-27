@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "beanies": {
+      "v3": {
+        "games": {
+          ".read": true,
+          "$g": {
+            ".write": "!data.exists()",
+            ".validate": "newData.hasChildren(['key', 'at', 'v', 'mode', 'level', 'n', 'seed', 'names', 'humans', 'd', 'sum'])",
+            "key": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "at": {
+              ".validate": "newData.isNumber() && newData.val() <= now + 600000"
+            },
+            "v": {
+              ".validate": "newData.isString() && newData.val().length <= 12"
+            },
+            "mode": {
+              ".validate": "newData.val() == 'solo' || newData.val() == 'net'"
+            },
+            "level": {
+              ".validate": "newData.val() == 'normal' || newData.val() == 'learner'"
+            },
+            "n": {
+              ".validate": "newData.val() == 4 || newData.val() == 5"
+            },
+            "seed": {
+              ".validate": "newData.isNumber()"
+            },
+            "names": {
+              ".validate": "newData.isString() && newData.val().length <= 200"
+            },
+            "humans": {
+              ".validate": "newData.isString() && newData.val().length <= 10"
+            },
+            "d": {
+              ".validate": "newData.isString() && newData.val().length <= 20000"
+            },
+            "sum": {
+              ".validate": "newData.isString() && newData.val().length <= 30000"
+            },
+            "$outro": {
+              ".validate": false
+            }
+          }
+        }
+      }
+    }
+  }
+}

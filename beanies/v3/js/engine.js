@@ -8,6 +8,7 @@ export const RULES = {
   startWool: [0, 0, 1, 1, 2], handLimit: 5, offers: 3, hatsPerColour: 7,
   deck: [8, 5, 6, 5, 3, 2, 4, 4, 4], // in the order of CARDS
 };
+export const VERSION = 'v3.1'; // change it whenever the rules change, so saved games know which rules they were played with
 export const CARDS = ['wolf', 'spring', 'dye', 'lamb', 'winter', 'adamastor', 'hidden', 'shield', 'metoo'];
 export const GOLD = ['explorer', 'local', 'shepherd', 'raider', 'merchant'];
 const [WOLF, SPRING, DYE, LAMB, WINTER, ADAM, HIDDEN, SHIELD, METOO] = CARDS.map((_, i) => i);
@@ -202,17 +203,17 @@ function setGolds(s, p, R, say) {
 }
 
 function shear(s, p, l, R, say) {
-  const d = s[I.thick + l], n = s[I.n], guard = standing(s, l), raider = standing(s, 5 + l), got = new Array(n).fill(0);
+  const d = s[I.thick + l], n = s[I.n], guard = standing(s, l), raider = standing(s, 5 + l), got = new Array(n).fill(0), lost = new Array(n).fill(0);
   s[I.thick + l] = 0; let loot = 0;
   for (let q = 0; q < n; q++) {
     const k = s[I.sheep + q * 5 + l]; if (!k) continue;
     got[q] = k * d + (q === guard ? R.guardBonus : 0);
-    if (raider >= 0 && q !== raider && q !== guard) { const t = Math.min(R.raidTake, got[q]); got[q] -= t; loot += t; }
+    if (raider >= 0 && q !== raider && q !== guard) { const t = Math.min(R.raidTake, got[q]); got[q] -= t; loot += t; lost[q] = t; }
   }
   if (loot) got[raider] += loot;
   got[p] += R.shearBonus;
   for (let q = 0; q < n; q++) s[I.wool + q * 5 + l] += got[q];
-  say('shear', { p, l, d, got, raider: loot ? raider : -1, loot });
+  say('shear', { p, l, d, got, lost, guard, raider: loot ? raider : -1, loot });
   if (loot) { s[I.raids + raider]++; setGolds(s, raider, R, say); }
   s[I.x] = l; s[I.x + 1] = got[p];
   nextMetoo(s, p, R, say);

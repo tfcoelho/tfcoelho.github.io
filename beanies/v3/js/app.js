@@ -1,7 +1,9 @@
 // Beanies v3: the page. It asks for decisions, hands them to the engine and shows what happened.
 // With a friend, both browsers run the same game from the same seed and only send their decisions.
-import { RULES, CARDS, GOLD, I, K, A, FAIR, SIZE, create, apply, options, code, decode, points, openPoints, has, hatsOf, woolOf, flockOf, cardsOf, standing } from './engine.js';
-import { W0, choose, tradeGain } from './bots.js';
+import { RULES, CARDS, GOLD, VERSION, I, K, A, FAIR, SIZE, create, apply, options, code, decode, points, openPoints, has, hatsOf, woolOf, flockOf, cardsOf, standing } from './engine.js';
+import { W0, choose, learner, tradeGain } from './bots.js';
+import { analyse } from './analysis.js';
+import { saveGame, retry } from './db.js';
 import { Board, LANDS, PLAYERS, beanie, ball, ICON } from './board.js';
 
 const $ = (q) => document.querySelector(q), T = CARDS.length;
@@ -28,7 +30,7 @@ const GOLDS = [
   ['The Merchant', `Most trades, at least ${RULES.dealMin}`, (s, p) => s[I.deals + p], () => RULES.dealMin],
 ];
 
-let R = RULES, s = null, names = [], bots = [], me = null, session = 0, speed = 1, net = null, sync = null, mode = 'solo';
+let R = RULES, s = null, names = [], bots = [], me = null, session = 0, speed = 1, net = null, sync = null, mode = 'solo', moves = [], game = null;
 const board = new Board($('#board')), shown = new Map();
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms / speed));
 const nm = (p) => (p === me ? 'You' : esc(names[p]));
@@ -203,12 +205,13 @@ async function play(id) {
   while (s[I.win] < 0) {
     const p = s[I.who];
     let o;
-    if (bots[p]) { if (s[I.turns] !== turn && p === s[I.cur] && s[I.kind] === K.MAIN) { turn = s[I.turns]; await sleep(300); } o = choose(s, W0, R); }
+    if (bots[p]) { if (s[I.turns] !== turn && p === s[I.cur] && s[I.kind] === K.MAIN) { turn = s[I.turns]; await sleep(300); } o = game.level === 'learner' ? learner(s, W0, R) : choose(s, W0, R); }
     else if (p === me) o = await (sync ? sync.point(human) : human());
     else { ask(`Waiting for ${who(p)}…`); o = await sync.point(null); ask(''); }
     if (id !== session) return;
     const events = [], before = s[I.turns];
     if (!options(s, R).includes(o)) throw new Error(`Not a legal decision: ${o}`);
+    moves.push(o);
     apply(s, o, R, (type, d) => events.push([type, d, s.slice()]));
     for (const [type, d, st] of events) {
       if (type === 'turn' && bots[d.p] && s[I.turns] !== before) { render(st); $('#dice').hidden = true; await gate(d.p); if (id !== session) return; ask(`${who(d.p)} is playing.`); }
@@ -220,10 +223,28 @@ function showEnd(st, d) {
   const n = st[I.n], order = Array.from({ length: n }, (_, p) => p).sort((a, b) => points(st, b, R) - points(st, a, R));
   $('#end-box').innerHTML = `<h1>${d.p === me ? 'You win!' : `${nm(d.p)} wins`}</h1><p class="lede">${d.time ? 'Time is up, and the most points wins' : `${points(st, d.p, R)} points`} in round ${st[I.round]}.</p>
     <div class="scroll"><table><tr><th>Player</th><th>Points</th><th>Hats</th><th>Golden beanies</th><th>Hidden</th></tr>${order.map((p) => `<tr><td>${who(p)}</td><td><b>${points(st, p, R)}</b></td><td>${LANDS.map((_, c) => hat(c).repeat(st[I.hats + p * 5 + c])).join('')}</td><td>${GOLDS.filter((_, g) => st[I.gold + g] === p).map((g) => g[0].slice(4)).join(', ') || 'none'}</td><td>${st[I.cards + p * T + 6]}</td></tr>`).join('')}</table></div>
+    <p class="saved" id="saved">${game.humans.length && (mode === 'solo' || me === 0) ? 'Saving the game for the stats…' : mode === 'net' ? 'Your friend\'s browser saves this game for the stats.' : ''}</p>
     <div class="row">${net ? '' : '<button class="big" id="again">Play again</button>'}<button class="big soft" id="look">Look at the board</button></div>`;
+  if (game.humans.length && (mode === 'solo' || me === 0)) store(st);
   $('#end').hidden = false; ask(`${d.p === me ? 'You won' : `${nm(d.p)} won`}.`, [{ label: 'Show the result', go: () => { $('#end').hidden = false; } }]);
   if (!net) $('#again').onclick = () => start({ mode });
   $('#look').onclick = () => { $('#end').hidden = true; };
+}
+
+const myName = (fallback = 'Player') => { const v = $('#my-name').value.trim().slice(0, 14); try { if (v) localStorage.setItem('beanies-name', v); } catch { /* fine */ } return v || fallback; };
+try { $('#my-name').value = localStorage.getItem('beanies-name') || ''; } catch { /* fine */ }
+
+// The whole game is its seed and its decisions; the summary is worked out once, here, for the dashboard
+async function store(st) {
+  const el = $('#saved'), rec = { key: Math.random().toString(36).slice(2, 12), v: VERSION, at: game.at, mode, level: game.level, n: R.n, seed: game.seed, names: JSON.stringify(game.real), humans: game.humans.join(','), d: moves.map((x) => x.toString(36)).join('.') };
+  try {
+    rec.sum = JSON.stringify(analyse({ seed: rec.seed, n: rec.n, names: game.real, humans: game.humans, d: moves }));
+    const id = await saveGame(rec);
+    el.innerHTML = `Saved. <a href="stats/#g-${encodeURIComponent(id)}">See what happened in this game</a>`;
+  } catch (e) {
+    console.warn(e);
+    el.textContent = `Not saved yet: ${e.message}. This browser keeps it and tries again next time.`;
+  }
 }
 
 function start(o) { // mode: solo, watch or net
@@ -231,8 +252,11 @@ function start(o) { // mode: solo, watch or net
   for (const q of ['#start', '#end', '#dice']) $(q).hidden = true; $('#log').innerHTML = ''; shown.clear(); clearPick(); ask('');
   const B = ['Ana', 'Bruno', 'Carla', 'Duarte', 'Eva'];
   if (o.mode === 'net') { me = o.seat; names = [o.names[0], B[0], o.names[1], B[1], B[2]].slice(0, R.n); bots = [false, true, false, true, true].slice(0, R.n); } else if (o.mode === 'watch') { me = null; names = B.slice(0, R.n); bots = names.map(() => true); } else { me = 0; names = ['You', ...B].slice(0, R.n); bots = names.map((_, i) => i > 0); }
+  const mine = myName(), real = o.mode === 'solo' ? [mine, ...names.slice(1)] : names;
+  game = { level: o.level || $('#level').value, seed: o.seed ?? Math.floor(Math.random() * 2 ** 31), real, humans: bots.map((b, i) => (b ? -1 : i)).filter((i) => i >= 0), at: Date.now() };
+  moves = [];
   sync = null; if (o.mode === 'net') { sync = new Sync((m) => net.send(m)); net.onData = (m) => { if (m.t === 'd') sync.receive(m.i, m.v); }; }
-  s = create(o.seed ?? Math.floor(Math.random() * 2 ** 31), R); render(); banner('Everyone places two sheep.');
+  s = create(game.seed, R); render(); banner('Everyone places two sheep.');
   play(id).catch((e) => { console.error(e); ask(`Something went wrong: ${esc(e.message)}`); });
 }
 
@@ -245,16 +269,16 @@ function wrap(conn) {
   conn.on('close', () => { session++; ask('<b>Your friend disconnected.</b> Start a new game to keep playing.'); }); return w;
 }
 function host() {
-  const name = ($('#my-name').value.trim() || 'One').slice(0, 14), room = Math.random().toString(36).slice(2, 8), peer = new window.Peer(PEER + room), link = `${location.origin}${location.pathname}?join=${room}`;
+  const name = myName('One'), room = Math.random().toString(36).slice(2, 8), peer = new window.Peer(PEER + room), link = `${location.origin}${location.pathname}?join=${room}`;
   $('#net-status').textContent = 'Setting up the room…';
   peer.on('open', () => { $('#net-status').innerHTML = `Send this link to your friend and keep this tab open:<br><input id="share" readonly value="${link}"><br><button class="big soft" id="copy">Copy the link</button>`; $('#copy').onclick = () => { navigator.clipboard.writeText(link); $('#copy').textContent = 'Copied'; }; });
   peer.on('error', (e) => { $('#net-status').textContent = `Couldn't set up the room (${e.type}). Try again.`; });
-  peer.on('connection', (conn) => { if (net) { conn.on('open', () => conn.close()); return; } conn.on('open', () => { net = wrap(conn); net.onData = (m) => { if (m.t !== 'hello') return; const o = { seed: Math.floor(Math.random() * 2 ** 31), n: +$('#count').value, names: [name, String(m.name || 'Two').slice(0, 14)] }; net.send({ t: 'start', ...o }); start({ mode: 'net', seat: 0, ...o }); }; }); });
+  peer.on('connection', (conn) => { if (net) { conn.on('open', () => conn.close()); return; } conn.on('open', () => { net = wrap(conn); net.onData = (m) => { if (m.t !== 'hello') return; const o = { seed: Math.floor(Math.random() * 2 ** 31), n: +$('#count').value, names: [name, String(m.name || 'Two').slice(0, 14)], level: $('#level').value }; net.send({ t: 'start', ...o }); start({ mode: 'net', seat: 0, ...o }); }; }); });
 }
 function join(room) {
-  const name = ($('#my-name').value.trim() || 'Two').slice(0, 14), peer = new window.Peer(); $('#net-status').textContent = 'Connecting…';
+  const name = myName('Two'), peer = new window.Peer(); $('#net-status').textContent = 'Connecting…';
   peer.on('error', (e) => { $('#net-status').textContent = `Couldn't connect (${e.type}). Ask your friend for a new link.`; });
-  peer.on('open', () => { const conn = peer.connect(PEER + room, { reliable: true }); conn.on('open', () => { net = wrap(conn); net.onData = (m) => { if (m.t === 'start') start({ mode: 'net', seat: 2, seed: m.seed, n: m.n === 4 ? 4 : 5, names: m.names.map(String) }); }; net.send({ t: 'hello', name }); }); });
+  peer.on('open', () => { const conn = peer.connect(PEER + room, { reliable: true }); conn.on('open', () => { net = wrap(conn); net.onData = (m) => { if (m.t === 'start') start({ mode: 'net', seat: 2, seed: m.seed, n: m.n === 4 ? 4 : 5, names: m.names.map(String), level: m.level === 'learner' ? 'learner' : 'normal' }); }; net.send({ t: 'hello', name }); }); });
 }
 
 // ------------------------------------------------------------------ controls
@@ -271,6 +295,7 @@ $('#gold-help').innerHTML = GOLDS.map(([a, b], g) => `<div class="help">${goldHa
 $('#card-help').className = 'cards2'; $('#card-help').innerHTML = CARDS.map((c, i) => `<div class="card"><b>${CARD[c][0]} ×${RULES.deck[i]}</b>${CARD[c][1]}</div>`).join('');
 $('#start-hats').innerHTML = LANDS.map((L, c) => `<g transform="translate(${(c - 2) * 2.1} 0)">${beanie(L.hex, L.deep)}</g>`).join('');
 const room = new URLSearchParams(location.search).get('join');
-if (room) { $('#net-box').hidden = false; $('#host-btn').hidden = true; $('#join-btn').hidden = false; $('#start .row').hidden = true; $('.opt').hidden = true; $('#start .lede').textContent = 'A friend invited you to a game of Beanies: the two of you and some bots.'; $('#join-btn').onclick = () => join(room); }
+if (room) { $('#net-box').hidden = false; $('#host-btn').hidden = true; $('#join-btn').hidden = false; $('#start .row').hidden = true; $('#count').parentElement.hidden = true; $('#level').parentElement.hidden = true; $('#start .lede').textContent = 'A friend invited you to a game of Beanies: the two of you and some bots.'; $('#join-btn').onclick = () => join(room); }
 s = create(7, { ...RULES }); names = ['Ana', 'Bruno', 'Carla', 'Duarte', 'Eva']; for (let i = 0; i < 10; i++) apply(s, choose(s, W0, RULES), RULES); render(); // a board to look at behind the start screen
+retry();
 window.__beanies = { get s() { return s; }, get me() { return me; }, SIZE };
