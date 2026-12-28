@@ -10,7 +10,8 @@ export const PEOPLE = [
   [13, 'Bea', 'gente/53-r.webp'],
   [15, 'Teresa', 'gente/31-r.webp'],
   [17, 'Tio', 'gente/17-r.webp'],
-  [19, 'Andreia', 'gente/34-r.webp']
+  [19, 'Andreia', 'gente/34-r.webp'],
+  [60, 'Laura', 'gente/60-r.webp']
 ].map(([face, name, image]) => ({ face, name, image }));
 
 export const CATALOG = [

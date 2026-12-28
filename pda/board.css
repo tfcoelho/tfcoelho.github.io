@@ -103,6 +103,7 @@ dialog{width:min(440px,calc(100% - 24px));max-height:calc(100svh - 24px);margin:
 dialog::backdrop{background:#14161a99}
 #people-dialog{background:repeating-linear-gradient(90deg,#c9e0f0 0 40px,#d5e7f4 40px 80px)}
 #people-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 4px;margin-top:22px}
+#people-choices>:last-child:nth-child(3n+1){grid-column:2}
 .person-choice{display:grid;justify-items:center;padding:4px 0 6px}
 .person-choice .cara{--k:.215px;width:96px;height:108px}
 #people-title{outline:0}

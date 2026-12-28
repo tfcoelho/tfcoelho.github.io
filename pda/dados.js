@@ -1,7 +1,7 @@
 /* A lista na base de dados do site (Firebase, sem servidor). As regras só deixam gravar, por pessoa, um nome e uma lista
    de textos até 40 letras: /festa/f9 = { name: 'Megui', items: ['Salada #p', 'Projetor'] }.
    O fim (#p) diz o que é. Várias pessoas levam a mesma coisa quando têm o mesmo nome na lista. */
-import { CATALOG, PEOPLE, categoryOf, foodType } from './catalog.js?v=9';
+import { CATALOG, PEOPLE, categoryOf, foodType } from './catalog.js?v=10';
 
 /* #e eram as entradas, que agora são petiscos: lê-se, mas já não se escreve (por isso vem depois do t) */
 const KINDS = { p: ['Comida', 'prato'], t: ['Comida', 'petisco'], e: ['Comida', 'petisco'], s: ['Comida', 'sobremesa'], o: ['Comida', 'outra comida'], j: ['Jogos'], c: ['Coisas'] };
